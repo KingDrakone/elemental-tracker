@@ -145,3 +145,6 @@ AVISO DE ATUALIZAÇÃO
   "Há uma versão nova" no fundo da janela; o botão Descarregar abre o .zip novo. (Precisa de internet; sem internet não faz nada.)
 - No telemóvel (app instalada): ao abrir, a app verifica sozinha e mostra "Há uma versão nova — Atualizar".
 - Para publicares uma versão nova: muda o número em versao.txt e VERSAO no iniciar.py (e usa "atualizar git").
+
+INSTALAR NO CELULAR
+- Faz duplo clique em "Instalar no celular.bat": abre uma página com o código QR e os passos para Android e iPhone.
