@@ -323,7 +323,9 @@ class Servidor(BaseHTTPRequestHandler):
                 n = int(self.headers.get("Content-Length", 0))
                 corpo = self.rfile.read(min(n, 400000))
                 req = urllib.request.Request("https://jsonblob.com/api/jsonBlob", data=corpo, method="POST",
-                                             headers={"Content-Type": "application/json", "Accept": "application/json"})
+                                             headers={"Content-Type": "application/json", "Accept": "application/json",
+                                                      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+                                                      "Origin": "https://jsonblob.com", "Referer": "https://jsonblob.com/"})
                 with urllib.request.urlopen(req, timeout=15) as r:
                     loc = r.headers.get("Location") or r.headers.get("X-jsonblob") or ""
                 bid = loc.rstrip("/").split("/")[-1]
