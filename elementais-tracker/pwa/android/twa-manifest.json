@@ -1,0 +1,20 @@
+{
+  "packageId": "br.com.kingdrakone.elementais",
+  "host": "kingdrakone.github.io",
+  "name": "Elementais",
+  "launcherName": "Elementais",
+  "display": "standalone",
+  "themeColor": "#2d0070",
+  "navigationColor": "#2d0070",
+  "backgroundColor": "#2d0070",
+  "enableNotifications": false,
+  "startUrl": "/elemental-tracker/",
+  "iconUrl": "https://kingdrakone.github.io/elemental-tracker/icons/icon-512.png",
+  "maskableIconUrl": "https://kingdrakone.github.io/elemental-tracker/icons/icon-512.png",
+  "webManifestUrl": "https://kingdrakone.github.io/elemental-tracker/manifest.webmanifest",
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "signingKey": { "path": "./android.keystore", "alias": "elementais" },
+  "fallbackType": "customtabs",
+  "orientation": "portrait"
+}

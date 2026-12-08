@@ -7,6 +7,7 @@ PADRAO = {
     "tamanho": 100,          # % do overlay do jogo
     "idioma": "pt",          # pt | en  (overlays)
     "overlay_jogo": True,
+    "temporada": "infinito",  # infinito (21, marcados na página) | tesouro (59, reconhecidos no ecrã)
     "estilo": "completo",    # completo (grelha + cartão) | simples (só contador + cartão)
     "rastreio": True,
     "obs": True,
@@ -24,6 +25,7 @@ def _limpa(c):
     c["opacidade"] = min(1.0, max(0.1, float(c["opacidade"])))
     c["tamanho"] = int(min(200, max(50, int(c["tamanho"]))))
     c["idioma"] = c["idioma"] if c["idioma"] in ("pt", "en") else "pt"
+    c["temporada"] = c["temporada"] if c["temporada"] in ("infinito", "tesouro") else "infinito"
     c["estilo"] = c["estilo"] if c["estilo"] in ("completo", "simples") else "completo"
     c["monitor"] = max(1, int(c["monitor"]))
     c["x"], c["y"] = int(c["x"]), int(c["y"])

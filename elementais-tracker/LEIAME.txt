@@ -1,6 +1,13 @@
 RASTREADOR DE ELEMENTAIS
 ========================
 
+INSTALAR NO PC (recomendado)
+   Duplo clique em  Instalar.bat . Copia o programa para %LOCALAPPDATA%\Elementais, instala o que falta,
+   cria o atalho "Elementais do Fortnite" (com o icone do mascote) no ambiente de trabalho e no menu Iniciar
+   e pergunta se queres abrir. Precisa do Python 3 (python.org, marca "Add python.exe to PATH").
+   Para remover: Desinstalar.bat (na pasta instalada). Podes apagar a pasta do zip depois de instalar.
+   Reinstalar por cima atualiza o programa e mantem as tuas definicoes e contas.
+
 COMEÇAR (o mais simples)
    COMO PROGRAMA (recomendado): duplo clique em  Elementais.bat . Abre só a janela do programa (sem
    navegador e sem janela de comandos) com o estilo da página: Início, Coleção, Definições e Ajuda.
@@ -107,3 +114,14 @@ Se um elemental novo não for contado
 
 Licença: ver LICENCA.txt (todos os direitos reservados, King Drakone).
 
+
+
+TEMPORADA INFINITO NOS OVERLAYS (OBS e jogo)
+   Por defeito os dois overlays mostram agora a temporada Infinito (Capítulo 8 Temporada 1): contador
+   X/21, grelha com os 21 (silhueta = ainda não tens) e um cartão com a imagem quando marcas um novo.
+   O rastreador NÃO reconhece estes no ecrã: marcas-os na página (Elementário > Infinito) e a página
+   envia-os para o PC (tem de estar sincronizada); os overlays leem-nos do elementais.json ("inf").
+   Mudar de temporada: Definições > "Temporada dos overlays" (Infinito / Caçadores de Tesouro).
+   Só no OBS, pelo endereço:  http://localhost:8765/overlay?temporada=tesouro   (ou =infinito)
+   Só no overlay do jogo:     python sobreposicao.py --temporada tesouro
+   Os Caçadores de Tesouro (59) continuam a ser reconhecidos no ecrã como antes.

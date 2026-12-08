@@ -1,0 +1,23 @@
+PACOTE ANDROID (Google Play) - Elementais
+=========================================
+Isto prepara o projeto; o .aab final tem de ser gerado num computador com internet.
+
+O QUE PRECISAS
+- A pagina online em HTTPS: https://kingdrakone.github.io/elemental-tracker/ (ja em twa-manifest.json).
+- Node.js instalado, e conta Google Play Console (pagamento unico, cerca de 25 US$).
+
+PASSOS (Bubblewrap)
+1) npm i -g @bubblewrap/cli
+2) Numa pasta vazia:  bubblewrap init --manifest=https://SEU-ENDERECO/pwa/manifest.webmanifest
+   (ou copia twa-manifest.json para la e corre:  bubblewrap build)
+3) O build gera app-release-bundle.aab: e esse que envias para a Google Play Console.
+4) Mostra o SHA-256 da chave com:  bubblewrap fingerprint list
+   Cola-o em assetlinks.modelo.json, renomeia para assetlinks.json e poe-o em
+   https://SEU-DOMINIO/.well-known/assetlinks.json  (sem isto a app abre com barra do navegador).
+
+ATENCAO
+- GitHub Pages de projeto (kingdrakone.github.io/elemental-tracker) nao serve /.well-known na raiz do dominio.
+  Solucao: usar um repositorio "kingdrakone.github.io" ou um dominio proprio.
+  Alternativa mais simples: pwabuilder.com, que gera o pacote Android e indica o assetlinks.
+- Nao uses a chave (keystore) de outra pessoa e guarda-a bem: sem ela nao ha atualizacoes.
+- Direitos: a app usa imagens e logos do Fortnite (Epic Games); a Google Play pode recusar. Ve a politica de conteudo de fas da Epic.

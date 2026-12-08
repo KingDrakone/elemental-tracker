@@ -1,0 +1,12 @@
+APP INSTALAVEL (PWA) - Elementais
+==================================
+Esta pasta e a pagina como app instalavel, com o teu icone e a funcionar offline.
+
+1) O repositorio publica-a sozinho em https://kingdrakone.github.io/elemental-tracker/ (ver LEIAME-GITHUB-PAGES.txt).
+2) Abre o endereco no telemovel:
+   - Android (Chrome): menu ⋮ > "Instalar app" / "Adicionar ao ecra inicial".
+   - iPhone (Safari): botao Partilhar > "Adicionar ao ecra principal".
+3) Depois de aberta uma vez, funciona sem internet. O progresso fica guardado no aparelho.
+   Para passar o progresso entre PC e telemovel: botoes "Exportar progresso" / "Importar progresso".
+
+Para a Google Play: usa o PWABuilder (pwabuilder.com) com o endereco publicado.

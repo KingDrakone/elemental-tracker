@@ -184,12 +184,34 @@ def ler_dominados():
         return []
 
 
-def guardar(ordem, dominados=None):
-    """Guarda a coleção. Os 'dominados' (X1 DOMINADO, com coroa) mantêm-se se não forem dados."""
+def ler_inf():
+    """Elementais da temporada Infinito (1..21), marcados na página."""
+    try:
+        with open(SAIDA, encoding="utf-8") as f:
+            return [int(x) for x in json.load(f).get("inf", [])]
+    except Exception:
+        return []
+
+
+def ler_infdom():
+    """Elementais do Infinito dominados em X1 (coroa), 1..21."""
+    try:
+        with open(SAIDA, encoding="utf-8") as f:
+            return [int(x) for x in json.load(f).get("infdom", [])]
+    except Exception:
+        return []
+
+
+def guardar(ordem, dominados=None, inf=None, infdom=None):
+    """Guarda a coleção. Os 'dominados' (X1 DOMINADO, com coroa) e os do Infinito mantêm-se se não forem dados."""
     if dominados is None:
         dominados = ler_dominados()
+    if inf is None:
+        inf = ler_inf()
+    if infdom is None:
+        infdom = ler_infdom()
     with open(SAIDA, "w", encoding="utf-8") as f:
-        json.dump({"found": ordem, "last": ordem[-1] if ordem else None, "dominated": dominados,
+        json.dump({"found": ordem, "last": ordem[-1] if ordem else None, "dominated": dominados, "inf": inf, "infdom": infdom,
                    "updated": time.strftime("%Y-%m-%d %H:%M:%S")}, f)
 
 
@@ -301,7 +323,21 @@ class Servidor(BaseHTTPRequestHandler):
                     x = int(x)
                     if 1 <= x <= TOTAL and x not in IGNORAR and x not in dom:
                         dom.append(x)
-            guardar(lista, dom)
+            inf = None
+            if "inf" in d:
+                inf = []
+                for x in d.get("inf", []):
+                    x = int(x)
+                    if 1 <= x <= 21 and x not in inf:
+                        inf.append(x)
+            infdom = None
+            if "infdom" in d:
+                infdom = []
+                for x in d.get("infdom", []):
+                    x = int(x)
+                    if 1 <= x <= 21 and x not in infdom:
+                        infdom.append(x)
+            guardar(lista, dom, inf, infdom)
             self.send_response(200)
         except Exception:
             self.send_response(400)

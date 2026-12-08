@@ -1,0 +1,22 @@
+PAGINA ONLINE (GitHub Pages) E INSTALAR NO CELULAR / PC
+=====================================================
+
+O repositorio ja publica a pagina sozinho (workflow "Publicar pagina"). Depois de cada "atualizar git",
+em 1-2 minutos o endereco abaixo fica atualizado, ja como app instalavel (icone + offline):
+
+   https://kingdrakone.github.io/elemental-tracker/
+
+ATIVAR (so uma vez): no GitHub > repositorio > Settings > Pages > Source: "GitHub Actions".
+
+INSTALAR
+- Android (Chrome): abre o endereco > menu ⋮ > "Instalar app" / "Adicionar ao ecra inicial".
+- iPhone (Safari): abre o endereco > Partilhar > "Adicionar ao ecra principal".
+- PC (Chrome/Edge): abre o endereco > icone de instalar na barra de endereco (ou menu > "Instalar Elementais").
+Depois de aberta uma vez com internet, funciona offline.
+
+PROGRESSO
+- Fica guardado em cada aparelho. Para passar PC <-> celular: "Exportar progresso" / "Importar progresso".
+- Se mudares o endereco da pagina, o progresso nao acompanha: exporta antes.
+
+NOTA
+- O rastreador do PC (localhost) nao liga ao celular; so funciona no PC.

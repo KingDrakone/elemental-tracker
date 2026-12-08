@@ -329,6 +329,8 @@ class Controlo:
             novo = {chave: not c[chave]}
         elif chave == "estilo":
             novo = {chave: "simples" if c[chave] == "completo" else "completo"}
+        elif chave == "temporada":
+            novo = {chave: "tesouro" if c[chave] == "infinito" else "infinito"}
         elif chave == "idioma":
             novo = {chave: "en" if c[chave] == "pt" else "pt"}
         elif chave == "tamanho":
@@ -386,7 +388,7 @@ class Controlo:
                 self.rastreio.iniciar()
         elif chave == "obs":
             tracker.ESTADO["obs"] = c["obs"]
-        elif chave in ("overlay_jogo", "estilo", "tamanho", "idioma"):
+        elif chave in ("overlay_jogo", "estilo", "tamanho", "idioma", "temporada"):
             self.fila.put(("recriar",))
         # opacidade: o overlay e o OBS leem config.json sozinhos
 
@@ -438,7 +440,7 @@ class Controlo:
         if not c["overlay_jogo"] or tk is None:
             return
         self.ov = sobreposicao.criar(self.raiz, c["x"], c["y"], c["tamanho"] / 100.0, None, c["idioma"],
-                                     c["estilo"] == "simples", c["bloqueado"], self.moveu)
+                                     c["estilo"] == "simples", c["bloqueado"], self.moveu, c["temporada"])
         self.ov.mostrar(self.visivel)
 
 
@@ -479,6 +481,7 @@ def ligado(b):
 DEF_EN = {
     "rastreio": ("Automatic tracker", "Reads the screen and saves the elemental when 'NEW - ADDED TO COLLECTION' appears."),
     "overlay_jogo": ("In-game overlay", "Window on top of Fortnite (use 'Windowed fullscreen')."),
+    "temporada": ("Overlay season", "Infinite shows the 21 Season 1 sprites (marked on the page); Treasure Hunters the 59 read from the screen."),
     "estilo": ("Overlay style", "Full shows the whole collection with silhouettes."),
     "tamanho": ("Overlay size", "Enter increases by 10 and wraps around."),
     "opacidade": ("Overlay opacity", "Enter raises by 10 and wraps around (10% = almost invisible)."),
@@ -578,6 +581,8 @@ class Painel:
              "Lê o ecrã e guarda o elemental quando aparece 'NOVO - FOI PARA A COLEÇÃO'."),
             ("Overlay no jogo", ligado(c["overlay_jogo"]), "overlay_jogo",
              "Janela por cima do Fortnite (usa 'Ecrã inteiro em janela')."),
+            ("Temporada dos overlays", "Infinito (21)" if c["temporada"] == "infinito" else "Caçadores de Tesouro (59)",
+             "temporada", "Infinito: os 21 marcados na página. Caçadores de Tesouro: os 59 que o rastreador reconhece no ecrã."),
             ("Estilo do overlay", "grelha e cartão" if c["estilo"] == "completo" else "só contador e cartão",
              "estilo", "Completo mostra a coleção toda com silhuetas."),
             ("Tamanho do overlay", "%d%%" % c["tamanho"], "tamanho", "Enter aumenta de 10 em 10 e volta ao início."),
