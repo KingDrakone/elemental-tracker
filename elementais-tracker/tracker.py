@@ -36,6 +36,11 @@ def carregar_refs():
         if img is None or msk is None:
             sys.exit("Faltam ficheiros em refs/ (%02d)" % i)
         refs.append((i, img, msk))
+    for i in range(1, 22):                       # temporada Infinito: ids 101..121
+        img = cv2.imread(os.path.join(REFS, "inf_%02d.png" % i), cv2.IMREAD_COLOR)
+        msk = cv2.imread(os.path.join(REFS, "mask_inf_%02d.png" % i), cv2.IMREAD_GRAYSCALE)
+        if img is not None and msk is not None:
+            refs.append((100 + i, img, msk))
     return refs
 
 
@@ -568,6 +573,15 @@ class Rastreio:
                        "o elemental é guardado." % self.monitor)
 
             def aceitar(i, c):
+                if i > 100:              # elemental da temporada Infinito
+                    inf = ler_inf()
+                    if i - 100 not in inf:
+                        inf.append(i - 100)
+                        guardar(ler_estado(), None, inf)
+                        self.aviso("Novo elemental Infinito: n.º %02d (confiança %.2f)  total %d/21" % (i - 100, c, len(inf)))
+                    else:
+                        self.aviso("Elemental Infinito n.º %02d já estava guardado." % (i - 100))
+                    return
                 ordem = ler_estado()     # inclui o que foi marcado à mão na página
                 if i not in ordem:
                     ordem.append(i)
@@ -578,6 +592,17 @@ class Rastreio:
                     self.aviso("Elemental n.º %02d já estava guardado." % i)
 
             def dominar(i, c):
+                if i > 100:
+                    inf, idm = ler_inf(), ler_infdom()
+                    if i - 100 in idm:
+                        self.aviso("Elemental Infinito n.º %02d já tinha a coroa." % (i - 100))
+                        return
+                    idm.append(i - 100)
+                    if i - 100 not in inf:
+                        inf.append(i - 100)
+                    guardar(ler_estado(), None, inf, idm)
+                    self.aviso("X1 DOMINADO (Infinito): n.º %02d recebeu a coroa (confiança %.2f)" % (i - 100, c))
+                    return
                 ordem = ler_estado()
                 dom = ler_dominados()
                 if i in dom:

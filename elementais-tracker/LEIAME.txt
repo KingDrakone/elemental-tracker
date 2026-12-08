@@ -148,3 +148,7 @@ AVISO DE ATUALIZAÇÃO
 
 INSTALAR NO CELULAR
 - Faz duplo clique em "Instalar no celular.bat": abre uma página com o código QR e os passos para Android e iPhone.
+
+TEMPORADA INFINITO NO RASTREADOR
+- Desde a v1.3.0 o rastreador também reconhece no ecrã os 21 elementais da temporada Infinito (aviso "FOI PARA A COLEÇÃO" e coroa X1 DOMINADO), tal como os antigos.
+- Se aparecer o aviso e não for reconhecido, a captura fica na pasta "falhas": envia-a para afinar o reconhecimento.
