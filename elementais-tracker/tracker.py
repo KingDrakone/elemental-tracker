@@ -317,6 +317,20 @@ class Servidor(BaseHTTPRequestHandler):
             except Exception:
                 self._json({"erro": "pedido inválido"}, 400)
             return
+        if rota == "/nuvem/criar":            # cria o código da nuvem (o navegador não consegue ler o cabeçalho com o código)
+            try:
+                import urllib.request
+                n = int(self.headers.get("Content-Length", 0))
+                corpo = self.rfile.read(min(n, 400000))
+                req = urllib.request.Request("https://jsonblob.com/api/jsonBlob", data=corpo, method="POST",
+                                             headers={"Content-Type": "application/json", "Accept": "application/json"})
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    loc = r.headers.get("Location") or r.headers.get("X-jsonblob") or ""
+                bid = loc.rstrip("/").split("/")[-1]
+                self._json({"id": bid} if bid else {"erro": "sem código"}, 200 if bid else 502)
+            except Exception as e:
+                self._json({"erro": str(e)[:120]}, 502)
+            return
         if rota == "/fechar":                 # pedido do vigia quando o Fortnite fecha
             if self.headers.get("X-Vigia") == "1" and not self.headers.get("Origin"):   # um site (que envia Origin) não consegue fechar o painel
                 ESTADO["fechar"] = True
