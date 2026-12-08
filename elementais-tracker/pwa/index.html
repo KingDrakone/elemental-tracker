@@ -945,7 +945,7 @@ document.getElementById('clnew').onclick=function(){
     var loc=r.headers.get('Location')||r.headers.get('X-jsonblob')||'';return loc.split('/').pop()})};
   if(SAMEO){   // no PC: é o programa que cria o código (o navegador não vê o cabeçalho com o código)
     fetch(BASE+'/nuvem/criar',{method:'POST',headers:{'Content-Type':'application/json'},body:body}).then(function(r){return r.json()}).then(function(j){
-      if(j&&j.id)done(j.id);else return direct().then(done)}).catch(function(){direct().then(done).catch(fail)});
+      if(j&&j.id)done(j.id);else fail(new Error('PC: '+((j&&j.erro)||'?')))},function(){direct().then(done).catch(fail)});
   }else direct().then(done).catch(fail);
 };
 document.getElementById('clgo').onclick=function(){
