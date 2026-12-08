@@ -1,16 +1,47 @@
-# Elementais Tracker – Fortnite Elemental Collection Tracker
+# Elementals Tracker – Fortnite Elementals Collection Tracker
 
-Elementais Tracker is a tool designed to help Fortnite players track, organize, and complete their Elemental collection automatically and efficiently.
+The **Elementals Tracker** is a tool designed to help Fortnite players track, organize, and complete their Elementals collection automatically and efficiently.
 
-The program works in the background while you play, monitoring your Fortnite screen to detect newly discovered Elementals.
+The program runs in the background while you play, monitoring your Fortnite screen to detect newly discovered Elementals. Using image recognition technology, it identifies new Elementals and automatically updates your collection.
 
-### 1. Automatic Recognition
+In addition to the PC version, Elementals Tracker also features a **mobile app**, allowing you to view, organize, and track your collection directly from your smartphone.
 
-The program scans your game screen and detects when the message "NEW – ADDED TO COLLECTION" appears. Using image recognition technology, it compares the displayed Elemental with the reference images stored in the program.
+## 1. Automatic Recognition
 
-When an Elemental is successfully identified, it is automatically added to your collection.
+The program analyzes your Fortnite screen and detects when the message "NEW – ADDED TO COLLECTION" appears.
 
-### 2. Organized Collection
+Using image recognition technology, it compares the displayed Elemental with the reference images stored in the program.
+
+When an Elemental is successfully identified, it is automatically added to your collection without requiring manual registration.
+
+## 2. Mobile App
+
+Elementals Tracker also includes a mobile app, allowing you to track your Elementals collection directly from your smartphone.
+
+The app offers several features:
+
+- Create and manage multiple profiles.
+- View all collected Elementals.
+- Track your overall collection progress.
+- Organize Elementals by rarity: Rare, Epic, Legendary, and Mythic.
+- Access the Elementarium category.
+- Explore collections organized by Fortnite seasons and chapters.
+- View individual progress for each season.
+- Search for Elementals by name or number.
+- Filter by rarity, variants, and categories.
+- Switch between grid and list views.
+- Switch between Portuguese and English.
+- Import progress from the tracker.
+- Export your collection progress.
+- Import progress manually.
+- Select all Elementals.
+- Reset your collection.
+
+The app also displays your PC connection status, allowing you to see whether the computer is connected or disconnected.
+
+This makes it easy to check and organize your collection through a mobile-friendly interface.
+
+## 3. Organized Collection
 
 All detected Elementals are displayed in a visual interface, organized by rarity:
 
@@ -19,17 +50,37 @@ All detected Elementals are displayed in a visual interface, organized by rarity
 - Legendary
 - Mythic
 
-You can also track each Elemental's variants:
+You can also track the different variants of each Elemental:
 
 - Normal
 - Valuable
 - Cursed
+- Infinite
 
-This makes it easy to see which Elementals you have already collected and which ones you still need.
+Each Elemental has its own identification and discovery status, making it easy to see which ones you have collected and which ones you still need to unlock.
 
-### 3. In-Game Overlay
+The collection also displays progress using numbers and percentages, helping you track your journey toward completing 100%.
 
-The program includes an Overlay system that allows you to track your collection without leaving Fortnite.
+## 4. Seasonal Collection – Elementarium
+
+Elementals Tracker includes a dedicated Elementarium section where players can explore collections organized by Fortnite seasons.
+
+In this section, you can:
+
+- View available seasons.
+- Explore the Elementals belonging to each season.
+- Track individual collection progress.
+- See how many Elementals have been unlocked.
+- Identify completed collections.
+- Monitor your overall Elementarium progress.
+
+Each season has its own visual presentation, including images, identification, and a progress bar.
+
+This allows players to track their progress and see how much is left to complete every collection.
+
+## 5. In-Game Overlay
+
+The program includes an overlay system that allows you to track your collection without leaving Fortnite.
 
 The overlay can display:
 
@@ -39,23 +90,31 @@ The overlay can display:
 
 You can customize its size, opacity, appearance, and position on your screen.
 
-### 4. OBS Integration
+## 6. OBS Integration
 
-Elementais Tracker includes an OBS Studio overlay, allowing you to display your collection progress directly on your livestream.
+Elementals Tracker includes an overlay for OBS Studio, allowing you to display your collection progress directly on your livestream.
 
-This lets your viewers follow your progress and see which Elementals you discover during your streams.
+This allows your viewers to follow your progress and see which Elementals you discover during your streams.
 
-### 5. Synchronization and Profiles
+The overlay makes the experience more interactive, allowing your audience to follow your journey toward completing every collection.
+
+## 7. Synchronization and Profiles
 
 Your collection is saved locally on your computer, allowing you to keep your progress between gaming sessions.
 
-The program also supports multiple profiles and automatic detection of Fortnite account changes.
+The program also supports multiple profiles and automatic detection of changes to your Fortnite account.
 
-### 6. Manual Controls
+On the mobile interface, you can also select and manage different profiles, as well as check your computer's connection status.
 
-If necessary, you can manually mark Elementals, change their variant status, and track your collection progress directly through the interface.
+The system also allows you to import and export collection progress, making it easier to transfer and preserve your data.
 
-### 7. Customization
+## 8. Manual Controls
+
+If necessary, you can manually mark Elementals, change the status of their variants, and track your collection progress directly through the interface.
+
+Additional options include selecting all Elementals, importing progress, exporting data, and resetting your collection.
+
+## 9. Customization
 
 The program offers several customization options:
 
@@ -65,21 +124,35 @@ The program offers several customization options:
 - Adjustable overlay size.
 - Custom overlay positioning.
 - Keyboard shortcuts.
+- Grid or list collection views.
+- Search by name or identification number.
+- Custom filters.
+- Organization by rarity and season.
 
-### Main Purpose
+## Main Goal
 
-The goal of Elementais Tracker is to make collecting Fortnite Elementals easier, more organized, and more interactive.
+The goal of **Elementals Tracker** is to make collecting Elementals in Fortnite easier, more organized, and more interactive.
 
-It allows players to track their collection in real time while giving livestream viewers the opportunity to follow every discovery.
+With automatic recognition, a mobile app, seasonal organization, progress tracking, and OBS integration, players can manage their collections in a practical and efficient way.
 
-### Main Keyboard Shortcuts
+Whether on PC while playing or on mobile while checking your discoveries, Elementals Tracker provides a complete experience for anyone looking to unlock and collect every Fortnite Elemental.
 
-| Shortcut         | Function            |
-| ---------------- | ------------------- |
-| Ctrl + Shift + O | Show/Hide Overlay   |
+## Main Keyboard Shortcuts
+
+| Shortcut | Function |
+|---|---|
+| Ctrl + Shift + O | Show/Hide Overlay |
 | Ctrl + Shift + L | Lock/Unlock Overlay |
 
-One of its biggest advantages: You don't need to manually register every Elemental. Whenever the program successfully recognizes a new discovery notification in Fortnite, it automatically updates your collection.
+## One of Its Biggest Advantages
+
+You don't need to manually register every Elemental!
+
+Whenever the program successfully recognizes a new discovery notification in Fortnite, it automatically updates your collection.
+
+And with the mobile app, you can also check your progress, explore seasons, organize your Elementals, and track your journey toward completing 100% of your collection.
+
+**Elementals Tracker – Your Fortnite Elementals Collection, All in One Place!**
 
 <img width="358" height="209" alt="Captura de tela 2026-12-08 211300" src="https://github.com/user-attachments/assets/9e93ec49-6fb8-4223-aaef-62f53ae65792" />
 <img width="2560" height="1440" alt="Captura de tela 2026-12-08 211312" src="https://github.com/user-attachments/assets/1c928b35-7621-4127-b477-e3af1b482e0d" />
