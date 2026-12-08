@@ -81,10 +81,6 @@ It allows players to track their collection in real time while giving livestream
 
 One of its biggest advantages: You don't need to manually register every Elemental. Whenever the program successfully recognizes a new discovery notification in Fortnite, it automatically updates your collection.
 
-<img width="802" height="704" alt="Captura de tela 2026-11-16 232326" src="https://github.com/user-attachments/assets/2fba7c39-5be3-4608-9015-c32049207c37" />
-<img width="802" height="704" alt="Captura de tela 2026-11-16 232321" src="https://github.com/user-attachments/assets/d812f5ba-96ae-4f7d-b809-1f7e76267a1c" />
-<img width="802" height="704" alt="Captura de tela 2026-11-16 232314" src="https://github.com/user-attachments/assets/fe1af148-70f8-4a89-84e5-1acc1c359d18" />
-<img width="802" height="704" alt="Captura de tela 2026-11-16 232307" src="https://github.com/user-attachments/assets/bf3d9faa-5156-477c-982e-6090623beffe" />
 <img width="312" height="213" alt="Captura de tela 2026-11-16 232259" src="https://github.com/user-attachments/assets/94e98d66-bc2c-4223-aa8b-7558c76574d0" />
 <img width="1920" height="1032" alt="Captura de tela 2026-11-16 232254" src="https://github.com/user-attachments/assets/e7541d36-9c43-41d4-b54e-713ff1dbce09" />
 <img width="2560" height="1440" alt="Captura de tela 2026-11-16 232220" src="https://github.com/user-attachments/assets/5092a0db-8833-4915-b72d-aa59a121f03c" />
