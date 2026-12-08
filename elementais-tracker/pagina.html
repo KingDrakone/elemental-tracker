@@ -892,10 +892,13 @@ document.getElementById('xapply').onclick=function(){var b=xParse(document.getEl
 /* ---- sincronizar na nuvem com um código (PC <-> celular, em qualquer rede) ---- */
 var CL={msg:'',code:'',ts:0,rts:0,hash:'',last:0,busy:false,dirty:false,err:'',okAt:0};
 try{CL.code=localStorage.getItem('elementais-cloud')||'';CL.ts=+localStorage.getItem('elementais-cloud-ts')||0;CL.rts=CL.ts}catch(e){}
-function CT(){return L==='en'?{btn:'Cloud sync',on:'Cloud: on',t:'Sync with the cloud',p0:'Use the same code on your phone and PC and the collections stay in sync, anywhere. Create the code on the device that has your progress, then enter it on the other one. Only your marks are stored, on a free third-party service; anyone with the code can read them.',p1:'Your code (enter it on the other device):',create:'Create code',join:'Connect with code',ph:'Code from the other device',copy:'Copy code',now:'Sync now',off:'Disconnect',close:'Close',copied:'Code copied!',ok:'Synced ',bad:'Could not reach the cloud service: ',inv:'Invalid code',mk:'Code created. Enter it on your other device.',joined:'Connected! Data from the cloud loaded.',wait:'Creating the code…',nocode:'The browser could not read the code. Create the code in the PC program (open the page from the program) and connect here with it, or use "Export progress".',never:'not synced yet'}:{btn:'Sincronizar (nuvem)',on:'Nuvem: ligada',t:'Sincronizar na nuvem',p0:'Usa o mesmo código no celular e no PC e as coleções ficam sincronizadas, em qualquer rede. Cria o código no aparelho que tem o teu progresso e depois mete-o no outro. Só guarda as tuas marcações, num serviço gratuito de terceiros; quem tiver o código pode lê-las.',p1:'O teu código (mete-o no outro aparelho):',create:'Criar código',join:'Ligar com código',ph:'Código do outro aparelho',copy:'Copiar código',now:'Sincronizar agora',off:'Desligar',close:'Fechar',copied:'Código copiado!',ok:'Sincronizado ',bad:'Não consegui falar com o serviço da nuvem: ',inv:'Código inválido',mk:'Código criado. Mete-o no teu outro aparelho.',joined:'Ligado! Dados da nuvem carregados.',wait:'A criar o código…',nocode:'O navegador não conseguiu ler o código. Cria o código no programa do PC (abre a página pelo programa) e conecta aqui com ele, ou usa "Exportar progresso".',never:'ainda não sincronizado'}}
-function clUrl(c){return 'https://jsonblob.com/api/jsonBlob/'+(c||CL.code)}
+function CT(){return L==='en'?{btn:'Cloud sync',on:'Cloud: on',t:'Sync with the cloud',p0:'Use the same code on your phone and PC and the collections stay in sync, anywhere. Create the code on the device that has your progress, then enter it on the other one. Only your marks are stored, on a free third-party service; anyone with the code can read them.',p1:'Your code (enter it on the other device):',create:'Create code',join:'Connect with code',ph:'Code from the other device',copy:'Copy code',now:'Sync now',off:'Disconnect',close:'Close',copied:'Code copied!',ok:'Synced ',bad:'Could not reach the cloud service: ',inv:'Code not found (or expired). Create a new one on the device that has your progress',mk:'Code created. Enter it on your other device.',joined:'Connected! Data from the cloud loaded.',wait:'Creating the code…',nocode:'The browser could not read the code. Create the code in the PC program (open the page from the program) and connect here with it, or use "Export progress".',never:'not synced yet'}:{btn:'Sincronizar (nuvem)',on:'Nuvem: ligada',t:'Sincronizar na nuvem',p0:'Usa o mesmo código no celular e no PC e as coleções ficam sincronizadas, em qualquer rede. Cria o código no aparelho que tem o teu progresso e depois mete-o no outro. Só guarda as tuas marcações, num serviço gratuito de terceiros; quem tiver o código pode lê-las.',p1:'O teu código (mete-o no outro aparelho):',create:'Criar código',join:'Ligar com código',ph:'Código do outro aparelho',copy:'Copiar código',now:'Sincronizar agora',off:'Desligar',close:'Fechar',copied:'Código copiado!',ok:'Sincronizado ',bad:'Não consegui falar com o serviço da nuvem: ',inv:'Código não encontrado (ou expirou). Cria um novo no aparelho que tem o teu progresso',mk:'Código criado. Mete-o no teu outro aparelho.',joined:'Ligado! Dados da nuvem carregados.',wait:'A criar o código…',nocode:'O navegador não conseguiu ler o código. Cria o código no programa do PC (abre a página pelo programa) e conecta aqui com ele, ou usa "Exportar progresso".',never:'ainda não sincronizado'}}
+function ntU(c){return 'https://ntfy.sh/elementais-'+(c||CL.code)}
+function ntGet(c){return fetch(ntU(c)+'/json?poll=1&since=latest',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(tx){var last=null;tx.split('\n').forEach(function(l){l=l.trim();if(!l)return;try{var o=JSON.parse(l);if(o.event==='message'&&o.message)last=o}catch(e){}});if(!last)return null;try{return JSON.parse(last.message)}catch(e){return null}})}
+function ntPut(c,obj){return fetch(ntU(c),{method:'POST',body:JSON.stringify(obj)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status)})}
+function clRand(){var a=new Uint8Array(16),o='';(window.crypto||window.msCrypto).getRandomValues(a);for(var i=0;i<a.length;i++)o+='abcdefghijklmnopqrstuvwxyz0123456789'.charAt(a[i]%36);return o}
 function clSave(){try{if(CL.code)localStorage.setItem('elementais-cloud',CL.code);else localStorage.removeItem('elementais-cloud');localStorage.setItem('elementais-cloud-ts',String(CL.ts))}catch(e){}}
-function clClean(v){return String(v||'').replace(/^\s*(ELEM|NUVEM)-?/i,'').replace(/[^0-9a-zA-Z-]/g,'')}
+function clClean(v){return String(v||'').replace(/^\s*(ELEM|NUVEM)-?/i,'').replace(/[^0-9a-zA-Z]/g,'').toLowerCase()}
 function clUi(){
   var t=CT(),on=!!CL.code;
   document.getElementById('cloudbtn').textContent=on?t.on:t.btn;
@@ -915,14 +918,14 @@ function xMergeU(a,b){
 function clSync(){
   if(!CL.code||CL.busy)return;CL.busy=true;CL.last=Date.now();
   var h=JSON.stringify(xBundle());if(h!==CL.hash){CL.hash=h;CL.dirty=true}
-  var up=function(){var ts=Date.now();return fetch(clUrl(),{method:'PUT',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({ts:ts,data:xBundle()})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);CL.rts=ts;CL.ts=ts;CL.dirty=false;CL.hash=JSON.stringify(xBundle());clSave()})};
-  fetch(clUrl(),{headers:{Accept:'application/json'},cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(R){
-    var rts=+R.ts||0;
-    if(R.data&&rts>(CL.rts||0)){
+  var up=function(){var ts=Date.now();return ntPut(CL.code,{ts:ts,data:xBundle()}).then(function(){CL.rts=ts;CL.ts=ts;CL.pub=Date.now();CL.dirty=false;CL.hash=JSON.stringify(xBundle());clSave()})};
+  ntGet(CL.code).then(function(R){
+    var rts=R?(+R.ts||0):0;
+    if(R&&R.data&&rts>(CL.rts||0)){
       if(CL.dirty){xApply(xMergeU(xBundle(),R.data));return up()}
       xApply(R.data);CL.hash=JSON.stringify(xBundle());CL.rts=rts;CL.ts=rts;clSave();return;
     }
-    if(CL.dirty)return up();
+    if(CL.dirty||!R||Date.now()-(CL.pub||0)>4*3600*1000)return up();   // o serviço só guarda 12 h: volta a publicar de vez em quando
   }).then(function(){CL.err='';CL.okAt=Date.now();clUi()}).catch(function(e){CL.err=String(e&&e.message||e);clUi()}).then(function(){CL.busy=false});
 }
 setInterval(function(){
@@ -936,24 +939,17 @@ document.getElementById('clclose').onclick=function(){document.getElementById('c
 document.getElementById('cloud').onclick=function(e){if(e.target===this)this.hidden=true};
 document.getElementById('clnew').onclick=function(){
   var t=CT();CL.err='';CL.msg=t.wait||'…';clUi();
-  var body=JSON.stringify({ts:Date.now(),data:xBundle()});
-  var done=function(id){id=clClean(id);if(!id){CL.msg=t.nocode;clUi();toast(t.nocode);return}CL.msg='';
-    CL.code=id;CL.ts=CL.rts=Date.now();CL.hash=JSON.stringify(xBundle());CL.dirty=false;CL.okAt=Date.now();clSave();clUi();toast(t.mk)};
-  var fail=function(e){CL.err='';CL.msg=t.bad+String(e&&e.message||e);clUi();toast(CL.msg)};
-  var direct=function(){return fetch('https://jsonblob.com/api/jsonBlob',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:body}).then(function(r){
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    var loc=r.headers.get('Location')||r.headers.get('X-jsonblob')||'';return loc.split('/').pop()})};
-  if(SAMEO){   // no PC: é o programa que cria o código (o navegador não vê o cabeçalho com o código)
-    fetch(BASE+'/nuvem/criar',{method:'POST',headers:{'Content-Type':'application/json'},body:body}).then(function(r){return r.json()}).then(function(j){
-      if(j&&j.id)done(j.id);else fail(new Error('PC: '+((j&&j.erro)||'?')))},function(){direct().then(done).catch(fail)});
-  }else direct().then(done).catch(fail);
+  var c=clRand(),ts=Date.now();
+  ntPut(c,{ts:ts,data:xBundle()}).then(function(){
+    CL.msg='';CL.code=c;CL.ts=CL.rts=ts;CL.pub=Date.now();CL.hash=JSON.stringify(xBundle());CL.dirty=false;CL.okAt=Date.now();clSave();clUi();toast(t.mk);
+  }).catch(function(e){CL.msg=t.bad+String(e&&e.message||e);clUi();toast(CL.msg)});
 };
 document.getElementById('clgo').onclick=function(){
   var t=CT(),c=clClean(document.getElementById('clcode').value);CL.msg='';if(!c){CL.msg=t.inv;clUi();toast(t.inv);return}
-  fetch(clUrl(c),{headers:{Accept:'application/json'},cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(R){
+  ntGet(c).then(function(R){
     if(!R||!R.data){CL.msg=t.inv;clUi();toast(t.inv);return}
-    CL.code=c;CL.err='';xApply(R.data);CL.hash=JSON.stringify(xBundle());CL.ts=CL.rts=+R.ts||Date.now();CL.dirty=false;CL.okAt=Date.now();clSave();clUi();toast(t.joined);
-  }).catch(function(e){CL.msg=(/HTTP 404/.test(String(e&&e.message))?t.inv:t.bad+String(e&&e.message||e));clUi();toast(CL.msg)});
+    CL.code=c;CL.err='';xApply(R.data);CL.hash=JSON.stringify(xBundle());CL.ts=CL.rts=+R.ts||Date.now();CL.pub=0;CL.dirty=false;CL.okAt=Date.now();clSave();clUi();toast(t.joined);
+  }).catch(function(e){CL.msg=t.bad+String(e&&e.message||e);clUi();toast(CL.msg)});
 };
 document.getElementById('clcopy').onclick=function(){var v='ELEM-'+CL.code;try{navigator.clipboard.writeText(v).then(function(){toast(CT().copied)},function(){var i=document.getElementById('clcode');i.select();document.execCommand('copy');toast(CT().copied)})}catch(e){var i=document.getElementById('clcode');i.select();try{document.execCommand('copy');toast(CT().copied)}catch(x){}}};
 document.getElementById('clnow').onclick=function(){CL.busy=false;clSync()};
