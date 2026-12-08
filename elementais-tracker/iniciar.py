@@ -35,7 +35,35 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.0.0"
+VERSAO = "1.1.0"
+URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/versao.txt"
+URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
+URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
+ATUALIZACAO = {}                 # preenchido quando há uma versão nova no GitHub
+
+
+def _vtuple(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v)[:4])
+
+
+def vigiar_atualizacoes(log=None):
+    """Pergunta ao GitHub (de 6 em 6 horas) se há versão nova e guarda o aviso."""
+    import urllib.request
+    while True:
+        try:
+            with urllib.request.urlopen(URL_VERSAO, timeout=8) as r:
+                nova = r.read(64).decode("utf-8", "ignore").strip()
+            if nova and _vtuple(nova) > _vtuple(VERSAO):
+                if ATUALIZACAO.get("v") != nova and log:
+                    log("Há uma atualização nova: v%s (tens a v%s)." % (nova, VERSAO))
+                ATUALIZACAO.clear()
+                ATUALIZACAO.update({"v": nova})
+            else:
+                ATUALIZACAO.clear()
+        except Exception:
+            pass                  # sem internet: tenta mais tarde
+        time.sleep(6 * 3600)
+
 PAGINA = "https://claude.ai/artifact/MMcE3ryXf8oYKJc3kbwFgu"
 ENDERECO = "http://localhost:%d/overlay" % tracker.PORTA
 
@@ -123,6 +151,7 @@ class Controlo:
         if n:
             self.log("Removidos %d perfis automáticos vazios (criados por engano)." % n)
         threading.Thread(target=self.vigia_conta, daemon=True).start()
+        threading.Thread(target=vigiar_atualizacoes, args=(self.log,), daemon=True).start()
         if self.cfg.get("abrir_painel"):
             self.abrir_painel()
         if self.cfg.get("abrir_pagina"):
@@ -235,6 +264,8 @@ class Controlo:
             defs = []
             for r, v, k, d in pn.definicoes():
                 r, d = DEF_EN.get(k, (r, d))
+                if k == "celular" and c["celular"]:
+                    d = "On your phone, same Wi-Fi, open: " + tracker.endereco_celular() + " (Windows may ask to allow Python on the network)"
                 v = VAL_EN.get(v, v.replace(" (de ", " (of "))
                 defs.append({"rotulo": r, "valor": v, "chave": k, "desc": d})
             ajuda = AJUDA_EN
@@ -254,6 +285,7 @@ class Controlo:
             "overlay": ov, "visivel": bool(self.visivel), "bloqueado": bool(c["bloqueado"]),
             "obs": ENDERECO if c["obs"] else "desativado",
             "registo": registo, "definicoes": defs, "ajuda": ajuda,
+            "atualizacao": ATUALIZACAO.get("v", ""),
         }
 
     def acao_web(self, d):
@@ -264,6 +296,8 @@ class Controlo:
         elif d.get("definir"):
             if str(d["definir"]) in [x[2] for x in pn.definicoes()]:
                 self.alterar(str(d["definir"]))
+        elif d.get("abrir_atualizacao"):
+            webbrowser.open(URL_DOWNLOAD)
         elif d.get("idioma") in ("pt", "en"):          # mudou o idioma (na página dentro do painel)
             if config.ler()["idioma"] != d["idioma"]:
                 self.cfg = config.guardar(idioma=d["idioma"])
@@ -325,7 +359,7 @@ class Controlo:
     def alterar(self, chave):
         """Muda uma definição (Enter): liga/desliga ou passa ao valor seguinte."""
         c = config.ler()
-        if chave in ("rastreio", "overlay_jogo", "obs"):
+        if chave in ("rastreio", "overlay_jogo", "obs", "celular"):
             novo = {chave: not c[chave]}
         elif chave == "estilo":
             novo = {chave: "simples" if c[chave] == "completo" else "completo"}
@@ -388,6 +422,8 @@ class Controlo:
                 self.rastreio.iniciar()
         elif chave == "obs":
             tracker.ESTADO["obs"] = c["obs"]
+        elif chave == "celular":
+            tracker.reiniciar_servidor()
         elif chave in ("overlay_jogo", "estilo", "tamanho", "idioma", "temporada"):
             self.fila.put(("recriar",))
         # opacidade: o overlay e o OBS leem config.json sozinhos
@@ -486,6 +522,7 @@ DEF_EN = {
     "tamanho": ("Overlay size", "Enter increases by 10 and wraps around."),
     "opacidade": ("Overlay opacity", "Enter raises by 10 and wraps around (10% = almost invisible)."),
     "obs": ("OBS overlay", "Address: " + ENDERECO),
+    "celular": ("Page on your phone (Wi-Fi)", "Turn on to open the page on your phone, live, connected to this PC (same Wi-Fi)."),
     "idioma": ("Language", "Language of the panel, the in-game overlay and OBS."),
     "auto_perfil": ("Detect the account automatically", "Switches collection by itself when you change account in Fortnite (best effort)."),
     "abrir_painel": ("Open the panel window on start", "Opens this window (page style) every time you start the tracker."),
@@ -589,6 +626,9 @@ class Painel:
             ("Opacidade do overlay", "%d%%" % round(c["opacidade"] * 100), "opacidade",
              "Enter sobe de 10 em 10 e volta ao início (10% = quase invisível)."),
             ("Sobreposição OBS", ligado(c["obs"]), "obs", "Endereço: " + ENDERECO),
+            ("Página no celular (Wi-Fi)", ligado(c["celular"]), "celular",
+             ("No celular, no mesmo Wi-Fi, abre: " + tracker.endereco_celular() + " (o Windows pode pedir para permitir o Python na rede)")
+             if c["celular"] else "Liga para abrires a página no celular, em tempo real, ligada a este PC."),
             ("Idioma (painel e overlays)", "Português" if c["idioma"] == "pt" else "English", "idioma",
              "Idioma do painel, do overlay do jogo e do OBS."),
             ("Detetar a conta automaticamente", ligado(c["auto_perfil"]), "auto_perfil",

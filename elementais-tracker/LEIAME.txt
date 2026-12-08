@@ -1,6 +1,20 @@
 RASTREADOR DE ELEMENTAIS
 ========================
 
+CELULAR E PC SINCRONIZADOS (sem "Importar progresso")
+   Dois modos, podes usar os dois:
+   1) WI-FI DE CASA (tempo real, sem internet): no painel, Definições > "Página no celular (Wi-Fi)" (Enter liga).
+      No celular, ligado ao MESMO Wi-Fi, abre o endereço que aparece ai (http://IP-DO-PC:8765/pagina).
+      As marcações (Infinito, coroas, Override, Runners, Treasure Hunters) passam logo de um para o outro.
+      O Windows pode pedir para permitir o Python na rede: escolhe "Redes privadas". O PC tem de estar ligado
+      com o programa aberto. O celular só troca marcações; não mexe nas definições do PC.
+      Dica: no celular, "Adicionar ao ecrã principal" no navegador para ter um icone.
+   2) NUVEM COM CODIGO (qualquer rede, mesmo fora de casa): na pagina, botao "Sincronizar (nuvem)".
+      No aparelho que tem o progresso: "Criar codigo". No outro: cola o codigo e "Ligar com codigo".
+      Fica sincronizado a cada poucos segundos. Guarda so as marcações, num servico gratuito de terceiros
+      (jsonblob.com); quem tiver o codigo pode ler/alterar as marcações. "Desligar" corta a ligação.
+   Se mexeres nos dois ao mesmo tempo, juntam-se (nao perdes marcações; remover uma marca pode voltar).
+
 INSTALAR NO PC (recomendado)
    Duplo clique em  Instalar.bat . Copia o programa para %LOCALAPPDATA%\Elementais, instala o que falta,
    cria o atalho "Elementais do Fortnite" (com o icone do mascote) no ambiente de trabalho e no menu Iniciar
@@ -125,3 +139,9 @@ TEMPORADA INFINITO NOS OVERLAYS (OBS e jogo)
    Só no OBS, pelo endereço:  http://localhost:8765/overlay?temporada=tesouro   (ou =infinito)
    Só no overlay do jogo:     python sobreposicao.py --temporada tesouro
    Os Caçadores de Tesouro (59) continuam a ser reconhecidos no ecrã como antes.
+
+AVISO DE ATUALIZAÇÃO
+- No PC: o programa pergunta ao GitHub (ao abrir e de 6 em 6 horas) se há versão nova. Se houver, aparece uma faixa
+  "Há uma versão nova" no fundo da janela; o botão Descarregar abre o .zip novo. (Precisa de internet; sem internet não faz nada.)
+- No telemóvel (app instalada): ao abrir, a app verifica sozinha e mostra "Há uma versão nova — Atualizar".
+- Para publicares uma versão nova: muda o número em versao.txt e VERSAO no iniciar.py (e usa "atualizar git").

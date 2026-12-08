@@ -31,7 +31,7 @@ jobs:
               s = s.replace('<meta name="theme-color" content="#2d0070">', '<meta name="theme-color" content="#2d0070">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/icon-180.png">', 1)
           if not s.lstrip().lower().startswith("<!doctype"):
               s = "<!doctype html>\n" + s
-          s = s.rstrip() + '\n<script>if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(function(){});</script>\n'
+          s = s.rstrip() + '\n' + open('elementais-tracker/pwa/sw-snippet.html',encoding='utf-8').read()
           open("_site/index.html", "w", encoding="utf-8").write(s)
           PY
       - uses: actions/configure-pages@v5

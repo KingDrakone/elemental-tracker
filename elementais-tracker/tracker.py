@@ -202,7 +202,32 @@ def ler_infdom():
         return []
 
 
-def guardar(ordem, dominados=None, inf=None, infdom=None):
+def ler_extra():
+    """Marcações das outras coleções (Override, Runners, Elementário) guardadas pela página, para o celular."""
+    try:
+        with open(SAIDA, encoding="utf-8") as f:
+            e = json.load(f).get("extra")
+        return e if isinstance(e, dict) else None
+    except Exception:
+        return None
+
+
+def _extra_valido(e):
+    """Só listas de inteiros (ov, run) e um objeto simples (sb); o resto é ignorado."""
+    if not isinstance(e, dict):
+        return None
+    r = {}
+    for k, mx in (("ov", 500), ("run", 500)):
+        if isinstance(e.get(k), list):
+            r[k] = sorted({int(x) for x in e[k] if 0 <= int(x) < mx})
+    if isinstance(e.get("v"), int):
+        r["v"] = min(e["v"], 99)        # versão do formato: sem ela, a página sabe que o ficheiro é antigo
+    if isinstance(e.get("sb"), dict):
+        r["sb"] = {str(k)[:16]: int(v) for k, v in list(e["sb"].items())[:20] if isinstance(v, (int, float))}
+    return r
+
+
+def guardar(ordem, dominados=None, inf=None, infdom=None, extra=None):
     """Guarda a coleção. Os 'dominados' (X1 DOMINADO, com coroa) e os do Infinito mantêm-se se não forem dados."""
     if dominados is None:
         dominados = ler_dominados()
@@ -210,9 +235,14 @@ def guardar(ordem, dominados=None, inf=None, infdom=None):
         inf = ler_inf()
     if infdom is None:
         infdom = ler_infdom()
+    if extra is None:
+        extra = ler_extra()
+    d = {"found": ordem, "last": ordem[-1] if ordem else None, "dominated": dominados, "inf": inf, "infdom": infdom,
+         "updated": time.strftime("%Y-%m-%d %H:%M:%S")}
+    if extra is not None:
+        d["extra"] = extra
     with open(SAIDA, "w", encoding="utf-8") as f:
-        json.dump({"found": ordem, "last": ordem[-1] if ordem else None, "dominated": dominados, "inf": inf, "infdom": infdom,
-                   "updated": time.strftime("%Y-%m-%d %H:%M:%S")}, f)
+        json.dump(d, f)
 
 
 import config
@@ -262,8 +292,15 @@ class Servidor(BaseHTTPRequestHandler):
         self._cors()
         self.end_headers()
 
+    def _remoto(self):
+        """True se o pedido vem de outro aparelho (celular no Wi-Fi) e não deste PC."""
+        return self.client_address[0] not in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+
     def do_POST(self):
         rota = self.path.split("?")[0]
+        if self._remoto() and rota in ("/fechar", "/config", "/painel/acao"):
+            self.send_error(403)         # o celular só troca as marcações; não mexe nas definições do PC
+            return
         if rota == "/painel/acao":
             if not self._so_local() or PAINEL is None:
                 self._json({"erro": "recusado"}, 403)
@@ -337,7 +374,8 @@ class Servidor(BaseHTTPRequestHandler):
                     x = int(x)
                     if 1 <= x <= 21 and x not in infdom:
                         infdom.append(x)
-            guardar(lista, dom, inf, infdom)
+            extra = _extra_valido(d.get("extra")) if "extra" in d else None
+            guardar(lista, dom, inf, infdom, extra)
             self.send_response(200)
         except Exception:
             self.send_response(400)
@@ -378,7 +416,7 @@ class Servidor(BaseHTTPRequestHandler):
                 return
             f = os.path.join(AQUI, "overlay.html")
         elif p == "/estado":
-            if self.headers.get("Origin"):        # a página (noutro endereço) é que envia Origin
+            if self.headers.get("Origin") or self.headers.get("X-Pagina"):        # a página é que envia Origin / X-Pagina
                 ESTADO["pagina_visto"] = time.time()
             try:
                 with open(SAIDA, encoding="utf-8") as fh:
@@ -444,14 +482,52 @@ class Servidor(BaseHTTPRequestHandler):
         pass
 
 
-def iniciar_servidor():
+SERVIDOR = None
+
+
+def ip_lan():
+    """Endereço deste PC na rede de casa (para abrir a página no celular)."""
+    import socket
     try:
-        s = ThreadingHTTPServer(("127.0.0.1", PORTA), Servidor)
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("10.255.255.255", 1))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return "IP-DO-PC"
+
+
+def endereco_celular():
+    return "http://%s:%d/pagina" % (ip_lan(), PORTA)
+
+
+def iniciar_servidor():
+    global SERVIDOR
+    lan = bool(ler_config().get("celular"))
+    try:
+        s = ThreadingHTTPServer(("0.0.0.0" if lan else "127.0.0.1", PORTA), Servidor)
     except OSError:
         print("Aviso: a porta %d está ocupada; a sobreposição OBS não ficou disponível." % PORTA)
         return
+    SERVIDOR = s
     threading.Thread(target=s.serve_forever, daemon=True).start()
     print("Sobreposição para o OBS: http://localhost:%d/overlay" % PORTA)
+    if lan:
+        print("Página no celular (mesmo Wi-Fi): " + endereco_celular())
+
+
+def reiniciar_servidor():
+    """Volta a abrir o servidor (ex.: depois de ligar/desligar o acesso do celular)."""
+    global SERVIDOR
+    s, SERVIDOR = SERVIDOR, None
+    if s is not None:
+        try:
+            s.shutdown()
+            s.server_close()
+        except Exception:
+            pass
+    iniciar_servidor()
 
 
 class Rastreio:

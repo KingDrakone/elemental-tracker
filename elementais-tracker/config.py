@@ -8,6 +8,7 @@ PADRAO = {
     "idioma": "pt",          # pt | en  (overlays)
     "overlay_jogo": True,
     "temporada": "infinito",  # infinito (21, marcados na página) | tesouro (59, reconhecidos no ecrã)
+    "celular": False,        # True: a página fica acessível no celular pelo Wi-Fi de casa (http://IP-do-PC:8765/pagina)
     "estilo": "completo",    # completo (grelha + cartão) | simples (só contador + cartão)
     "rastreio": True,
     "obs": True,
@@ -29,7 +30,7 @@ def _limpa(c):
     c["estilo"] = c["estilo"] if c["estilo"] in ("completo", "simples") else "completo"
     c["monitor"] = max(1, int(c["monitor"]))
     c["x"], c["y"] = int(c["x"]), int(c["y"])
-    for k in ("overlay_jogo", "rastreio", "obs", "bloqueado", "auto_perfil", "abrir_pagina", "abrir_painel"):
+    for k in ("overlay_jogo", "rastreio", "obs", "bloqueado", "auto_perfil", "abrir_pagina", "abrir_painel", "celular"):
         c[k] = bool(c[k])
     return c
 
