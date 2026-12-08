@@ -81,8 +81,18 @@ It allows players to track their collection in real time while giving livestream
 
 One of its biggest advantages: You don't need to manually register every Elemental. Whenever the program successfully recognizes a new discovery notification in Fortnite, it automatically updates your collection.
 
-<img width="312" height="213" alt="Captura de tela 2026-11-16 232259" src="https://github.com/user-attachments/assets/94e98d66-bc2c-4223-aa8b-7558c76574d0" />
-<img width="1920" height="1032" alt="Captura de tela 2026-11-16 232254" src="https://github.com/user-attachments/assets/e7541d36-9c43-41d4-b54e-713ff1dbce09" />
-<img width="2560" height="1440" alt="Captura de tela 2026-11-16 232220" src="https://github.com/user-attachments/assets/5092a0db-8833-4915-b72d-aa59a121f03c" />
+<img width="2560" height="1440" alt="Captura de tela 2026-12-08 211312" src="https://github.com/user-attachments/assets/f4009e0e-8da0-43ed-9760-a255d1a80f13" />
+<img width="358" height="209" alt="Captura de tela 2026-12-08 211300" src="https://github.com/user-attachments/assets/9d1833a2-bb81-4a1b-b85a-ec8b89cd93ee" />
+<img width="1166" height="873" alt="Captura de tela 2026-12-08 211252" src="https://github.com/user-attachments/assets/07fe8e72-425f-4b30-a4c6-351140a439a1" />
+<img width="1166" height="873" alt="Captura de tela 2026-12-08 211247" src="https://github.com/user-attachments/assets/37c69e68-e1ca-4e82-8f38-9f7476452d2c" />
+<img width="1166" height="873" alt="Captura de tela 2026-12-08 211242" src="https://github.com/user-attachments/assets/09c4f87c-7d1a-4ae5-8d71-f4f4f936b71b" />
+<img width="1166" height="873" alt="Captura de tela 2026-12-08 211229" src="https://github.com/user-attachments/assets/2e67a7c4-9b2f-4cab-8fe8-72cda0b7bb8d" />
+<img width="1166" height="873" alt="Captura de tela 2026-12-08 211214" src="https://github.com/user-attachments/assets/81e79061-773d-4e77-8a7e-b1ec4e45e398" />
+<img width="1166" height="873" alt="Captura de tela 2026-12-08 211208" src="https://github.com/user-attachments/assets/599f759d-6246-4c47-b63e-16cc76bd9505" />
+<img width="1087" height="608" alt="Captura de tela 2026-12-08 125750" src="https://github.com/user-attachments/assets/23576d09-6b52-4e21-addb-f72039a6e2ab" />
+<img width="1166" height="873" alt="Captura de tela 2026-12-08 125342" src="https://github.com/user-attachments/assets/1518b7c2-ee99-4ef8-aabb-b3aba8b91f7d" />
+<img width="1166" height="873" alt="Captura de tela 2026-12-08 211256" src="https://github.com/user-attachments/assets/94ae71ea-9b92-43cc-8ec0-be096956523e" />
+![Uploading Captura de tela 2026-12-08 211312.png…]()
+
 
 
