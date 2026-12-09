@@ -167,3 +167,6 @@ NOVIDADES DA v1.6.0
 
 NOVIDADES DA v1.6.1
 - Mais ferramentas > Partilhar: a imagem mostra todos os elementais da temporada escolhida (ou de todas) com as figuras: coloridos com visto os que tens, escuros os que faltam, coroa nos X1 dominados do Infinite.
+
+NOVIDADES DA v1.6.2
+- Mais ferramentas > Partilhar: a imagem é só da temporada atual (Infinite), com os que tens e os que faltam.
