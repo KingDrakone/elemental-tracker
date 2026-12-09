@@ -164,3 +164,6 @@ NOVIDADES DA v1.5.0
 NOVIDADES DA v1.6.0
 - Tema "Claro" (Mais ferramentas > Tema).
 - Fim de temporada: nas Estatísticas aparece a data (3 de março de 2027, segundo a imprensa) e os dias que faltam; depois dessa data a página mostra um aviso para enviares a tabela da temporada nova.
+
+NOVIDADES DA v1.6.1
+- Mais ferramentas > Partilhar: a imagem mostra todos os elementais da temporada escolhida (ou de todas) com as figuras: coloridos com visto os que tens, escuros os que faltam, coroa nos X1 dominados do Infinite.
