@@ -592,7 +592,7 @@ function renderFull(list,fresh){
   parts.forEach(function(p){
     h+='<section class="rsec"><h3>'+esc(p.t)+' <small>'+p.n+'/'+p.T+'</small></h3><div class="rgrid">';
     if(p.k==='th'){ids.forEach(function(e){var on=has(e.i);
-      h+='<button type="button" class="rt t0'+(on?' on':'')+'" data-p="th" data-i="'+e.i+'" aria-pressed="'+on+'" aria-label="'+esc(gname(e.g)+', '+VN[e.k]+(on?tr('fndL'):tr('nfndL')))+'"><img alt="" src="'+(on?IMGS[e.i]:SILS[e.i])+'"><span class="rl">'+esc(gname(e.g))+'<br><small style="opacity:.8;font-weight:600">'+esc(VN[e.k])+'</small></span><span class="st">'+(on?tr('fnd'):tr('nfnd'))+'</span>'+(C.k==='th'&&THIDS[i]>-1&&isDom(THIDS[i])?CROWN:'')+'</button>'});}
+      h+='<button type="button" class="rt t0'+(on?' on':'')+'" data-p="th" data-i="'+e.i+'" aria-pressed="'+on+'" aria-label="'+esc(gname(e.g)+', '+VN[e.k]+(on?tr('fndL'):tr('nfndL')))+'"><img alt="" src="'+(on?IMGS[e.i]:SILS[e.i])+'"><span class="rl">'+esc(gname(e.g))+'<br><small style="opacity:.8;font-weight:600">'+esc(VN[e.k])+'</small></span><span class="st">'+(on?tr('fnd'):tr('nfnd'))+'</span>'+(isDom(e.i)?CROWN:'')+'</button>'});}
     else{var C=p.C,own=C.load();C.D.forEach(function(r,i){var on=own.indexOf(i)>-1;
       h+='<button type="button" class="rt'+(C.card?' card':'')+' t'+r.t+(on?' on':'')+'" data-p="'+C.k+'" data-i="'+i+'" aria-pressed="'+on+'" aria-label="'+esc(C.cn(r.c)+' '+C.rt[r.t]+(on?tr('fndL'):tr('nfndL')))+'"><img alt="" src="'+(on?C.I[i]:(C.S?C.S[i]:C.I[i]))+'"><span class="rl">'+esc(C.cn(r.c))+'<br><small style="opacity:.8;font-weight:600">'+esc(C.rt[r.t])+'</small></span><span class="st">'+(on?tr('fnd'):tr('nfnd'))+'</span>'+(C.k==='th'&&THIDS[i]>-1&&isDom(THIDS[i])?CROWN:'')+'</button>'});}
     h+='</div></section>';

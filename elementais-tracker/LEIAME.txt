@@ -188,3 +188,6 @@ NOVIDADES DA v1.8.0
 NOVIDADES DA v1.9.0
 - Abertura animada (mascote, nome e barra de carregamento) ao abrir a janela do PC e ao abrir a página/app no celular
   (no celular só aparece uma vez por sessão; respeita a opção "reduzir animações" do sistema).
+
+NOVIDADES DA v1.9.1
+- Corrigido: a aba "Coleção completa" (dentro do Elementário) dava erro e ficava vazia; agora mostra os 359 elementais das 4 temporadas.
