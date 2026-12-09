@@ -180,3 +180,7 @@ NOVIDADES DA v1.7.0
 
 NOVIDADES DA v1.7.1
 - Tema de Natal agora com fundo vermelho e cartões verdes (com dourado, luzinhas e neve).
+
+NOVIDADES DA v1.8.0
+- Tema de Ano Novo (azul-noite e dourado, fogo de artifício e faixa "Vem aí 2027!" / "Feliz 2027!").
+- Datas automáticas: Natal de 20 a 29 de dezembro; Ano Novo de 30 de dezembro a 1 de janeiro; a 2 de janeiro volta ao roxo.
