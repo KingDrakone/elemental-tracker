@@ -1060,14 +1060,14 @@ function E(){return L==='en'?{btn:'More tools',t:'Tools',tabs:['Missing','Histor
  miss:'Elementals I am missing',none:'You have them all!',copy:'Copy list',copied:'List copied!',share:'Share',
  hist:'Latest elementals found',nohist:'Nothing recorded yet. New finds from now on show up here.',clear:'Clear history',
  stats:'Progress by season',crowns:'X1 mastered (crown)',variants:'By variant',total:'Total',
- gen:'Create image',save:'Save PNG',shareImg:'Share image',shareP:'Creates a picture of the current season (Infinite) with the sprites you have and the ones you are missing (dark), ready for Instagram, TikTok or YouTube.',have:'have',nothave:'missing (dark)',all:'All seasons',
+ gen:'Create image',save:'Save PNG',shareImg:'Share image',shareP:'Creates a picture of your collection with the sprites you have and the ones you are missing (dark), ready for Instagram, TikTok or YouTube.',have:'have',nothave:'missing (dark)',all:'All seasons',
  theme:'Page colours',close:'Close',of:'of',saved:'Image saved',locale:'en-GB',prog:'My Fortnite Elementals progress',code:'CODE IN THE SHOP',
  th:{roxo:'Purple',claro:'Light',azul:'Blue',verde:'Green',vermelho:'Red',escuro:'Dark'}}
  :{btn:'Mais ferramentas',t:'Ferramentas',tabs:['Falta','Histórico','Estatísticas','Partilhar','Tema'],
  miss:'Elementais que me faltam',none:'Já tens todos!',copy:'Copiar lista',copied:'Lista copiada!',share:'Partilhar',
  hist:'Últimos elementais encontrados',nohist:'Ainda não há nada registado. Os próximos que encontrares aparecem aqui.',clear:'Limpar histórico',
  stats:'Progresso por temporada',crowns:'X1 dominado (coroa)',variants:'Por variante',total:'Total',
- gen:'Criar imagem',save:'Guardar PNG',shareImg:'Partilhar imagem',shareP:'Cria uma imagem da temporada atual (Infinite) com os elementais que tens e os que faltam (escuros), pronta para o Instagram, TikTok ou YouTube.',have:'tenho',nothave:'faltam (escuros)',all:'Todas as temporadas',
+ gen:'Criar imagem',save:'Guardar PNG',shareImg:'Partilhar imagem',shareP:'Cria uma imagem da tua coleção com os elementais que tens e os que faltam (escuros), pronta para o Instagram, TikTok ou YouTube.',have:'tenho',nothave:'faltam (escuros)',all:'Todas as temporadas',
  theme:'Cores da página',close:'Fechar',of:'de',saved:'Imagem guardada',locale:'pt-PT',prog:'O meu progresso nos Elementais do Fortnite',code:'CÓDIGO NA LOJA',
  th:{roxo:'Roxo',claro:'Claro',azul:'Azul',verde:'Verde',vermelho:'Vermelho',escuro:'Escuro'}}}
 var PAL={azul:{bg:'#04203a',bg2:'#0a4a7a',surf:'#0b3a63',acc:'#ffd166'},verde:{bg:'#04281a',bg2:'#0b5a3a',surf:'#0c4a31',acc:'#ffe066'},
@@ -1141,11 +1141,11 @@ function render2(){var t=E(),b=document.getElementById('xbody'),h='';
    h+='<div class="xst"><div class="l"><span><b>'+t.total+'</b></span><span>'+A+'/'+B+' · '+pct(A,B)+'%</span></div><div class="b"><i style="width:'+pct(A,B)+'%"></i></div></div>';
    var ci=collCfg('inf'),cr=INFDOWN?INFDOWN.length:0;h+='<h4 style="margin:12px 0 2px;font:800 italic 1rem var(--body);text-transform:uppercase">Infinite — '+t.crowns+': '+cr+'/'+ci.D.length+'</h4>';
    h+='<p>'+t.variants+' (Infinite)</p>';var own=ci.load();ci.TO.forEach(function(v){var tot=0,g=0;ci.D.forEach(function(d,i){if(d.t===v){tot++;if(own.indexOf(i)>-1)g++}});if(tot)h+='<div class="xst"><div class="l"><span>'+ci.rt[v]+'</span><span>'+g+'/'+tot+' · '+pct(g,tot)+'%</span></div><div class="b"><i style="width:'+pct(g,tot)+'%"></i></div></div>'})}
- else if(TAB===3){h='<p>'+t.shareP+'</p><div class="xrow"><button type="button" class="btn main" id="xgen">'+t.gen+'</button></div><canvas id="xcv" width="1080" height="1350" hidden></canvas><div class="xrow" id="xcvb" hidden><button type="button" class="btn main" id="xsave">'+t.save+'</button>'+(navigator.canShare?'<button type="button" class="btn" id="xsimg">'+t.shareImg+'</button>':'')+'</div>'}
+ else if(TAB===3){h='<p>'+t.shareP+'</p><div class="xrow">'+['inf','th','ov','ru','all'].map(function(k){return '<button type="button" class="xbtab'+(SH===k?' on':'')+'" data-sh="'+k+'">'+(k==='all'?t.all:NM[k])+'</button>'}).join('')+'</div><div class="xrow"><button type="button" class="btn main" id="xgen">'+t.gen+'</button></div><canvas id="xcv" width="1080" height="1350" hidden></canvas><div class="xrow" id="xcvb" hidden><button type="button" class="btn main" id="xsave">'+t.save+'</button>'+(navigator.canShare?'<button type="button" class="btn" id="xsimg">'+t.shareImg+'</button>':'')+'</div>'}
  else{var cur=ls('elementais-tema')||'roxo';h='<p>'+t.theme+'</p><div class="xpal">'+['roxo','claro','azul','verde','vermelho','escuro'].map(function(n){var p=n==='claro'?{bg:'#f1ecff',surf:'#ffffff',acc:'#6a1bd1'}:PAL[n]||{bg:'#2a0068',surf:'#3d008e',acc:'#25e2f5'};
    return '<button type="button" data-p="'+n+'" class="'+(n===cur?'on':'')+'" style="background:linear-gradient(135deg,'+p.bg+','+p.surf+')">'+t.th[n]+'</button>'}).join('')+'</div>'}
  b.innerHTML=h}
-var SH='inf',COLN={th:10,inf:7,ov:18,ru:13};
+var SH=ls('elementais-shsel')||'inf',COLN={th:10,inf:7,ov:18,ru:13};
 function imgOf(c,i,cb){var src=c.C.I&&c.C.I[i];if(!src){cb(null);return}var im=new Image();im.onload=function(){cb(im)};im.onerror=function(){cb(null)};im.src=src}
 function rr(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
 function draw(){var t=E(),cv=document.getElementById('xcv'),tema=ls('elementais-tema')||'roxo',pal=(tema!=='claro'&&PAL[tema])||{bg:'#2a0068',bg2:'#4a0cb0',surf:'#3d008e',acc:'#25e2f5'};

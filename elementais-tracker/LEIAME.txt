@@ -170,3 +170,6 @@ NOVIDADES DA v1.6.1
 
 NOVIDADES DA v1.6.2
 - Mais ferramentas > Partilhar: a imagem é só da temporada atual (Infinite), com os que tens e os que faltam.
+
+NOVIDADES DA v1.6.3
+- Mais ferramentas > Partilhar: voltou a poder escolher a temporada (Infinite, Treasure Hunters, Override, Runners ou todas).
