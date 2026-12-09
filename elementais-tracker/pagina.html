@@ -384,7 +384,7 @@ var SILS=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAACQCAYAAADnRuK4AAA
 var TOTAL=0;
 var TX={
  pt:{doc:'Elementais',h1:'Elementais desbloqueados',search:'Buscar por nome ou tag (raro, valioso, #5, encontrado…)',view:'Modo de vista',grid:'Grelha',list:'Lista',
-  filter:'Filtro: ',stat:['Todos','Encontrados','Por encontrar'],all:'Todos',imp:'Importar do rastreador',reset:'Redefinir tudo',selAll:'Selecionar todos',allDone:'Todos os elementais marcados: ',sure:'Tens a certeza? Clica de novo',
+  filter:'Filtro: ',stat:['Todos','Encontrados','Por encontrar','Falta X1 dominado'],all:'Todos',imp:'Importar do rastreador',reset:'Redefinir tudo',selAll:'Selecionar todos',allDone:'Todos os elementais marcados: ',sure:'Tens a certeza? Clica de novo',
   syncTitle:'Liga a página ao rastreador que corre no teu PC',profile:'Perfil: ',syncOn:'Sincronizado com o PC',syncOff:'PC: desligado',fromPc:'Do PC: ',
   elem:'Elemental',unmarked:' desmarcado',found:'Encontraste: ',marked:' marcado(s)',noValid:'O ficheiro não tem elementais válidos',
   imported:' novo(s) importado(s). Último: ',nothing:'Nada de novo no ficheiro',readErr:'Não consegui ler o ficheiro',resetDone:'Tudo redefinido: 0/',
@@ -392,7 +392,7 @@ var TX={
   sb:{tab:'Elementário',title:'Elementário',sub:'Escolha uma temporada para explorar sua coleção',full:'Coleção completa',fullGo:'Ver todos os elementais',inf:'Temporada 1 Infinito',mini:'Capítulo 7 - Temporada 7',s4:'Capítulo 7 - Temporada 4',s3:'Capítulo 7 - Temporada 3',edit:'Clica no número para o alterar',live:'Ligado ao rastreador: clica para ver os elementais',back:'← Elementário',runSub:'Marque os elementais de No Corre que você já tem',infSub:'Marca os Elementais do Capítulo 8 Temporada 1 que já tens',infHint:'Tabela completa: %a de %b elementais.',it:['Normal','Infinito','Fora do Tempo'],thSub:'Marca os Elementais dos Caçadores de Tesouro que já tens',thHint:'Tabela completa: %a de %b elementais.',tt:['Normal','Dourado','Fortuna','Amaldiçoado'],ovSub:'Marca os Elementais da Temporada 7.4 que já tens',ovHint:'Tabela completa: %a de %b elementais.',ot:['Normal','Dourado','Quack','Mestre da Trapaça','Hacker de Saques','Gostosuras ou Travessuras','Caçador de Recompensas'],vType:'Por tipo',vCre:'Por criatura',cre:'Criatura',rar:['','','','','','','',''],rt:['Normal','Quack','Gema','Cubo','Metalizado','Gelatinoso','Galáctico','Dourado'],runHint:'Mostrando %a de %b elementais.',hint:'As temporadas Caçadores de Tesouro, Assuma o Controle, No Corre e Infinito contam os elementais marcados nesta página.'},
   vn:['Normal','Valioso','Amaldiçoado','Dourado'],rn:{raro:'Raro',epico:'Épico',lendario:'Lendário',mitico:'Mítico'}},
  en:{doc:'Sprites',h1:'Unlocked Sprites',search:'Search by name or tag (rare, fortune, #5, found…)',view:'View mode',grid:'Grid',list:'List',
-  filter:'Filter: ',stat:['All','Found','Not found'],all:'All',imp:'Import from tracker',reset:'Reset all',selAll:'Select all',allDone:'All sprites marked: ',sure:'Are you sure? Click again',
+  filter:'Filter: ',stat:['All','Found','Not found','Missing X1 crown'],all:'All',imp:'Import from tracker',reset:'Reset all',selAll:'Select all',allDone:'All sprites marked: ',sure:'Are you sure? Click again',
   syncTitle:'Links this page to the tracker running on your PC',profile:'Profile: ',syncOn:'Synced with PC',syncOff:'PC: offline',fromPc:'From PC: ',
   elem:'Sprite',unmarked:' unmarked',found:'You found: ',marked:' marked',noValid:'The file has no valid sprites',
   imported:' new imported. Latest: ',nothing:'Nothing new in the file',readErr:'Could not read the file',resetDone:'Everything reset: 0/',
@@ -796,6 +796,7 @@ function render(fresh){
       var n=0;g.v.forEach(function(i){if(ihas(i))n++;});
       if(ST.status===1&&n===0)return false;
       if(ST.status===2&&n===g.v.length)return false;
+      if(ST.status===3){var mx=0;g.v.forEach(function(i){if(ihas(i)&&!isidom(i))mx++});if(!mx)return false}
       return true;});
     if(!gs.length)return;shown+=gs.length;
     var sec=document.createElement('section');sec.className='rar';sec.style.setProperty('--rc','var('+r.c+')');
@@ -1011,7 +1012,7 @@ document.getElementById('pfok').onclick=pfSubmit;
 document.getElementById('pfname').onkeydown=function(e){if(e.key==='Enter')pfSubmit();else if(e.key==='Escape')document.getElementById('pfform').hidden=true;};
 document.getElementById('q').oninput=function(){ST.q=this.value.trim();render();};
 document.getElementById('flt').onclick=function(){
-  ST.status=(ST.status+1)%3;this.textContent=tr('filter')+tr('stat')[ST.status];
+  ST.status=(ST.status+1)%4;this.textContent=tr('filter')+tr('stat')[ST.status];
   this.classList.toggle('active',ST.status>0);render();
 };
 function setView(v){
@@ -1050,4 +1051,106 @@ document.getElementById('lpt').onclick=function(){setLang('pt')};
 document.getElementById('len').onclick=function(){setLang('en')};
 applyLang();
 poll();
+</script>
+<script>
+/* ===== Ferramentas extra: o que falta, histórico, estatísticas, imagem para partilhar, tema ===== */
+(function(){
+var COLS=['th','inf','ov','ru'],NM={th:'Treasure Hunters',inf:'Infinite',ov:'Override',ru:'Runners'};
+function E(){return L==='en'?{btn:'More tools',t:'Tools',tabs:['Missing','History','Stats','Share','Theme'],
+ miss:'Elementals I am missing',none:'You have them all!',copy:'Copy list',copied:'List copied!',share:'Share',
+ hist:'Latest elementals found',nohist:'Nothing recorded yet. New finds from now on show up here.',clear:'Clear history',
+ stats:'Progress by season',crowns:'X1 mastered (crown)',variants:'By variant',total:'Total',
+ gen:'Create image',save:'Save PNG',shareImg:'Share image',shareP:'Creates a picture of your collection, ready for Instagram, TikTok or YouTube.',
+ theme:'Page colours',close:'Close',of:'of',saved:'Image saved',locale:'en-GB',prog:'My Fortnite Elementals progress',code:'CODE IN THE SHOP',
+ th:{roxo:'Purple',azul:'Blue',verde:'Green',vermelho:'Red',escuro:'Dark'}}
+ :{btn:'Mais ferramentas',t:'Ferramentas',tabs:['Falta','Histórico','Estatísticas','Partilhar','Tema'],
+ miss:'Elementais que me faltam',none:'Já tens todos!',copy:'Copiar lista',copied:'Lista copiada!',share:'Partilhar',
+ hist:'Últimos elementais encontrados',nohist:'Ainda não há nada registado. Os próximos que encontrares aparecem aqui.',clear:'Limpar histórico',
+ stats:'Progresso por temporada',crowns:'X1 dominado (coroa)',variants:'Por variante',total:'Total',
+ gen:'Criar imagem',save:'Guardar PNG',shareImg:'Partilhar imagem',shareP:'Cria uma imagem da tua coleção, pronta para o Instagram, TikTok ou YouTube.',
+ theme:'Cores da página',close:'Fechar',of:'de',saved:'Imagem guardada',locale:'pt-PT',prog:'O meu progresso nos Elementais do Fortnite',code:'CÓDIGO NA LOJA',
+ th:{roxo:'Roxo',azul:'Azul',verde:'Verde',vermelho:'Vermelho',escuro:'Escuro'}}}
+var PAL={azul:{bg:'#04203a',bg2:'#0a4a7a',surf:'#0b3a63',acc:'#ffd166'},verde:{bg:'#04281a',bg2:'#0b5a3a',surf:'#0c4a31',acc:'#ffe066'},
+ vermelho:{bg:'#3a0610',bg2:'#7a1424',surf:'#5e0f1d',acc:'#ffd166'},escuro:{bg:'#0b0b12',bg2:'#1c1c2e',surf:'#1b1b2b',acc:'#25e2f5'}};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
+function cfgs(){return COLS.map(function(k){var C=collCfg(k);return {k:k,C:C,own:C.load()}})}
+function label(C,i){var d=C.D[i];return C.cn(d.c||d.n)+' ('+C.rt[d.t]+')'}
+function esc2(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+/* tema */
+function applyTheme(n){var st=document.getElementById('themeX');if(!st){st=document.createElement('style');st.id='themeX';document.head.appendChild(st)}
+ var p=PAL[n];if(!p){st.textContent='';var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#2d0070';return}
+ st.textContent='body{background:radial-gradient(1200px 600px at 20% -10%,'+p.bg2+' 0%,'+p.bg+' 60%) fixed,'+p.bg+'}:root:root:root{--bg:'+p.bg+';--brown:'+p.surf+'}'+
+ '.hero,.panel,.card,.sel,.toast,.xbox{background:'+p.surf+'}.count{color:'+p.acc+'}.bar>i{background:linear-gradient(90deg,'+p.acc+',#fff)}.toast{border-color:'+p.acc+'}'+
+ '.tab.on,button.btn.main,.seg button.on,.ibtn.active{color:'+p.surf+'}.xfer{background:rgba(0,0,0,.7)}.xbtab.on{color:'+p.surf+'}';
+ var m2=document.querySelector('meta[name=theme-color]');if(m2)m2.content=p.bg}
+applyTheme(ls('elementais-tema')||'roxo');
+/* histórico: compara de 2 em 2 s o que está marcado e regista o que é novo */
+function snap(){var o={};cfgs().forEach(function(c){o[c.k]=c.own.slice().sort(function(a,b){return a-b})});return o}
+function histGet(){try{return JSON.parse(ls('elementais-hist')||'[]')}catch(e){return[]}}
+var SNAP=null;try{SNAP=JSON.parse(ls('elementais-snap')||'null')}catch(e){}
+function histTick(){try{var now=snap();if(!SNAP){SNAP=now;ls('elementais-snap',JSON.stringify(now));return}
+ var h=null;COLS.forEach(function(k){var old=SNAP[k]||[];(now[k]||[]).forEach(function(i){if(old.indexOf(i)<0){h=h||histGet();h.push({t:Date.now(),k:k,i:i})}})});
+ if(h){ls('elementais-hist',JSON.stringify(h.slice(-300)))}
+ if(h||JSON.stringify(now)!==JSON.stringify(SNAP)){SNAP=now;ls('elementais-snap',JSON.stringify(now))}}catch(e){}}
+setInterval(histTick,2000);setTimeout(histTick,1200);
+/* modal */
+var box=document.createElement('div');box.className='xfer';box.id='extras';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+box.innerHTML='<div class="xbox" style="width:min(640px,100%)"><h3 id="xtt"></h3><div class="xtabs" id="xtabs"></div><div id="xbody"></div><div class="xrow"><button type="button" class="btn ghost" id="xtclose"></button></div></div>';
+document.body.appendChild(box);
+var css=document.createElement('style');css.textContent='.xtabs{display:flex;gap:6px;flex-wrap:wrap}.xbtab{border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:10px;padding:7px 11px;font:700 .85rem var(--body);cursor:pointer}.xbtab.on{background:#fff;color:#3d008e}'+
+ '.xlist{display:flex;flex-direction:column;gap:4px;font-size:.9rem}.xlist h4{margin:10px 0 2px;font:800 italic 1rem var(--body);text-transform:uppercase}.xlist .it{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.1)}.xlist small{color:#cdbcf2}'+
+ '.xst{margin:6px 0}.xst .l{display:flex;justify-content:space-between;font-weight:700}.xst .b{height:10px;border-radius:99px;background:rgba(18,0,70,.5);overflow:hidden;margin-top:3px}.xst .b i{display:block;height:100%;background:linear-gradient(90deg,#25e2f5,#d6f8ff)}'+
+ '.xpal{display:flex;gap:8px;flex-wrap:wrap}.xpal button{min-width:90px;padding:12px;border-radius:10px;border:2px solid rgba(255,255,255,.5);font:700 .9rem var(--body);cursor:pointer;color:#fff}.xpal button.on{border-color:#fff;outline:2px solid #fff}'+
+ '#xcv{width:100%;max-width:360px;border-radius:12px;display:block;margin:6px auto}';document.head.appendChild(css);
+var TAB=0;
+function pct(a,b){return b?Math.round(a/b*1000)/10:0}
+function missText(){var t=E(),out=[t.miss+' — '+new Date().toLocaleDateString(t.locale)];cfgs().forEach(function(c){var m=[];c.C.D.forEach(function(d,i){if(c.own.indexOf(i)<0)m.push(label(c.C,i))});
+ out.push('');out.push(NM[c.k]+' ('+c.own.length+'/'+c.C.D.length+')');if(!m.length)out.push('✓');m.forEach(function(x){out.push('- '+x)})});return out.join('\n')}
+function copyTxt(s,msg){var ok=function(){toast(msg)};try{navigator.clipboard.writeText(s).then(ok,function(){fb()})}catch(e){fb()}
+ function fb(){var ta=document.createElement('textarea');ta.value=s;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}}
+function render2(){var t=E(),b=document.getElementById('xbody'),h='';
+ document.getElementById('xtt').textContent=t.t;document.getElementById("xtclose").textContent=t.close;
+ document.getElementById('xtabs').innerHTML=t.tabs.map(function(n,i){return '<button type="button" class="xbtab'+(i===TAB?' on':'')+'" data-t="'+i+'">'+n+'</button>'}).join('');
+ if(TAB===0){h='<p>'+t.miss+'</p><div class="xlist">';cfgs().forEach(function(c){var m=[];c.C.D.forEach(function(d,i){if(c.own.indexOf(i)<0)m.push(i)});
+   h+='<h4>'+NM[c.k]+' <small>'+c.own.length+'/'+c.C.D.length+'</small></h4>';if(!m.length)h+='<div class="it">✓ '+t.none+'</div>';m.forEach(function(i){h+='<div class="it">'+esc2(label(c.C,i))+'</div>'})});
+   h+='</div><div class="xrow"><button type="button" class="btn main" id="xmcopy">'+t.copy+'</button>'+(navigator.share?'<button type="button" class="btn" id="xmshare">'+t.share+'</button>':'')+'</div>'}
+ else if(TAB===1){var hs=histGet().slice().reverse().slice(0,100);h='<p>'+t.hist+'</p><div class="xlist">';
+   if(!hs.length)h+='<div class="it">'+t.nohist+'</div>';
+   hs.forEach(function(e){var C=collCfg(e.k),d=new Date(e.t);h+='<div class="it"><small>'+d.toLocaleDateString(t.locale)+' '+d.toLocaleTimeString(t.locale,{hour:'2-digit',minute:'2-digit'})+'</small> · '+esc2(C.D[e.i]?label(C,e.i):'?')+' <small>— '+NM[e.k]+'</small></div>'});
+   h+='</div>'+(hs.length?'<div class="xrow"><button type="button" class="btn" id="xhclear">'+t.clear+'</button></div>':'')}
+ else if(TAB===2){var A=0,B=0;h='<p>'+t.stats+'</p>';cfgs().forEach(function(c){A+=c.own.length;B+=c.C.D.length;
+   h+='<div class="xst"><div class="l"><span>'+NM[c.k]+'</span><span>'+c.own.length+'/'+c.C.D.length+' · '+pct(c.own.length,c.C.D.length)+'%</span></div><div class="b"><i style="width:'+pct(c.own.length,c.C.D.length)+'%"></i></div></div>'});
+   h+='<div class="xst"><div class="l"><span><b>'+t.total+'</b></span><span>'+A+'/'+B+' · '+pct(A,B)+'%</span></div><div class="b"><i style="width:'+pct(A,B)+'%"></i></div></div>';
+   var ci=collCfg('inf'),cr=INFDOWN?INFDOWN.length:0;h+='<h4 style="margin:12px 0 2px;font:800 italic 1rem var(--body);text-transform:uppercase">Infinite — '+t.crowns+': '+cr+'/'+ci.D.length+'</h4>';
+   h+='<p>'+t.variants+' (Infinite)</p>';var own=ci.load();ci.TO.forEach(function(v){var tot=0,g=0;ci.D.forEach(function(d,i){if(d.t===v){tot++;if(own.indexOf(i)>-1)g++}});if(tot)h+='<div class="xst"><div class="l"><span>'+ci.rt[v]+'</span><span>'+g+'/'+tot+' · '+pct(g,tot)+'%</span></div><div class="b"><i style="width:'+pct(g,tot)+'%"></i></div></div>'})}
+ else if(TAB===3){h='<p>'+t.shareP+'</p><div class="xrow"><button type="button" class="btn main" id="xgen">'+t.gen+'</button></div><canvas id="xcv" width="1080" height="1350" hidden></canvas><div class="xrow" id="xcvb" hidden><button type="button" class="btn main" id="xsave">'+t.save+'</button>'+(navigator.canShare?'<button type="button" class="btn" id="xsimg">'+t.shareImg+'</button>':'')+'</div>'}
+ else{var cur=ls('elementais-tema')||'roxo';h='<p>'+t.theme+'</p><div class="xpal">'+['roxo','azul','verde','vermelho','escuro'].map(function(n){var p=PAL[n]||{bg:'#2a0068',surf:'#3d008e',acc:'#25e2f5'};
+   return '<button type="button" data-p="'+n+'" class="'+(n===cur?'on':'')+'" style="background:linear-gradient(135deg,'+p.bg+','+p.surf+')">'+t.th[n]+'</button>'}).join('')+'</div>'}
+ b.innerHTML=h}
+function draw(){var t=E(),cv=document.getElementById('xcv'),g=cv.getContext('2d'),pal=PAL[ls('elementais-tema')||'roxo']||{bg:'#2a0068',bg2:'#4a0cb0',surf:'#3d008e',acc:'#25e2f5'};
+ var W=1080,H=1350,gr=g.createRadialGradient(220,-100,50,220,-100,1500);gr.addColorStop(0,pal.bg2||'#4a0cb0');gr.addColorStop(.6,pal.bg);g.fillStyle=pal.bg;g.fillRect(0,0,W,H);g.fillStyle=gr;g.fillRect(0,0,W,H);
+ var ic=document.querySelector('.appicon');if(ic&&ic.complete){try{g.save();g.beginPath();g.roundRect?g.roundRect(60,60,150,150,32):g.rect(60,60,150,150);g.clip();g.drawImage(ic,60,60,150,150);g.restore()}catch(e){}}
+ g.fillStyle='#fff';g.font='italic 900 64px Arial Black,Arial,sans-serif';g.fillText('ELEMENTAIS',240,128);g.font='700 34px Arial,sans-serif';g.fillStyle='rgba(255,255,255,.8)';g.fillText('Fortnite',242,176);
+ var A=0,B=0,cs=cfgs();cs.forEach(function(c){A+=c.own.length;B+=c.C.D.length});
+ g.fillStyle=pal.acc;g.font='italic 900 190px Arial Black,Arial,sans-serif';g.fillText(A+'/'+B,60,430);g.fillStyle='#fff';g.font='700 40px Arial,sans-serif';g.fillText(pct(A,B)+'%  ·  '+t.prog,64,490);
+ cs.forEach(function(c,i){var y=590+i*160,p=pct(c.own.length,c.C.D.length);g.fillStyle='#fff';g.font='italic 800 44px Arial,sans-serif';g.fillText(NM[c.k].toUpperCase(),60,y);g.textAlign='right';g.fillText(c.own.length+'/'+c.C.D.length,1020,y);g.textAlign='left';
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.roundRect?g.roundRect(60,y+22,960,30,15):g.rect(60,y+22,960,30);g.fill();g.fillStyle=pal.acc;if(p>0){g.beginPath();g.roundRect?g.roundRect(60,y+22,Math.max(30,960*p/100),30,15):g.rect(60,y+22,960*p/100,30);g.fill()}});
+ g.fillStyle='rgba(255,255,255,.9)';g.font='800 44px Arial,sans-serif';g.textAlign='center';var nm='';var s=document.getElementById('perfil');if(s&&s.selectedOptions&&s.selectedOptions[0])nm=s.selectedOptions[0].textContent;
+ g.fillText((nm?nm+'  ·  ':'')+t.code+' DRAKONE',W/2,1280);g.textAlign='left';cv.hidden=false;document.getElementById('xcvb').hidden=false}
+function getBlob(cb){document.getElementById('xcv').toBlob(cb,'image/png')}
+box.addEventListener('click',function(e){var T=e.target;
+ if(T===box||T.id==="xtclose"){box.hidden=true;return}
+ if(T.dataset&&T.dataset.t!==undefined){TAB=+T.dataset.t;render2();return}
+ if(T.id==='xmcopy')copyTxt(missText(),E().copied);
+ if(T.id==='xmshare')navigator.share({text:missText()}).catch(function(){});
+ if(T.id==='xhclear'){ls('elementais-hist','[]');render2()}
+ if(T.id==='xgen')draw();
+ if(T.id==='xsave')getBlob(function(bl){var fb=function(){var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='elementais-progresso.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast(E().saved)};
+   try{if(window.claude&&claude.use){claude.use('downloads').then(function(d){if(!d){fb();return}bl.arrayBuffer().then(function(ab){d.save({filename:'elementais-progresso.png',data:new Uint8Array(ab)}).then(function(){toast(E().saved)},function(){})},fb)},fb);return}}catch(x){}fb()});
+ if(T.id==='xsimg')getBlob(function(bl){var f=new File([bl],'elementais-progresso.png',{type:'image/png'});if(navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){})});
+ if(T.dataset&&T.dataset.p){ls('elementais-tema',T.dataset.p);applyTheme(T.dataset.p);render2()}});
+function mkBtn(){var tl=document.querySelector('.tools');if(!tl||document.getElementById('xmore'))return;var b=document.createElement('button');b.type='button';b.className='btn';b.id='xmore';b.onclick=function(){box.hidden=false;render2()};tl.appendChild(b)}
+function lab(){var b=document.getElementById('xmore');if(b)b.textContent=E().btn}
+mkBtn();lab();var _al=applyLang;applyLang=function(){_al.apply(this,arguments);mkBtn();lab();if(!box.hidden)render2()};
+})();
 </script>

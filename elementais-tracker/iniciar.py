@@ -35,7 +35,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.4.0"
+VERSAO = "1.5.0"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -152,6 +152,7 @@ class Controlo:
             self.log("Removidos %d perfis automáticos vazios (criados por engano)." % n)
         threading.Thread(target=self.vigia_conta, daemon=True).start()
         threading.Thread(target=vigiar_atualizacoes, args=(self.log,), daemon=True).start()
+        threading.Thread(target=tracker.vigiar_copias, args=(self.log,), daemon=True).start()
         if self.cfg.get("abrir_painel"):
             self.abrir_painel()
         if self.cfg.get("abrir_pagina"):
@@ -359,7 +360,7 @@ class Controlo:
     def alterar(self, chave):
         """Muda uma definição (Enter): liga/desliga ou passa ao valor seguinte."""
         c = config.ler()
-        if chave in ("rastreio", "overlay_jogo", "obs", "celular"):
+        if chave in ("rastreio", "overlay_jogo", "obs", "celular", "notificar"):
             novo = {chave: not c[chave]}
         elif chave == "estilo":
             novo = {chave: "simples" if c[chave] == "completo" else "completo"}
@@ -523,6 +524,7 @@ DEF_EN = {
     "opacidade": ("Overlay opacity", "Enter raises by 10 and wraps around (10% = almost invisible)."),
     "obs": ("OBS overlay", "Address: " + ENDERECO),
     "celular": ("Page on your phone (Wi-Fi)", "Turn on to open the page on your phone, live, connected to this PC (same Wi-Fi)."),
+    "notificar": ("Windows notification (new sprite)", "Shows a Windows notification when the tracker recognises a new sprite or an X1 mastery."),
     "idioma": ("Language", "Language of the panel, the in-game overlay and OBS."),
     "auto_perfil": ("Detect the account automatically", "Switches collection by itself when you change account in Fortnite (best effort)."),
     "abrir_painel": ("Open the panel window on start", "Opens this window (page style) every time you start the tracker."),
@@ -629,6 +631,8 @@ class Painel:
             ("Página no celular (Wi-Fi)", ligado(c["celular"]), "celular",
              ("No celular, no mesmo Wi-Fi, abre: " + tracker.endereco_celular() + " (o Windows pode pedir para permitir o Python na rede)")
              if c["celular"] else "Liga para abrires a página no celular, em tempo real, ligada a este PC."),
+            ("Aviso do Windows (elemental novo)", ligado(c["notificar"]), "notificar",
+             "Mostra uma notificação do Windows quando o rastreador reconhece um elemental novo ou X1 dominado."),
             ("Idioma (painel e overlays)", "Português" if c["idioma"] == "pt" else "English", "idioma",
              "Idioma do painel, do overlay do jogo e do OBS."),
             ("Detetar a conta automaticamente", ligado(c["auto_perfil"]), "auto_perfil",

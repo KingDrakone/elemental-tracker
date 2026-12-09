@@ -251,6 +251,7 @@ def guardar(ordem, dominados=None, inf=None, infdom=None, extra=None):
 
 
 import config
+import dados
 import perfis
 CONFIG = config.CAMINHO
 PORTA = 8765
@@ -263,6 +264,73 @@ def ler_config():
 
 
 TIPOS = {".html": "text/html; charset=utf-8", ".png": "image/png", ".json": "application/json"}
+
+
+def notificar(titulo, texto):
+    """Notificação do Windows (balão na área de notificações). Só no Windows e se estiver ligada nas Definições."""
+    if os.name != "nt":
+        return
+    try:
+        if not ler_config().get("notificar", True):
+            return
+        import subprocess
+        env = dict(os.environ, NT_T=str(titulo)[:60], NT_X=str(texto)[:200], NT_I=os.path.join(AQUI, "icone.ico"))
+        ps = ("Add-Type -AssemblyName System.Windows.Forms,System.Drawing;"
+              "$n=New-Object System.Windows.Forms.NotifyIcon;"
+              "try{$n.Icon=New-Object System.Drawing.Icon($env:NT_I)}catch{$n.Icon=[System.Drawing.SystemIcons]::Information};"
+              "$n.Visible=$true;$n.ShowBalloonTip(6000,$env:NT_T,$env:NT_X,[System.Windows.Forms.ToolTipIcon]::Info);"
+              "Start-Sleep -Seconds 7;$n.Dispose()")
+        subprocess.Popen(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], env=env,
+                         creationflags=0x08000000, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
+
+COPIAS = os.path.join(AQUI, "copias")
+
+
+def copia_seguranca():
+    """Guarda um .zip datado com a coleção e os perfis (só se algo mudou desde a última cópia). Mantém as últimas 20."""
+    import zipfile, hashlib, glob
+    ficheiros = [SAIDA, os.path.join(AQUI, "perfis.json")] + glob.glob(os.path.join(AQUI, "perfis", "*.json"))
+    ficheiros = [f for f in ficheiros if os.path.isfile(f)]
+    if not ficheiros:
+        return None
+    h = hashlib.sha1()
+    for f in sorted(ficheiros):
+        with open(f, "rb") as fp:
+            h.update(os.path.basename(f).encode() + fp.read())
+    marca = h.hexdigest()
+    os.makedirs(COPIAS, exist_ok=True)
+    ult = os.path.join(COPIAS, ".ultima")
+    try:
+        if open(ult).read().strip() == marca:
+            return None
+    except Exception:
+        pass
+    nome = "elementais_%s.zip" % time.strftime("%Y-%m-%d_%H%M")
+    with zipfile.ZipFile(os.path.join(COPIAS, nome), "w", zipfile.ZIP_DEFLATED) as z:
+        for f in ficheiros:
+            z.write(f, os.path.relpath(f, AQUI))
+    with open(ult, "w") as fp:
+        fp.write(marca)
+    for velho in sorted(glob.glob(os.path.join(COPIAS, "elementais_*.zip")))[:-20]:
+        try:
+            os.remove(velho)
+        except OSError:
+            pass
+    return nome
+
+
+def vigiar_copias(log=None):
+    while True:
+        try:
+            n = copia_seguranca()
+            if n and log:
+                log("Cópia de segurança guardada: copias/" + n)
+        except Exception:
+            pass
+        time.sleep(6 * 3600)
 
 
 class Servidor(BaseHTTPRequestHandler):
@@ -595,6 +663,7 @@ class Rastreio:
                         inf.append(i - 100)
                         guardar(ler_estado(), None, inf)
                         self.aviso("Novo elemental Infinito: n.º %02d (confiança %.2f)  total %d/21" % (i - 100, c, len(inf)))
+                        notificar("Elemental novo!", "%s  (%d/21)" % (dados.descricao_inf(i - 101), len(inf)))
                     else:
                         self.aviso("Elemental Infinito n.º %02d já estava guardado." % (i - 100))
                     return
@@ -604,6 +673,10 @@ class Rastreio:
                     guardar(ordem)
                     self.aviso("Novo elemental: n.º %02d (confiança %.2f)  total %d/%d"
                                % (i, c, len(ordem), TOTAL - len(IGNORAR)))
+                    try:
+                        notificar("Elemental novo!", "%s  (%d/%d)" % (dados.descricao(i - 1), len(ordem), TOTAL - len(IGNORAR)))
+                    except Exception:
+                        pass
                 else:
                     self.aviso("Elemental n.º %02d já estava guardado." % i)
 
@@ -618,6 +691,7 @@ class Rastreio:
                         inf.append(i - 100)
                     guardar(ler_estado(), None, inf, idm)
                     self.aviso("X1 DOMINADO (Infinito): n.º %02d recebeu a coroa (confiança %.2f)" % (i - 100, c))
+                    notificar("X1 dominado!", dados.descricao_inf(i - 101))
                     return
                 ordem = ler_estado()
                 dom = ler_dominados()
@@ -629,6 +703,10 @@ class Rastreio:
                     ordem.append(i)
                 guardar(ordem, dom)
                 self.aviso("X1 DOMINADO: elemental n.º %02d recebeu a coroa (confiança %.2f)  coroas %d" % (i, c, len(dom)))
+                try:
+                    notificar("X1 dominado!", dados.descricao(i - 1))
+                except Exception:
+                    pass
 
             with mss.mss() as sct:
                 mon = sct.monitors[self.monitor]

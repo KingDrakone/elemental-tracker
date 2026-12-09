@@ -45,6 +45,12 @@ INF_ORDEM = [(n, k) for n, q in _INF_ROWS for k in range(q)]     # posição 0..
 TOTAL_INF = len(INF_ORDEM)
 
 
+INF_PT = {"Stitchup": "Médico", "Specks": "Sabichinho", "Fixem": "Mecânico", "Burdie": "Piupiu", "Durrry": "Durr",
+          "Maddival": "Cavaleiro", "Cammo": "Guerrilheiro", "Dirk": "Sombrio"}
+
+
 def descricao_inf(i, en=False):
     n, k = INF_ORDEM[i]
+    if not en:
+        n = INF_PT.get(n, n)
     return "%s (%s)" % (n, (VN_INF_EN if en else VN_INF_PT)[k])

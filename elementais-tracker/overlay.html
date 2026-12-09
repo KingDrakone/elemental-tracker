@@ -15,7 +15,16 @@ html,body{margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI'
 .novo .t small{display:block;font-size:12px;letter-spacing:.12em;color:#7fd0ff}
 .novo .t strong{display:block;font-size:20px;font-style:italic}
 .novo .t em{font-style:normal;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--rc)}
+.novo.on{animation:entra .5s cubic-bezier(.2,1.4,.4,1),brilho 1.6s ease-out .3s 2}
+.novo.on::after{content:"";position:absolute;inset:0;border-radius:14px;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:varre 1.4s ease-out .4s 1;pointer-events:none}
+.novo{position:relative;overflow:hidden}
+@keyframes brilho{0%{box-shadow:0 0 0 0 var(--rc,#fff)}60%{box-shadow:0 0 34px 12px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+@keyframes varre{to{transform:translateX(120%)}}
+.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.5);color:#fff}100%{transform:scale(1)}}
+#resumo{display:none}#resumo.on{display:block}#resumo .r{display:flex;justify-content:space-between;gap:18px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;padding:2px 0}#resumo .r b{color:#25e2f5;font-style:italic;font-variant-numeric:tabular-nums}
 @keyframes entra{from{transform:translateX(-40px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.grelha[hidden]{display:none!important}
 .grelha{display:grid;grid-template-columns:repeat(9,44px);gap:5px}
 .grelha div{position:relative;width:44px;height:44px;border-radius:7px;overflow:hidden;background:rgba(18,0,70,.55)}
 .grelha div.dom{overflow:visible;box-shadow:0 0 0 2px #f2b73a,0 0 8px rgba(242,183,58,.7)}
@@ -29,6 +38,7 @@ html,body{margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI'
 <div id="root">
   <div class="painel novo" id="novo"><img id="nimg" alt=""><div class="t"><small id="ntit">NOVO — FOI PARA A COLEÇÃO</small><strong id="nnome"></strong><em id="nraro"></em></div></div>
   <div class="painel"><div class="topo"><span id="ttit">Elementais</span><b id="cont">0/44</b></div><div class="barra"><i id="fill"></i></div></div>
+  <div class="painel" id="resumo"></div>
   <div class="painel grelha" id="grelha" hidden></div>
 </div>
 <script>
@@ -86,7 +96,9 @@ function ciclo(){
   fetch('/estado',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
     if(PF!==d.perfil){PF=d.perfil;vistos=null;vistosD=null;}
     var found=((INF?d.inf:d.found)||[]).map(function(n){return n-1}).filter(function(i){return INFO[i]});
-    document.getElementById('cont').textContent=found.length+'/'+TOTAL;
+    var ce=document.getElementById('cont'),nt=found.length+'/'+TOTAL;if(ce.textContent!==nt){if(ce.textContent!=='0/44'&&vistos!==null){ce.classList.remove('pop');void ce.offsetWidth;ce.classList.add('pop')}ce.textContent=nt}
+    if(P.get('resumo')==='1'){var x=d.extra||{},rs=document.getElementById('resumo');rs.classList.add('on');
+      rs.innerHTML=[['Treasure Hunters',(d.found||[]).length,59],['Infinite',(d.inf||[]).length,21],['Override',(x.ov||[]).length,162],['Runners',(x.run||[]).length,117]].map(function(a){return '<div class="r"><span>'+a[0]+'</span><b>'+a[1]+'/'+a[2]+'</b></div>'}).join('')}
     document.getElementById('fill').style.width=(found.length/TOTAL*100)+'%';
     var dom=(INF?(d.infdom||[]):(d.dominated||[])).map(function(n){return n-1}).filter(function(i){return INFO[i]});
     var gq=P.get('grelha');if(gq==='1'||(gq!=='0'&&(window.CFG||{}).estilo!=='simples'))desenhaGrelha(found,dom);

@@ -152,3 +152,11 @@ INSTALAR NO CELULAR
 TEMPORADA INFINITO NO RASTREADOR
 - Desde a v1.3.0 o rastreador também reconhece no ecrã os 21 elementais da temporada Infinito (aviso "FOI PARA A COLEÇÃO" e coroa X1 DOMINADO), tal como os antigos.
 - Se aparecer o aviso e não for reconhecido, a captura fica na pasta "falhas": envia-a para afinar o reconhecimento.
+
+NOVIDADES DA v1.5.0
+- Página > "Mais ferramentas": Falta (lista do que não tens, para copiar/partilhar), Histórico (quando encontraste cada um),
+  Estatísticas (% por temporada e variante), Partilhar (cria uma imagem PNG do teu progresso) e Tema (roxo, azul, verde, vermelho, escuro).
+- Filtro novo na página: "Falta X1 dominado" (encontrados que ainda não têm a coroa).
+- Aviso do Windows quando o rastreador reconhece um elemental novo ou X1 dominado (Definições > "Aviso do Windows").
+- Cópia de segurança automática: ao abrir e de 6 em 6 horas (se algo mudou) fica um .zip em "copias/" (as últimas 20).
+- Overlay/OBS: animação com brilho no elemental novo e contador que "salta"; junta ?resumo=1 ao endereço para mostrar os contadores das 4 temporadas.
