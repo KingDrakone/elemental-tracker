@@ -160,3 +160,7 @@ NOVIDADES DA v1.5.0
 - Aviso do Windows quando o rastreador reconhece um elemental novo ou X1 dominado (Definições > "Aviso do Windows").
 - Cópia de segurança automática: ao abrir e de 6 em 6 horas (se algo mudou) fica um .zip em "copias/" (as últimas 20).
 - Overlay/OBS: animação com brilho no elemental novo e contador que "salta"; junta ?resumo=1 ao endereço para mostrar os contadores das 4 temporadas.
+
+NOVIDADES DA v1.6.0
+- Tema "Claro" (Mais ferramentas > Tema).
+- Fim de temporada: nas Estatísticas aparece a data (3 de março de 2027, segundo a imprensa) e os dias que faltam; depois dessa data a página mostra um aviso para enviares a tabela da temporada nova.
