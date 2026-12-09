@@ -173,3 +173,7 @@ NOVIDADES DA v1.6.2
 
 NOVIDADES DA v1.6.3
 - Mais ferramentas > Partilhar: voltou a poder escolher a temporada (Infinite, Treasure Hunters, Override, Runners ou todas).
+
+NOVIDADES DA v1.7.0
+- Tema de Natal (vermelho e verde, luzinhas no topo e neve). Liga-se sozinho a 20 de dezembro e desliga a 6 de janeiro.
+  Em "Mais ferramentas > Tema" podes pôr "Natal" quando quiseres, ou escolher outro tema; "Automático" volta ao comportamento normal (roxo, e Natal nessas datas).

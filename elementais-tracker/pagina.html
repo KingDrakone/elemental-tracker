@@ -1061,17 +1061,17 @@ function E(){return L==='en'?{btn:'More tools',t:'Tools',tabs:['Missing','Histor
  hist:'Latest elementals found',nohist:'Nothing recorded yet. New finds from now on show up here.',clear:'Clear history',
  stats:'Progress by season',crowns:'X1 mastered (crown)',variants:'By variant',total:'Total',
  gen:'Create image',save:'Save PNG',shareImg:'Share image',shareP:'Creates a picture of your collection with the sprites you have and the ones you are missing (dark), ready for Instagram, TikTok or YouTube.',have:'have',nothave:'missing (dark)',all:'All seasons',
- theme:'Page colours',close:'Close',of:'of',saved:'Image saved',locale:'en-GB',prog:'My Fortnite Elementals progress',code:'CODE IN THE SHOP',
- th:{roxo:'Purple',claro:'Light',azul:'Blue',verde:'Green',vermelho:'Red',escuro:'Dark'}}
+ theme:'Page colours. Automatic = purple, and the Christmas theme from 20 December to 6 January.',close:'Close',of:'of',saved:'Image saved',locale:'en-GB',prog:'My Fortnite Elementals progress',code:'CODE IN THE SHOP',
+ th:{auto:'Automatic',natal:'Christmas 🎄',roxo:'Purple',claro:'Light',azul:'Blue',verde:'Green',vermelho:'Red',escuro:'Dark'}}
  :{btn:'Mais ferramentas',t:'Ferramentas',tabs:['Falta','Histórico','Estatísticas','Partilhar','Tema'],
  miss:'Elementais que me faltam',none:'Já tens todos!',copy:'Copiar lista',copied:'Lista copiada!',share:'Partilhar',
  hist:'Últimos elementais encontrados',nohist:'Ainda não há nada registado. Os próximos que encontrares aparecem aqui.',clear:'Limpar histórico',
  stats:'Progresso por temporada',crowns:'X1 dominado (coroa)',variants:'Por variante',total:'Total',
  gen:'Criar imagem',save:'Guardar PNG',shareImg:'Partilhar imagem',shareP:'Cria uma imagem da tua coleção com os elementais que tens e os que faltam (escuros), pronta para o Instagram, TikTok ou YouTube.',have:'tenho',nothave:'faltam (escuros)',all:'Todas as temporadas',
- theme:'Cores da página',close:'Fechar',of:'de',saved:'Imagem guardada',locale:'pt-PT',prog:'O meu progresso nos Elementais do Fortnite',code:'CÓDIGO NA LOJA',
- th:{roxo:'Roxo',claro:'Claro',azul:'Azul',verde:'Verde',vermelho:'Vermelho',escuro:'Escuro'}}}
+ theme:'Cores da página. Automático = roxo e, de 20 de dezembro a 6 de janeiro, o tema de Natal.',close:'Fechar',of:'de',saved:'Imagem guardada',locale:'pt-PT',prog:'O meu progresso nos Elementais do Fortnite',code:'CÓDIGO NA LOJA',
+ th:{auto:'Automático',natal:'Natal 🎄',roxo:'Roxo',claro:'Claro',azul:'Azul',verde:'Verde',vermelho:'Vermelho',escuro:'Escuro'}}}
 var PAL={azul:{bg:'#04203a',bg2:'#0a4a7a',surf:'#0b3a63',acc:'#ffd166'},verde:{bg:'#04281a',bg2:'#0b5a3a',surf:'#0c4a31',acc:'#ffe066'},
- vermelho:{bg:'#3a0610',bg2:'#7a1424',surf:'#5e0f1d',acc:'#ffd166'},escuro:{bg:'#0b0b12',bg2:'#1c1c2e',surf:'#1b1b2b',acc:'#25e2f5'}};
+ natal:{bg:'#0a2f1c',bg2:'#1d6b3b',surf:'#8b1325',acc:'#ffd166'},vermelho:{bg:'#3a0610',bg2:'#7a1424',surf:'#5e0f1d',acc:'#ffd166'},escuro:{bg:'#0b0b12',bg2:'#1c1c2e',surf:'#1b1b2b',acc:'#25e2f5'}};
 
 var CLARO=':root:root:root{--bg:#f1ecff;--ink:#2a0068;--muted:#5b4a8a;--title:#2a0068;--card:#fff;--cink:#2a0068;--cmuted:#5b4a8a;--line:rgba(61,0,142,.22);--track:rgba(61,0,142,.15);--gold:rgba(61,0,142,.4);--slot-locked:rgba(61,0,142,.1);color-scheme:light}'+
  'body{background:radial-gradient(1200px 600px at 20% -10%,#fff 0%,#f1ecff 60%) fixed,#f1ecff;color:#2a0068}header.hd{border-bottom-color:rgba(61,0,142,.25)}'+
@@ -1088,14 +1088,26 @@ function cfgs(){return COLS.map(function(k){var C=collCfg(k);return {k:k,C:C,own
 function label(C,i){var d=C.D[i];return C.cn(d.c||d.n)+' ('+C.rt[d.t]+')'}
 function esc2(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 /* tema */
-function applyTheme(n){var st=document.getElementById('themeX');if(!st){st=document.createElement('style');st.id='themeX';document.head.appendChild(st)}
+function effTheme(){var v=ls('elementais-tema');if(v&&v!=='auto')return v;var d=new Date(),m=d.getMonth(),dd=d.getDate();return((m===11&&dd>=20)||(m===0&&dd<=6))?'natal':'roxo'}
+var SNOW=null;
+function snowOn(on){var c=document.getElementById('snowcv'),L2=document.getElementById('xmasl');
+ if(!on){if(SNOW){cancelAnimationFrame(SNOW.raf);SNOW=null}if(c)c.remove();if(L2)L2.remove();return}
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){return}
+ if(!L2){L2=document.createElement('div');L2.id='xmasl';L2.setAttribute('aria-hidden','true');
+  L2.style.cssText='position:fixed;left:0;right:0;top:0;height:14px;z-index:60;pointer-events:none;background:radial-gradient(circle at 10px 6px,#ff3b3b 0 4px,transparent 5px) 0 0/48px 14px repeat-x,radial-gradient(circle at 22px 8px,#ffd166 0 4px,transparent 5px) 0 0/48px 14px repeat-x,radial-gradient(circle at 34px 6px,#3ddc84 0 4px,transparent 5px) 0 0/48px 14px repeat-x,radial-gradient(circle at 46px 8px,#4aa8ff 0 4px,transparent 5px) 0 0/48px 14px repeat-x;animation:xmaspisca 1.4s steps(2) infinite';
+  document.body.appendChild(L2);var st=document.getElementById('xmasanim');if(!st){st=document.createElement('style');st.id='xmasanim';st.textContent='@keyframes xmaspisca{0%{opacity:1}50%{opacity:.45}}';document.head.appendChild(st)}}
+ if(SNOW)return;c=document.createElement('canvas');c.id='snowcv';c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:55;pointer-events:none';document.body.appendChild(c);
+ var g=c.getContext('2d'),W=0,H=0,fl=[];function size(){W=c.width=innerWidth;H=c.height=innerHeight}size();addEventListener('resize',size);
+ for(var i=0;i<70;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.4+Math.random()*1.1,d:Math.random()*6.28});
+ SNOW={raf:0};(function tick(){g.clearRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.85)';fl.forEach(function(f){f.y+=f.v;f.d+=.01;f.x+=Math.sin(f.d)*.5;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}g.beginPath();g.arc(f.x,f.y,f.r,0,6.3);g.fill()});if(SNOW)SNOW.raf=requestAnimationFrame(tick)})()}
+function applyTheme(n){snowOn(n==='natal');var st=document.getElementById('themeX');if(!st){st=document.createElement('style');st.id='themeX';document.head.appendChild(st)}
  if(n==='claro'){st.textContent=CLARO;var mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content='#f1ecff';return}
  var p=PAL[n];if(!p){st.textContent='';var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#2d0070';return}
  st.textContent='body{background:radial-gradient(1200px 600px at 20% -10%,'+p.bg2+' 0%,'+p.bg+' 60%) fixed,'+p.bg+'}:root:root:root{--bg:'+p.bg+';--brown:'+p.surf+'}'+
  '.hero,.panel,.card,.sel,.toast,.xbox{background:'+p.surf+'}.count{color:'+p.acc+'}.bar>i{background:linear-gradient(90deg,'+p.acc+',#fff)}.toast{border-color:'+p.acc+'}'+
  '.tab.on,button.btn.main,.seg button.on,.ibtn.active{color:'+p.surf+'}.xfer{background:rgba(0,0,0,.7)}.xbtab.on{color:'+p.surf+'}';
  var m2=document.querySelector('meta[name=theme-color]');if(m2)m2.content=p.bg}
-applyTheme(ls('elementais-tema')||'roxo');
+applyTheme(effTheme());setInterval(function(){applyTheme(effTheme())},3600000);
 /* histórico: compara de 2 em 2 s o que está marcado e regista o que é novo */
 function snap(){var o={};cfgs().forEach(function(c){o[c.k]=c.own.slice().sort(function(a,b){return a-b})});return o}
 function histGet(){try{return JSON.parse(ls('elementais-hist')||'[]')}catch(e){return[]}}
@@ -1142,13 +1154,13 @@ function render2(){var t=E(),b=document.getElementById('xbody'),h='';
    var ci=collCfg('inf'),cr=INFDOWN?INFDOWN.length:0;h+='<h4 style="margin:12px 0 2px;font:800 italic 1rem var(--body);text-transform:uppercase">Infinite — '+t.crowns+': '+cr+'/'+ci.D.length+'</h4>';
    h+='<p>'+t.variants+' (Infinite)</p>';var own=ci.load();ci.TO.forEach(function(v){var tot=0,g=0;ci.D.forEach(function(d,i){if(d.t===v){tot++;if(own.indexOf(i)>-1)g++}});if(tot)h+='<div class="xst"><div class="l"><span>'+ci.rt[v]+'</span><span>'+g+'/'+tot+' · '+pct(g,tot)+'%</span></div><div class="b"><i style="width:'+pct(g,tot)+'%"></i></div></div>'})}
  else if(TAB===3){h='<p>'+t.shareP+'</p><div class="xrow">'+['inf','th','ov','ru','all'].map(function(k){return '<button type="button" class="xbtab'+(SH===k?' on':'')+'" data-sh="'+k+'">'+(k==='all'?t.all:NM[k])+'</button>'}).join('')+'</div><div class="xrow"><button type="button" class="btn main" id="xgen">'+t.gen+'</button></div><canvas id="xcv" width="1080" height="1350" hidden></canvas><div class="xrow" id="xcvb" hidden><button type="button" class="btn main" id="xsave">'+t.save+'</button>'+(navigator.canShare?'<button type="button" class="btn" id="xsimg">'+t.shareImg+'</button>':'')+'</div>'}
- else{var cur=ls('elementais-tema')||'roxo';h='<p>'+t.theme+'</p><div class="xpal">'+['roxo','claro','azul','verde','vermelho','escuro'].map(function(n){var p=n==='claro'?{bg:'#f1ecff',surf:'#ffffff',acc:'#6a1bd1'}:PAL[n]||{bg:'#2a0068',surf:'#3d008e',acc:'#25e2f5'};
+ else{var cur=ls('elementais-tema')||'auto';h='<p>'+t.theme+'</p><div class="xpal">'+['auto','roxo','natal','claro','azul','verde','vermelho','escuro'].map(function(n){var p=n==='claro'?{bg:'#f1ecff',surf:'#ffffff',acc:'#6a1bd1'}:PAL[n]||{bg:'#2a0068',surf:'#3d008e',acc:'#25e2f5'};
    return '<button type="button" data-p="'+n+'" class="'+(n===cur?'on':'')+'" style="background:linear-gradient(135deg,'+p.bg+','+p.surf+')">'+t.th[n]+'</button>'}).join('')+'</div>'}
  b.innerHTML=h}
 var SH=ls('elementais-shsel')||'inf',COLN={th:10,inf:7,ov:18,ru:13};
 function imgOf(c,i,cb){var src=c.C.I&&c.C.I[i];if(!src){cb(null);return}var im=new Image();im.onload=function(){cb(im)};im.onerror=function(){cb(null)};im.src=src}
 function rr(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
-function draw(){var t=E(),cv=document.getElementById('xcv'),tema=ls('elementais-tema')||'roxo',pal=(tema!=='claro'&&PAL[tema])||{bg:'#2a0068',bg2:'#4a0cb0',surf:'#3d008e',acc:'#25e2f5'};
+function draw(){var t=E(),cv=document.getElementById('xcv'),tema=effTheme(),pal=(tema!=='claro'&&PAL[tema])||{bg:'#2a0068',bg2:'#4a0cb0',surf:'#3d008e',acc:'#25e2f5'};
  var all=cfgs(),cs=SH==='all'?all:all.filter(function(c){return c.k===SH});if(!cs.length)cs=all.filter(function(c){return c.k==='inf'});
  var W=1080,P=40,GW=W-2*P,GAP=6,y=0,lay=[];
  var A=0,B=0;all.forEach(function(c){A+=c.own.length;B+=c.C.D.length});
