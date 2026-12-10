@@ -236,3 +236,6 @@ NOVIDADES DA v1.10.10
 
 NOVIDADES DA v1.10.11
 - Temas automáticos, todos os anos: Natal 20-29 dez, Ano Novo 30 dez-1 jan, Páscoa 20-31 março.
+
+NOVIDADES DA v1.10.12
+- Tema de Páscoa segue a data real da Páscoa de cada ano: liga 7 dias antes do domingo de Páscoa e desliga depois da segunda-feira de Páscoa.
