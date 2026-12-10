@@ -206,3 +206,7 @@ NOVIDADES DA v1.10.1
 
 NOVIDADES DA v1.10.2
 - Coleção completa: barra igual à do jogo (botão Filtrar, botão Ordenar e "Classificar por: Número"); ao tocar num botão abre a lista de opções e fecha ao escolher.
+
+NOVIDADES DA v1.10.3
+- Coleção completa: coroa maior, centrada por cima do elemental dominado, em todas as temporadas (Runners e Override também: segurar / botão direito para pôr ou tirar; guardado neste navegador).
+- O filtro "Dominado" / "Não Dominado" funciona agora em todas as temporadas.
