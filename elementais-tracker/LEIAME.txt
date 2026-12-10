@@ -200,3 +200,6 @@ NOVIDADES DA v1.10.0
 - Coleção completa: ordem da temporada mais antiga para a atual (Runners, Override, Mini-Temporada, Infinito por último).
 - Coleção completa: menus Filtrar (Tudo / Adquirido / Dominado / Não Dominado) e Ordenar (Número / Adquirido / Raridade) como no jogo.
   Override e Runners não têm dados de coroa; na Raridade usam o tipo da variante.
+
+NOVIDADES DA v1.10.1
+- Coleção completa: na ordem "Número", os mesmos elementais ficam juntos, por tipo, com um título e a contagem (ex.: Specks 1/2).
