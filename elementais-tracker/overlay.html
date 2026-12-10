@@ -27,16 +27,16 @@ html,body{margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI'
 .grelha[hidden]{display:none!important}
 .grelha{display:grid;grid-template-columns:repeat(9,44px);gap:5px}
 .grelha div{position:relative;width:44px;height:44px;border-radius:7px;overflow:hidden;background:rgba(18,0,70,.55)}
-.grelha div.dom{overflow:visible;box-shadow:0 0 0 2px #f2b73a,0 0 8px rgba(242,183,58,.7)}
+.grelha div.dom{overflow:hidden;box-shadow:0 0 0 2px #f2b73a,0 0 8px rgba(242,183,58,.7)}
 .grelha div.dom img{border-radius:7px}
-.coroa{position:absolute;top:-13px;left:50%;width:26px;height:22px;margin-left:-13px;transform:none;z-index:3;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+.coroa{position:absolute;top:1px;left:50%;width:26px;height:22px;margin-left:-13px;transform:none;z-index:3;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
 .novo.x1{border-color:#f2b73a}
 .novo.x1 small{color:#f6c343}
 .grelha img{width:100%;height:100%;object-fit:cover;display:block}
 .grelha .sil{-webkit-mask:var(--m) center/cover;mask:var(--m) center/cover;background:#000;opacity:.9}
 </style></head><body>
 <div id="root">
-  <div class="painel novo" id="novo"><img id="nimg" alt=""><div class="t"><small id="ntit">NOVO — FOI PARA A COLEÇÃO</small><strong id="nnome"></strong><em id="nraro"></em></div></div>
+  <div class="painel novo" id="novo"><img id="nimg" alt=""><span id="ncor" style="display:none"></span><div class="t"><small id="ntit">NOVO — FOI PARA A COLEÇÃO</small><strong id="nnome"></strong><em id="nraro"></em></div></div>
   <div class="painel"><div class="topo"><span id="ttit">Elementais</span><b id="cont">0/44</b></div><div class="barra"><i id="fill"></i></div></div>
   <div class="painel" id="resumo"></div>
   <div class="painel grelha" id="grelha" hidden></div>
@@ -79,7 +79,10 @@ function mostra(i,x1){
   el.classList.toggle('x1',!!x1);
   document.getElementById('ntit').textContent=x1?(EN?'X1 DOMINATED':'\uD83D\uDC51 X1 DOMINADO'):(EN?'NEW — ADDED TO COLLECTION':'NOVO — FOI PARA A COLEÇÃO');
   el.style.setProperty('--rc',INF?INFC[f.k]:CORES[f.r]);
-  document.getElementById('nimg').src=rimg(i);
+  var ni=document.getElementById('nimg'),nc=document.getElementById('ncor');ni.src=rimg(i);
+  nc.innerHTML=x1?COROA:'';nc.style.display=x1?'block':'none';
+  var pos=function(){var c=nc.firstChild;if(!c)return;c.style.cssText='position:absolute;width:'+Math.max(24,Math.round(ni.offsetWidth*.5))+'px;height:auto;margin:0;z-index:3;left:'+(ni.offsetLeft+ni.offsetWidth/2-Math.max(24,Math.round(ni.offsetWidth*.5))/2)+'px;top:'+(ni.offsetTop+2)+'px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.9))'};
+  ni.onload=pos;setTimeout(pos,50);
   document.getElementById('nnome').textContent=INF?f.n:(NUM[i]?'#'+NUM[i]+' ':'')+nomeL(f.n)+' ('+VN[f.k]+')';
   document.getElementById('nraro').textContent=INF?INFV[f.k]:RN[f.r];
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');

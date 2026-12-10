@@ -222,3 +222,6 @@ NOVIDADES DA v1.10.6
 
 NOVIDADES DA v1.10.7
 - Janela do PC: removido o cabeçalho duplicado (só fica o da janela, com versão, código e estado).
+
+NOVIDADES DA v1.10.8
+- Sobreposição do jogo: a coroa fica por cima da imagem do elemental dominado, na grelha e no aviso "X1 dominado".
