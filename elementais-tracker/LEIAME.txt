@@ -213,3 +213,6 @@ NOVIDADES DA v1.10.3
 
 NOVIDADES DA v1.10.4
 - Abas de cada temporada (Infinito, Treasure Hunters, Override, Runners): coroa nas figuras dominadas (segurar / botão direito para pôr ou tirar) e a mesma barra Filtrar / Ordenar / "Classificar por" da Coleção completa.
+
+NOVIDADES DA v1.10.5
+- Descrições do que cada elemental faz: botão "i" em cada figura (abre a habilidade em português/inglês) e texto por baixo do nome nos cartões da aba principal.
