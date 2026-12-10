@@ -559,33 +559,66 @@ function collCfg(k){
 }
 function renderRunners(list,fresh){renderColl(list,fresh,collCfg('ru'))}
 function renderOverride(list,fresh){renderColl(list,fresh,collCfg('ov'))}
+function cDom(C,i,on){if(C.k==='th')return THIDS[i]>-1&&isDom(THIDS[i]);if(C.k==='inf')return isidom(i);return on&&xdom(C.k).indexOf(i)>-1}
+function cTog(C,i){if(C.k==='th')return THIDS[i]>-1?crownToggle('th',THIDS[i]):null;return crownToggle(C.k,i)}
+function cUn(C,i){if(C.k==='th'){var m=THIDS[i],d=dom.indexOf(m);if(m>-1&&d>-1){dom.splice(d,1);saveDom();}}else if(C.k==='inf'){var a=idom().slice(),q=a.indexOf(i);if(q>-1){a.splice(q,1);idomSet(a);}}else{var x=xdom(C.k),y=x.indexOf(i);if(y>-1){x.splice(y,1);xdomSet(C.k,x);}}}
+function gRadios(name,arr,cur){return arr.map(function(t,j){return '<button type="button" class="gmr'+(cur===j?' on':'')+'" data-'+name+'="'+j+'" role="radio" aria-checked="'+(cur===j)+'"><i></i><span>'+esc(t)+'</span></button>'}).join('')}
+function gBar(){
+  var F=FSTR[L];if(ST.ff==null)ST.ff=0;if(ST.fs==null)ST.fs=0;
+  var fi='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>',
+   si='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 20V5M4.5 8.5 8 4.5l3.5 4M16 4v15M12.5 15.5 16 19.5l3.5-4" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+  var h='<div class="gbar"><button type="button" class="gib'+(ST.fm==='f'?' on':'')+(ST.ff?' act':'')+'" data-fm="f" aria-label="'+esc(F.flt)+'" aria-expanded="'+(ST.fm==='f')+'">'+fi+'</button><button type="button" class="gib'+(ST.fm==='s'?' on':'')+'" data-fm="s" aria-label="'+esc(F.srt)+'" aria-expanded="'+(ST.fm==='s')+'">'+si+'</button><div class="gcl"><small>'+esc(F.by)+'</small><b>'+esc(F.s[ST.fs].replace(/ \(.*\)/,''))+(ST.ff?' · '+esc(F.f[ST.ff]):'')+'</b></div></div>';
+  if(ST.fm)h+='<div class="gmw"><div class="gm"><h4>'+(ST.fm==='f'?F.flt:F.srt)+'</h4><div role="radiogroup">'+(ST.fm==='f'?gRadios('ff',F.f,ST.ff):gRadios('fs',F.s,ST.fs))+'</div></div></div>';
+  return h+'<p class="gmt">'+esc(F.tip)+'</p>';
+}
+function gBind(list,again){
+  list.querySelectorAll('[data-ff]').forEach(function(b){b.onclick=function(){ST.ff=+b.getAttribute('data-ff');ST.fm=null;again();};});
+  list.querySelectorAll('[data-fs]').forEach(function(b){b.onclick=function(){ST.fs=+b.getAttribute('data-fs');ST.fm=null;again();};});
+  list.querySelectorAll('[data-fm]').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-fm');ST.fm=ST.fm===v?null:v;again();};});
+}
 function renderColl(list,fresh,C){
   var X=TX[L].sb,own=C.load(),n=own.length;
   function pct(a,b){return b?Math.round(a/b*1000)/10:0}
   var h='<div class="sb"><div class="rtop"><div><button type="button" class="btn ghost" id="rback" style="color:#fff;background:transparent;border-color:rgba(255,255,255,.45)">'+X.back+'</button></div>'+
    '<img class="rlogo" alt="'+C.alt+'" src="'+C.logo+'"><div class="rprog"><span class="bar2"><i style="width:'+pct(n,C.T)+'%"></i></span><b class="rn'+(n>=C.T?' done':'')+'">'+n+'/'+C.T+'</b></div></div>'+
-   '<p style="margin:0;color:#d9ccf3;font-weight:600">'+C.sub+'</p>';
+   '<p style="margin:0;color:#d9ccf3;font-weight:600">'+C.sub+'</p>'+gBar();
   var byC=ST.rv==='c';
   h+='<div class="rview"><button type="button" class="btn small'+(byC?'':' on')+'" data-v="t">'+X.vType+'</button><button type="button" class="btn small'+(byC?' on':'')+'" data-v="c">'+X.vCre+'</button></div>';
   var groups=[],TORD=C.TO,cx=function(i){return C.CR.indexOf(C.D[i].c)};
   if(!byC){TORD.forEach(function(t){var idx=[];C.D.forEach(function(r,i){if(r.t===t)idx.push(i)});idx.sort(function(p,q){return cx(p)-cx(q)});if(idx.length)groups.push({k:'t'+t,title:C.rt[t],idx:idx})});}
   else{C.CR.forEach(function(c){var idx=[];C.D.forEach(function(r,i){if(r.c===c)idx.push(i)});idx.sort(function(p,q){return TORD.indexOf(C.D[p].t)-TORD.indexOf(C.D[q].t)});if(idx.length)groups.push({k:'c'+c,title:C.cn(c),idx:idx})});}
+  var rkf=function(i){return C.k==='inf'?Math.floor(Math.max(0,cx(i))/3):C.D[i].t};
+  var shown=0;
   groups.forEach(function(g){
     var idx=g.idx,got=idx.filter(function(i){return own.indexOf(i)>-1}).length;
+    var vis=idx.filter(function(i){var on=own.indexOf(i)>-1,dm=cDom(C,i,on);return ST.ff===0||(ST.ff===1&&on)||(ST.ff===2&&dm)||(ST.ff===3&&!dm)});
+    if(ST.fs===1)vis.sort(function(a,b){return((own.indexOf(b)>-1?1:0)-(own.indexOf(a)>-1?1:0))||a-b});
+    else if(ST.fs===2)vis.sort(function(a,b){return rkf(b)-rkf(a)||a-b});
+    else if(ST.fs===3)vis.sort(function(a,b){return rkf(a)-rkf(b)||a-b});
+    if(!vis.length)return;shown+=vis.length;
     h+='<section class="rsec"><h3>'+esc(g.title)+' <small>'+got+'/'+idx.length+'</small><button type="button" class="btn small" data-all="'+g.k+'"'+(got===idx.length?' disabled':'')+'>'+tr('markAll')+'</button></h3><div class="rgrid">';
-    idx.forEach(function(i){
-      var on=own.indexOf(i)>-1,nm=C.cn(C.D[i].c||C.D[i].n);
-      h+='<button type="button" class="rt'+(C.card?' card':'')+' t'+C.D[i].t+(on?' on':'')+(i===fresh?' fresh':'')+'" data-i="'+i+'" aria-pressed="'+on+'" aria-label="'+esc(C.cn(C.D[i].c||C.D[i].n)+' '+C.rt[C.D[i].t]+(on?tr('fndL'):tr('nfndL')))+'"><img alt="" src="'+(on?C.I[i]:(C.S?C.S[i]:C.I[i]))+'"><span class="rl">'+esc(nm)+(byC?'<br><small style="opacity:.8;font-weight:600">'+esc(C.rt[C.D[i].t])+'</small>':'')+'</span><span class="st">'+(on?tr('fnd'):tr('nfnd'))+'</span>'+(C.k==='th'&&THIDS[i]>-1&&isDom(THIDS[i])?CROWN:'')+'</button>';
+    vis.forEach(function(i){
+      var on=own.indexOf(i)>-1,nm=C.cn(C.D[i].c||C.D[i].n),dm=cDom(C,i,on);
+      h+='<button type="button" class="rt'+(C.card?' card':'')+' t'+C.D[i].t+(on?' on':'')+(dm?' dom':'')+(i===fresh?' fresh':'')+'" data-i="'+i+'" aria-pressed="'+on+'" aria-label="'+esc(C.cn(C.D[i].c||C.D[i].n)+' '+C.rt[C.D[i].t]+(on?tr('fndL'):tr('nfndL')))+'"><img alt="" src="'+(on?C.I[i]:(C.S?C.S[i]:C.I[i]))+'"><span class="rl">'+esc(nm)+(byC?'<br><small style="opacity:.8;font-weight:600">'+esc(C.rt[C.D[i].t])+'</small>':'')+'</span><span class="st">'+(on?tr('fnd'):tr('nfnd'))+'</span>'+(dm?CROWN:'')+'</button>';
     });
     h+='</div></section>';
   });
+  if(!shown)h+='<p class="gmt">'+esc(FSTR[L].empty)+'</p>';
   h+='<div class="sbf">'+C.hint.replace('%a',C.D.length).replace('%b',C.T)+'</div></div>';
   list.innerHTML=h;
   document.getElementById('rback').onclick=function(){ST.sb='';render();};
-  list.querySelectorAll('.rt').forEach(function(b){b.onclick=function(){
-    var i=+b.getAttribute('data-i'),a=C.load(),p=a.indexOf(i);
-    if(p>-1)a.splice(p,1);else a.push(i);
-    C.save(a);C.fn(list,p>-1?-1:i);};});
+  gBind(list,function(){C.fn(list)});
+  list.querySelectorAll('.rt').forEach(function(b){
+    var i=+b.getAttribute('data-i'),lp=null,lpDone=false;
+    b.addEventListener('touchstart',function(){lpDone=false;clearTimeout(lp);lp=setTimeout(function(){lpDone=true;b.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))},550)},{passive:true});
+    ['touchend','touchmove','touchcancel'].forEach(function(ev){b.addEventListener(ev,function(){clearTimeout(lp)},{passive:true})});
+    b.addEventListener('click',function(e){if(lpDone){e.stopImmediatePropagation();e.preventDefault();lpDone=false}},true);
+    b.oncontextmenu=function(e){e.preventDefault();if(Date.now()-(window.__cmTs||0)<900)return;window.__cmTs=Date.now();
+      var st=window.scrollY,on=cTog(C,i);C.fn(list);window.scrollTo(0,st);if(on!==null)toast(on?'👑 X1 '+(L==='en'?'mastered':'dominado'):(L==='en'?'Crown removed':'Coroa removida'));};
+    b.onclick=function(){
+      var a=C.load(),p=a.indexOf(i);
+      if(p>-1){a.splice(p,1);cUn(C,i);}else a.push(i);
+      C.save(a);C.fn(list,p>-1?-1:i);};});
   list.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){ST.rv=b.getAttribute('data-v');C.fn(list);};});
   list.querySelectorAll('[data-all]').forEach(function(b){b.onclick=function(){
     var k=b.getAttribute('data-all'),a=C.load(),g=groups.filter(function(x){return x.k===k})[0];
