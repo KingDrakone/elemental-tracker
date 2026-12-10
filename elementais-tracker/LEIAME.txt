@@ -219,3 +219,6 @@ NOVIDADES DA v1.10.5
 
 NOVIDADES DA v1.10.6
 - App do celular: removido o indicador "PC: desligado" (só aparece no computador).
+
+NOVIDADES DA v1.10.7
+- Janela do PC: removido o cabeçalho duplicado (só fica o da janela, com versão, código e estado).
