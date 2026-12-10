@@ -216,3 +216,6 @@ NOVIDADES DA v1.10.4
 
 NOVIDADES DA v1.10.5
 - Descrições do que cada elemental faz: botão "i" em cada figura (abre a habilidade em português/inglês) e texto por baixo do nome nos cartões da aba principal.
+
+NOVIDADES DA v1.10.6
+- App do celular: removido o indicador "PC: desligado" (só aparece no computador).
