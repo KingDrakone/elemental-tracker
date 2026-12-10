@@ -225,3 +225,6 @@ NOVIDADES DA v1.10.7
 
 NOVIDADES DA v1.10.8
 - Sobreposição do jogo: a coroa fica por cima da imagem do elemental dominado, na grelha e no aviso "X1 dominado".
+
+NOVIDADES DA v1.10.9
+- Janela do PC: a coleção já não aparece numa segunda janela com moldura; fica integrada, como uma janela só.
