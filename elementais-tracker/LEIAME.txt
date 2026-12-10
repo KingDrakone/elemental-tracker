@@ -228,3 +228,8 @@ NOVIDADES DA v1.10.8
 
 NOVIDADES DA v1.10.9
 - Janela do PC: a coleção já não aparece numa segunda janela com moldura; fica integrada, como uma janela só.
+
+NOVIDADES DA v1.10.10
+- Novo tema Páscoa (ovos, pintainhos, tulipas e coelhos a cair; ativa-se sozinho da semana antes da Páscoa até à segunda-feira de Páscoa; também em Mais ferramentas > Tema).
+- Janela do PC: os efeitos do tema (neve, luzes, fogo de artifício, faixa, ovos) ficam só na janela inteira, não repetidos dentro da coleção.
+- Corrigido: as cores do tema escolhido nem sempre eram aplicadas dentro da página.
