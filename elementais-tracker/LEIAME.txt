@@ -280,3 +280,7 @@ NOVIDADES DA v1.13.2
 
 NOVIDADES DA v1.13.3
 - A janela do PC mostra agora o seletor de perfil (com + e lapis) no topo.
+
+
+NOVIDADES DA v1.13.4
+- A aba principal (Infinito) usa a mesma numeracao da Colecao completa (Specks = #70, etc.).

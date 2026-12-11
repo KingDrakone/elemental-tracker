@@ -978,7 +978,7 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function matchQ(g,r){
   var got=0;g.v.forEach(function(i){if(ihas(i))got++;});
   var tags=[g.n,r.n,TX.en.rn[r.k],r.k];
-  g.v.forEach(function(i){var t=INF[i].t;tags.push(TX.pt.sb.it[t],TX.en.sb.it[t],'#'+(i+1));});
+  g.v.forEach(function(i){var t=INF[i].t;tags.push(TX.pt.sb.it[t],TX.en.sb.it[t],'#'+cnum(collCfg('inf'),i));});
   if(got>0)tags.push('encontrado','found');
   if(got<g.v.length)tags.push('falta','missing','pendente');
   if(got===g.v.length)tags.push('completo','complete');
@@ -1023,7 +1023,7 @@ function render(fresh){
       g.v.forEach(function(i){
         var on=ihas(i),t=INF[i].t;
         h+='<button type="button" class="var infv'+(on?' on':'')+(isidom(i)?' dom':'')+(i===fresh?' fresh':'')+'" data-i="'+i+'" data-v="9" aria-pressed="'+on+'" aria-label="'+esc(g.n+', '+TX[L].sb.it[t]+(on?tr('fndL'):tr('nfndL')))+'">'+
-          '<span class="num">#'+(i+1)+'</span><span class="lab">'+TX[L].sb.it[t]+'</span><img alt="" src="'+INFIMG[i]+'"><span class="st">'+(on?tr('fnd'):tr('nfnd'))+'</span>'+(isidom(i)?CROWN:'')+'</button>';
+          '<span class="num">#'+cnum(collCfg('inf'),i)+'</span><span class="lab">'+TX[L].sb.it[t]+'</span><img alt="" src="'+INFIMG[i]+'"><span class="st">'+(on?tr('fnd'):tr('nfnd'))+'</span>'+(isidom(i)?CROWN:'')+'</button>';
       });
       h+='</div><div class="card-f"><span class="'+(n===g.v.length?'ok':'')+'">'+(n===g.v.length?tr('done'):tr('todo'))+'<span class="n">'+n+'/'+g.v.length+'</span></span>'+
         '<button type="button" class="btn ghost small" data-all="1"'+(n===g.v.length?' disabled':'')+'>'+tr('markAll')+'</button></div>';
