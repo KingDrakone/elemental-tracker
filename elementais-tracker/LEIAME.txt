@@ -276,3 +276,7 @@ NOVIDADES DA v1.13.1
 NOVIDADES DA v1.13.2
 - Retirada a aba Meta e a faixa de meta.
 - Retirado o texto 'codigo na loja' do rodape da imagem de partilha (fica so o nome do perfil).
+
+
+NOVIDADES DA v1.13.3
+- A janela do PC mostra agora o seletor de perfil (com + e lapis) no topo.
