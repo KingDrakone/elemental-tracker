@@ -271,3 +271,8 @@ NOVIDADES DA v1.13.0
 
 NOVIDADES DA v1.13.1
 - Numeracao unica em todas as temporadas (1-79): Runners 1-25, Override 26-52, Elementario 53-69, Infinito 70-79. Temporadas novas continuam a seguir.
+
+
+NOVIDADES DA v1.13.2
+- Retirada a aba Meta e a faixa de meta.
+- Retirado o texto 'codigo na loja' do rodape da imagem de partilha (fica so o nome do perfil).
