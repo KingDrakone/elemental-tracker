@@ -220,11 +220,20 @@ class Assistente(tk.Tk):
             return
         if self.pag == 5:
             if self.op_abrir.get():
-                try:
-                    subprocess.Popen(["cmd", "/c", "start", "", os.path.join(self.pasta.get(), "Elementais.bat")],
-                                     cwd=self.pasta.get(), creationflags=SEM_JANELA)
+                pasta = self.pasta.get()
+                try:        # abre o programa directamente com pythonw: sem janela preta de consola
+                    base = os.path.dirname(sys.executable)
+                    exe = os.path.join(base, "pythonw.exe")
+                    if not os.path.exists(exe):
+                        exe = sys.executable
+                    subprocess.Popen([exe, os.path.join(pasta, "iniciar.py"), "--sem-consola"],
+                                     cwd=pasta, creationflags=SEM_JANELA | 0x00000008)
                 except Exception:
-                    pass
+                    try:
+                        subprocess.Popen(["cmd", "/c", "start", "/min", "", os.path.join(pasta, "Elementais.bat")],
+                                         cwd=pasta, creationflags=SEM_JANELA)
+                    except Exception:
+                        pass
             self.destroy()
             return
         self.pag += 1
