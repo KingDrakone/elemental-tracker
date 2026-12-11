@@ -261,3 +261,9 @@ NOVIDADES DA v1.12.0
 
 NOVIDADES DA v1.12.1
 - Imagem de partilha: a coroa fica atras da imagem do elemental dominado.
+
+
+NOVIDADES DA v1.13.0
+- O rastreador reconhece agora tambem o Override (162) e os Runners (117) no aviso de elemental novo e no banner "X1 DOMINADO" (alem do Elementario e do Infinito). Marca e põe a coroa sozinho; aparece na pagina e no telemovel.
+  (Referencias feitas a partir das imagens da pagina: se falhar algum, envia a captura da pasta 'falhas'.)
+- Os mesmos tipos de elemental (todas as raridades da mesma criatura) têm agora o mesmo numero.

@@ -12,6 +12,7 @@ Uso:   python tracker.py                 (monitor principal)
 Para parar: Ctrl+C
 """
 import argparse, json, os, sys, threading, time
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import cv2
 import numpy as np
@@ -41,6 +42,12 @@ def carregar_refs():
         msk = cv2.imread(os.path.join(REFS, "mask_inf_%02d.png" % i), cv2.IMREAD_GRAYSCALE)
         if img is not None and msk is not None:
             refs.append((100 + i, img, msk))
+    for pre, base, n in (("ov", 1000, 162), ("run", 2000, 117)):      # Override: ids 1000+; Runners: ids 2000+
+        for i in range(1, n + 1):
+            img = cv2.imread(os.path.join(REFS, "%s_%03d.png" % (pre, i)), cv2.IMREAD_COLOR)
+            msk = cv2.imread(os.path.join(REFS, "mask_%s_%03d.png" % (pre, i)), cv2.IMREAD_GRAYSCALE)
+            if img is not None and msk is not None:
+                refs.append((base + i - 1, img, msk))
     return refs
 
 
@@ -135,10 +142,29 @@ def pontuacoes(frame, refs, forcar=False):
     zona = frame[int(.085 * h):int(.185 * h), int(.465 * w):int(.535 * w)]
     s0 = ESCALA_BASE * w / 2560
     meia = cv2.resize(zona, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)       # 1.ª passagem a meia resolução (3x mais rápida)
-    pts = pontuar(meia, refs, [s0 * .5 * k for k in (0.8, 0.95, 1.1)], (-20, -10, 0, 10, 20))
-    top = sorted(pts, key=lambda k: -pts[k])[:3]
-    fino = [r for r in refs if r[0] in top]
-    pts.update(pontuar(zona, fino, [s0 * k for k in np.arange(0.72, 1.3, 0.08)], range(-20, 21, 5)))
+    base = [r for r in refs if r[0] < 1000]
+    extra = [r for r in refs if r[0] >= 1000]                 # Override/Runners: 279 referências, por isso mais leve
+
+    def cadeia_base():
+        p = pontuar(meia, base, [s0 * .5 * k for k in (0.8, 0.95, 1.1)], (-20, -10, 0, 10, 20))
+        top = sorted(p, key=lambda k: -p[k])[:3]
+        p.update(pontuar(zona, [r for r in refs if r[0] in top], [s0 * k for k in np.arange(0.72, 1.3, 0.08)], range(-20, 21, 5)))
+        return p
+
+    def cadeia_extra():
+        pe = pontuar(meia, extra, [s0 * .5], (-18, 0, 18))
+        t4 = sorted(pe, key=lambda k: -pe[k])[:4]
+        pl = pontuar(zona, [r for r in extra if r[0] in t4], [s0 * k for k in (0.8, 0.9, 1.0, 1.1, 1.2)], (-20, -10, 0, 10, 20))
+        t2 = sorted(pl, key=lambda k: -pl[k])[:2]
+        pl.update(pontuar(zona, [r for r in extra if r[0] in t2], [s0 * k for k in np.arange(0.72, 1.3, 0.08)], range(-20, 21, 5)))
+        return pl
+
+    if not extra:
+        return cadeia_base()
+    with ThreadPoolExecutor(2) as ex:               # as duas cadeias correm em paralelo (o OpenCV liberta o GIL)
+        fb, fe = ex.submit(cadeia_base), ex.submit(cadeia_extra)
+        pts = fb.result()
+        pts.update({k: v * 0.94 for k, v in fe.result().items()})     # leve penalização: não deixa as 279 referências novas roubar margem às antigas
     return pts
 
 
@@ -656,7 +682,30 @@ class Rastreio:
             self.aviso("Rastreador ligado (monitor %d). Quando aparecer 'NOVO - FOI PARA A COLEÇÃO' "
                        "o elemental é guardado." % self.monitor)
 
+            def marcar_extra(i, c, coroa):
+                k, idx = ("ov", i - 1000) if i < 2000 else ("run", i - 2000)
+                nome = "Override" if k == "ov" else "Runners"
+                ex = dict(ler_extra() or {})
+                ex.setdefault("ov", []); ex.setdefault("run", []); ex.setdefault("ovd", []); ex.setdefault("rund", [])
+                ex["v"] = 3
+                lista, dl = ex[k], ex[k + "d"]
+                novo = idx not in lista
+                if novo:
+                    lista.append(idx); lista.sort()
+                if coroa and idx not in dl:
+                    dl.append(idx); dl.sort()
+                    ex[k + "d"] = dl
+                    novo = True
+                if not novo:
+                    self.aviso("%s n.º %d já estava guardado." % (nome, idx + 1))
+                    return
+                guardar(ler_estado(), None, None, None, _extra_valido(ex))
+                self.aviso("%s %s: n.º %d (confiança %.2f)" % (nome, "X1 DOMINADO" if coroa else "novo", idx + 1, c))
+                notificar("X1 dominado!" if coroa else "Elemental novo!", "%s n.º %d" % (nome, idx + 1))
+
             def aceitar(i, c):
+                if i >= 1000:
+                    return marcar_extra(i, c, False)
                 if i > 100:              # elemental da temporada Infinito
                     inf = ler_inf()
                     if i - 100 not in inf:
@@ -681,6 +730,8 @@ class Rastreio:
                     self.aviso("Elemental n.º %02d já estava guardado." % i)
 
             def dominar(i, c):
+                if i >= 1000:
+                    return marcar_extra(i, c, True)
                 if i > 100:
                     inf, idm = ler_inf(), ler_infdom()
                     if i - 100 in idm:
