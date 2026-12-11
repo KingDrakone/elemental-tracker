@@ -1,0 +1,54 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Instalar Elementais no PC</title>
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,Segoe UI,sans-serif;color:#fff;background:radial-gradient(1200px 600px at 20% -10%,#4a0cb0,#2a0068 60%) fixed,#2a0068;min-height:100vh}
+main{max-width:900px;margin:0 auto;padding:28px 16px 56px}h1{margin:0 0 4px;font-size:32px;font-style:italic;text-transform:uppercase}p.s{margin:0 0 22px;color:#cdbcf2}
+.card{background:#3d008e;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:18px 20px;margin-top:16px}.card h2{margin:0 0 6px;font-size:20px;display:flex;gap:12px;align-items:center}
+.n{flex:none;width:34px;height:34px;border-radius:50%;background:#ffd24a;color:#2a0068;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+p{margin:6px 0}ul{margin:6px 0;padding-left:22px}li{margin:4px 0}code,kbd{background:rgba(255,255,255,.16);padding:2px 7px;border-radius:6px;font-family:Consolas,monospace;font-size:.92em;word-break:break-all}
+.b{display:inline-block;margin:8px 8px 0 0;background:#fff;color:#3d008e;font-weight:700;border-radius:10px;padding:10px 16px;text-decoration:none}.b.g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
+.ok{border-color:#ffd24a}.tip{color:#d9ccf3;font-size:.93em}details{margin-top:8px}summary{cursor:pointer;font-weight:700}
+.top{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 4px}.chip{background:rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;font-size:.9em}
+footer{margin-top:28px;color:#cdbcf2;font-size:.9em;text-align:center}</style></head><body><main>
+<h1>Instalar Elementais no PC</h1>
+<p class="s">O programa que deteta sozinho os elementais no Fortnite, mostra a sobreposição no jogo e sincroniza com o telemóvel. Demora uns 5 minutos.</p>
+<div class="top"><span class="chip">Windows 10 / 11</span><span class="chip">Precisa de Python 3</span><span class="chip">Grátis</span></div>
+
+<section class="card"><h2><span class="n">1</span>Instala o Python (só uma vez)</h2>
+<p>Se já tens o Python 3, passa ao passo 2.</p>
+<ul><li>Abre <code>python.org/downloads</code> e descarrega o Python 3.</li><li><b>Importante:</b> no primeiro ecrã do instalador marca <b>"Add python.exe to PATH"</b> antes de carregar em Install.</li></ul>
+<a class="b" href="https://www.python.org/downloads/" target="_blank" rel="noopener">Abrir python.org</a></section>
+
+<section class="card"><h2><span class="n">2</span>Descarrega o programa</h2>
+<ul><li>Carrega no botão e guarda o ficheiro <code>.zip</code>.</li><li>Clica com o botão direito no zip &rarr; <b>Extrair tudo</b>.</li><li>Abre a pasta <code>elementais-tracker</code> que ficou dentro.</li></ul>
+<a class="b" href="https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip" target="_blank" rel="noopener">Descarregar (zip)</a>
+<a class="b g" href="https://github.com/KingDrakone/elemental-tracker" target="_blank" rel="noopener">Ver no GitHub</a>
+<p class="tip">Se o Windows avisar que o ficheiro veio da internet, em "Propriedades" do zip marca "Desbloquear" antes de extrair (ou, no aviso do SmartScreen, "Mais informações" &rarr; "Executar mesmo assim").</p></section>
+
+<section class="card ok"><h2><span class="n">3</span>Corre o instalador</h2>
+<p>Dá <b>duplo clique em <code>Instalar.bat</code></b>. Ele:</p>
+<ul><li>copia o programa para <code>%LOCALAPPDATA%\Elementais</code>;</li><li>instala o que falta (na primeira vez demora um pouco);</li><li>cria o atalho <b>"Elementais do Fortnite"</b> no ambiente de trabalho e no menu Iniciar;</li><li>pergunta se queres abrir &mdash; responde <kbd>S</kbd>.</li></ul>
+<p class="tip">Depois podes apagar a pasta do zip. Reinstalar por cima atualiza o programa e mantém as tuas definições e contas.</p></section>
+
+<section class="card"><h2><span class="n">4</span>Abre e configura</h2>
+<ul><li>Abre o atalho <b>Elementais do Fortnite</b>. A janela tem Início, Coleção, Definições e Ajuda.</li>
+<li>Em <b>Definições</b> ligas/desligas o rastreador, a sobreposição do jogo e a de OBS, e mudas tamanho, opacidade, idioma e monitor.</li>
+<li>Liga <b>"Abrir e fechar com o Fortnite"</b> para o programa arrancar e fechar sozinho com o jogo.</li>
+<li>Atalhos que funcionam dentro do jogo: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> mostra/esconde a sobreposição e <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> desbloqueia/bloqueia para a arrastares.</li>
+<li>Joga: quando aparecer "NOVO &mdash; FOI PARA A COLEÇÃO", o elemental é marcado sozinho. O x1 dominado também é detetado e fica com coroa.</li></ul></section>
+
+<section class="card"><h2><span class="n">5</span>Liga ao telemóvel (opcional)</h2>
+<ul><li><b>Wi-Fi de casa:</b> em Definições, "Página no celular (Wi-Fi)". No telemóvel, ligado ao mesmo Wi-Fi, abre o endereço que aparece. Se o Windows pedir para permitir o Python na rede, escolhe <b>Redes privadas</b>.</li>
+<li><b>Qualquer rede:</b> na página, "Sincronizar (nuvem)" &rarr; "Criar código" num aparelho e "Ligar com código" no outro.</li>
+<li>Para instalar a app no telemóvel abre <code>Instalar no celular.html</code> (na mesma pasta).</li></ul></section>
+
+<section class="card"><h2>Atualizar e desinstalar</h2>
+<ul><li><b>Atualizar:</b> o programa avisa quando há versão nova. Descarrega o zip outra vez e corre <code>Instalar.bat</code> por cima.</li>
+<li><b>Desinstalar:</b> <code>Desinstalar.bat</code> na pasta instalada (<code>%LOCALAPPDATA%\Elementais</code>).</li></ul></section>
+
+<section class="card"><h2>Se algo falhar</h2>
+<details><summary>"Python não encontrado"</summary><p>Instala o Python 3 e marca "Add python.exe to PATH". Se já instalaste sem marcar, volta a correr o instalador do Python, escolhe "Modify" e ativa essa opção. Depois corre <code>Instalar.bat</code> outra vez.</p></details>
+<details><summary>Não deteta os elementais no jogo</summary><p>Faz duplo clique em <code>Ver vigia.bat</code> (mostra se o programa vê o Fortnite) ou abre o ficheiro <code>vigia.log</code>. Confirma que o rastreador está ligado em Definições.</p></details>
+<details><summary>A sobreposição não aparece</summary><p>Carrega em <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>. Em Definições confirma o monitor certo e a opacidade.</p></details>
+<details><summary>A janela não abre</summary><p>Os erros ficam em <code>elementais.log</code>, na pasta instalada. Se o modo janela não funcionar, abre <code>iniciar.bat</code> (versão com janela de comandos).</p></details></section>
+
+<footer>Elementais do Fortnite &middot; King Drakone</footer>
+</main></body></html>

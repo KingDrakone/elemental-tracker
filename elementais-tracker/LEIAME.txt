@@ -239,3 +239,6 @@ NOVIDADES DA v1.10.11
 
 NOVIDADES DA v1.10.12
 - Tema de Páscoa segue a data real da Páscoa de cada ano: liga 7 dias antes do domingo de Páscoa e desliga depois da segunda-feira de Páscoa.
+
+NOVIDADES DA v1.10.13
+- Página de instalação no PC: abre "Instalar no PC.bat" (ou o ficheiro "Instalar no PC.html") e segue os 5 passos.
