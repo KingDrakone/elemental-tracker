@@ -590,7 +590,9 @@ function gBind(list,again){
   list.querySelectorAll('[data-fs]').forEach(function(b){b.onclick=function(){ST.fs=+b.getAttribute('data-fs');ST.fm=null;again();};});
   list.querySelectorAll('[data-fm]').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-fm');ST.fm=ST.fm===v?null:v;again();};});
 }
-function cnum(C,i){var d=C.D[i],q=C.CR.indexOf(d.c);return q>-1?q+1:i+1}
+var GNUM=null;
+function cnum(C,i){if(!GNUM){GNUM={};var n=0;['ru','ov','th','inf'].forEach(function(k){var X=collCfg(k);X.CR.forEach(function(c){var key=k+'|'+c,nm=String(c).toLowerCase();if(GNUM[nm]===undefined)GNUM[nm]=++n;GNUM[key]=GNUM[nm]})})}
+  var d=C.D[i],g=GNUM[C.k+'|'+d.c];return g===undefined?i+1:g}
 function fdmBtn(C,own){var m=0;C.D.forEach(function(r,i){if(!cDom(C,i,own.indexOf(i)>-1))m++});
   var en=L==='en',nm={th:en?'Treasure Hunters':'Treasure Hunters',inf:en?'Infinite':'Infinito',ov:'Override',ru:'Runners'}[C.k];
   return m?'<button type="button" class="btn small fdm" data-fdm="1">\uD83D\uDC51 '+(en?m+' left to master in '+nm:'Faltam '+m+' para dominar no '+nm).replace(' no Override',' no Override').replace(' no Runners',' nos Runners').replace(' no Treasure',' nos Treasure')+'</button>':'<p class="gmt fdm ok">\uD83D\uDC51 '+(en?'All mastered in '+nm+'!':'Tudo dominado em '+nm+'!')+'</p>'}
