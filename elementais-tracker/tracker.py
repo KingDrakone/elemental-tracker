@@ -222,7 +222,7 @@ def _extra_valido(e):
     if not isinstance(e, dict):
         return None
     r = {}
-    for k, mx in (("ov", 500), ("run", 500)):
+    for k, mx in (("ov", 500), ("run", 500), ("ovd", 500), ("rund", 500)):
         if isinstance(e.get(k), list):
             r[k] = sorted({int(x) for x in e[k] if 0 <= int(x) < mx})
     if isinstance(e.get("v"), int):

@@ -245,3 +245,15 @@ NOVIDADES DA v1.10.13
 
 NOVIDADES DA v1.11.0
 - Programa de Instalação com assistente (Bem-vindo, Licença, Pasta, Opções, Instalação, Concluído): duplo clique em Instalar.bat. Se o assistente não abrir, faz a instalação em modo texto.
+
+
+NOVIDADES DA v1.12.0
+- Coroas do Override e dos Runners sincronizam entre PC e telemóvel (e ficam por perfil).
+- Número (#1, #2...) em cada elemental.
+- Botão "Faltam N para dominar" em cada temporada (abre o filtro Não Dominado) e contagem de coroas na Coleção completa.
+- Nova aba Meta em "Mais ferramentas": escolhe temporada e data; faixa com contagem decrescente (amarela a 7 dias, vermelha se atrasada, verde se cumprida).
+- Imagem de partilha com coroas em todas as temporadas.
+- Aviso de nova temporada (le o ficheiro temporada.json do GitHub).
+- Exportar/Importar progresso inclui agora coroas, tema, meta e histórico (ficheiro ou código).
+- Corrigido o aviso de atualização no PC (apontava para um ficheiro que nao existia).
+- Ainda manual: coroa automatica no Override/Runners (precisa de imagens de referencia do jogo).
