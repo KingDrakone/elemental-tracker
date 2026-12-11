@@ -257,3 +257,7 @@ NOVIDADES DA v1.12.0
 - Exportar/Importar progresso inclui agora coroas, tema, meta e histórico (ficheiro ou código).
 - Corrigido o aviso de atualização no PC (apontava para um ficheiro que nao existia).
 - Ainda manual: coroa automatica no Override/Runners (precisa de imagens de referencia do jogo).
+
+
+NOVIDADES DA v1.12.1
+- Imagem de partilha: a coroa fica atras da imagem do elemental dominado.
