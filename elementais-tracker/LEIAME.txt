@@ -242,3 +242,6 @@ NOVIDADES DA v1.10.12
 
 NOVIDADES DA v1.10.13
 - Página de instalação no PC: abre "Instalar no PC.bat" (ou o ficheiro "Instalar no PC.html") e segue os 5 passos.
+
+NOVIDADES DA v1.11.0
+- Programa de Instalação com assistente (Bem-vindo, Licença, Pasta, Opções, Instalação, Concluído): duplo clique em Instalar.bat. Se o assistente não abrir, faz a instalação em modo texto.

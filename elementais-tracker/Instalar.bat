@@ -10,6 +10,16 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+if /I not "%~1"=="texto" if exist "%~dp0instalador.pyw" (
+  python -c "import tkinter" >nul 2>&1
+  if not errorlevel 1 (
+    where pythonw >nul 2>&1
+    if not errorlevel 1 (
+      start "" pythonw "%~dp0instalador.pyw"
+      exit /b 0
+    )
+  )
+)
 set "DEST=%LOCALAPPDATA%\Elementais"
 echo.
 echo === Instalar Elementais do Fortnite ===
