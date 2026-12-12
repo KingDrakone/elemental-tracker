@@ -303,3 +303,7 @@ NOVIDADES DA v1.14.1
 
 NOVIDADES DA v1.14.2
 - Aviso de atualizacao no PC: ao arrancar e de hora a hora o programa verifica o GitHub; se houver versao nova mostra uma notificacao do Windows (uma vez por versao) e o aviso no painel com o botao Descarregar. (Precisa de internet; a notificacao segue a opcao 'Aviso do Windows' das Definicoes.)
+
+
+NOVIDADES DA v1.14.3
+- Removido o seletor de perfil repetido que aparecia dentro da aba Colecao do painel (fica so o do topo).
