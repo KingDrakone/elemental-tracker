@@ -311,3 +311,7 @@ NOVIDADES DA v1.14.3
 
 NOVIDADES DA v1.15.0
 - Nova aba Calendario na pagina: datas de entrada e saida dos elementais (5 Dez a 4 Mar), copiada do calendario do jogo, com proxima data em destaque.
+
+
+NOVIDADES DA v1.15.1
+- Aba Calendario com o mesmo aspeto do calendario do jogo (painel roxo, EM BREVE / SAINDO, icone de data, faixa arco-iris).
