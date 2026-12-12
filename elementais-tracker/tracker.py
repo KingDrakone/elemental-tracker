@@ -37,7 +37,7 @@ def carregar_refs():
         if img is None or msk is None:
             sys.exit("Faltam ficheiros em refs/ (%02d)" % i)
         refs.append((i, img, msk))
-    for i in range(1, 22):                       # temporada Infinito: ids 101..121
+    for i in range(1, 39):                       # temporada Infinito: ids 101..138
         img = cv2.imread(os.path.join(REFS, "inf_%02d.png" % i), cv2.IMREAD_COLOR)
         msk = cv2.imread(os.path.join(REFS, "mask_inf_%02d.png" % i), cv2.IMREAD_GRAYSCALE)
         if img is not None and msk is not None:
@@ -48,7 +48,16 @@ def carregar_refs():
             msk = cv2.imread(os.path.join(REFS, "mask_%s_%03d.png" % (pre, i)), cv2.IMREAD_GRAYSCALE)
             if img is not None and msk is not None:
                 refs.append((base + i - 1, img, msk))
-    return refs
+    return _sem_duplicados(refs)
+
+
+RUN_DUP = [6, 15, 21, 27, 33, 46, 50, 56, 57, 65, 70, 77, 85, 90, 97, 109, 116]
+
+
+def _sem_duplicados(refs):
+    """Água, Fantasma e Peeky Peely existem nos Runners e no Infinito com a mesma arte: ficam só as do Infinito
+    (a temporada atual), senão as duas empatam e nunca se decide."""
+    return [r for r in refs if not (2000 <= r[0] < 3000 and r[0] - 2000 in RUN_DUP)]
 
 
 def aviso_visivel(frame):
@@ -216,7 +225,7 @@ def ler_dominados():
 
 
 def ler_inf():
-    """Elementais da temporada Infinito (1..21), marcados na página."""
+    """Elementais da temporada Infinito (1..38), marcados na página."""
     try:
         with open(SAIDA, encoding="utf-8") as f:
             return [int(x) for x in json.load(f).get("inf", [])]
@@ -225,7 +234,7 @@ def ler_inf():
 
 
 def ler_infdom():
-    """Elementais do Infinito dominados em X1 (coroa), 1..21."""
+    """Elementais do Infinito dominados em X1 (coroa), 1..38."""
     try:
         with open(SAIDA, encoding="utf-8") as f:
             return [int(x) for x in json.load(f).get("infdom", [])]
@@ -480,14 +489,14 @@ class Servidor(BaseHTTPRequestHandler):
                 inf = []
                 for x in d.get("inf", []):
                     x = int(x)
-                    if 1 <= x <= 21 and x not in inf:
+                    if 1 <= x <= 38 and x not in inf:
                         inf.append(x)
             infdom = None
             if "infdom" in d:
                 infdom = []
                 for x in d.get("infdom", []):
                     x = int(x)
-                    if 1 <= x <= 21 and x not in infdom:
+                    if 1 <= x <= 38 and x not in infdom:
                         infdom.append(x)
             extra = _extra_valido(d.get("extra")) if "extra" in d else None
             guardar(lista, dom, inf, infdom, extra)
@@ -711,8 +720,8 @@ class Rastreio:
                     if i - 100 not in inf:
                         inf.append(i - 100)
                         guardar(ler_estado(), None, inf)
-                        self.aviso("Novo elemental Infinito: n.º %02d (confiança %.2f)  total %d/21" % (i - 100, c, len(inf)))
-                        notificar("Elemental novo!", "%s  (%d/21)" % (dados.descricao_inf(i - 101), len(inf)))
+                        self.aviso("Novo elemental Infinito: n.º %02d (confiança %.2f)  total %d/%d" % (i - 100, c, len(inf), dados.TOTAL_INF))
+                        notificar("Elemental novo!", "%s  (%d/%d)" % (dados.descricao_inf(i - 101), len(inf), dados.TOTAL_INF))
                     else:
                         self.aviso("Elemental Infinito n.º %02d já estava guardado." % (i - 100))
                     return
