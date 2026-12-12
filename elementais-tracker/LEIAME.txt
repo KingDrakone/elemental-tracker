@@ -351,3 +351,8 @@ NOVIDADES DA v1.17.1
 
 NOVIDADES DA v1.18.0
 - Chegaram a 12 de dezembro (14:00 de Portugal), segundo o Calendario: Ar, Seven, Aura e Ponto Zero. Entram na aba inicial (61 elementais), na sobreposicao do jogo, no overlay OBS e no reconhecimento do rastreador. Raridades: Ar Raro, Aura Epico, Seven Lendario, Ponto Zero Mitico. Ponto Zero tem tambem a variante Cubo. Variantes e raridades vieram dos Runners e de sites; confirma no jogo.
+
+
+NOVIDADES DA v1.18.1
+- Corrigido: o rastreador desligava-se sozinho. Um erro isolado (ecra, ficheiro ocupado...) ja nao o para: continua e volta a tentar; se mesmo assim morrer, o painel volta a liga-lo em 10 s.
+- O vigia (Abrir e fechar com o Fortnite) deixou de fechar o painel por falhas da lista de processos (agora espera ~30 s de confirmacao) e nunca fecha quando usas placa de captura (consola).

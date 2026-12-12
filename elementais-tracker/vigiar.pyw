@@ -36,9 +36,21 @@ def jogo_aberto():
         r = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], stdin=subprocess.DEVNULL,
                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                            creationflags=0 if VER else SEM_JANELA, timeout=20)
+        if r.returncode != 0 or not r.stdout:
+            return None
         return JOGO in r.stdout.decode("utf-8", "ignore").lower()
     except Exception as e:
         log("erro a ler a lista de processos: %r" % (e,))
+        return None                 # não sei: nunca contar isto como "o jogo fechou"
+
+
+def usa_placa_de_captura():
+    """Quem joga na consola (placa de captura) não tem o Fortnite no PC: o vigia não deve fechar nada."""
+    try:
+        import json
+        with open(os.path.join(AQUI, "config.json"), encoding="utf-8") as f:
+            return int(json.load(f).get("camara", 0)) > 0
+    except Exception:
         return False
 
 
@@ -94,6 +106,13 @@ def main():
         if tinha_atalho and not os.path.exists(atalho_arranque()):
             return                                       # desativaste o arranque automático: o vigia sai
         aberto = jogo_aberto()
+        if aberto is None:                               # tasklist falhou/demorou: ignora esta volta
+            time.sleep(5)
+            continue
+        if usa_placa_de_captura():
+            estava_aberto = aberto
+            time.sleep(5)
+            continue
         if aberto != estava_aberto:
             log("Fortnite %s." % ("aberto" if aberto else "fechado"))
         if aberto and not estava_aberto and not tracker_aberto():
@@ -101,7 +120,7 @@ def main():
             abrir_tracker()
         if not aberto and estava_aberto:
             fechados = fechados + 1
-            if fechados >= 2:                            # confirma duas vezes (evita falsos "fechado")
+            if fechados >= 6:                            # confirma durante ~30 s (evita falsos "fechado")
                 if tracker_aberto():
                     fechar_tracker()
                 estava_aberto = False

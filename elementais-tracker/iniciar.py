@@ -35,7 +35,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.18.0"
+VERSAO = "1.18.1"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -157,6 +157,7 @@ class Controlo:
         if n:
             self.log("Removidos %d perfis automáticos vazios (criados por engano)." % n)
         threading.Thread(target=self.vigia_conta, daemon=True).start()
+        threading.Thread(target=self.vigia_rastreio, daemon=True).start()
         threading.Thread(target=vigiar_atualizacoes, args=(self.log,), daemon=True).start()
         threading.Thread(target=tracker.vigiar_copias, args=(self.log,), daemon=True).start()
         if self.cfg.get("abrir_painel"):
@@ -329,6 +330,17 @@ class Controlo:
         self.log("Todos os elementais foram redefinidos (0/%d)." % dados.TOTAL)
 
     # -- perfis (uma coleção por conta)
+    def vigia_rastreio(self):
+        """Se o rastreador morrer sozinho (erro inesperado) enquanto está ligado nas Definições, volta a ligá-lo."""
+        while not self.sair.is_set():
+            self.sair.wait(10)
+            try:
+                if config.ler()["rastreio"] and not self.rastreio.ativo and not self.rastreio._parar.is_set():
+                    self.log("O rastreador tinha parado sozinho: a ligar de novo.", "erro")
+                    self.rastreio.iniciar()
+            except Exception:
+                pass
+
     def vigia_conta(self):
         """Deteta a mudança de conta no Fortnite e troca de perfil sozinho."""
         while not self.sair.is_set():

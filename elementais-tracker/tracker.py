@@ -840,86 +840,99 @@ class Rastreio:
                 except Exception:
                     pass
 
-            with FonteImagem(self.monitor, self.camara, self.aviso) as sct:
-                while not self._parar.is_set():
-                    frame = sct.ler()
-                    if frame is None:
-                        self._parar.wait(1.0)
-                        continue
-                    espera = self.intervalo
-                    x1_agora = x1_dominado(frame)
-                    if x1_agora and time.time() - x1_visto <= 6:
-                        self._parar.wait(espera)        # banner X1 já tratado: não o confundir com um elemental novo
-                        continue
-                    if x1_agora:
-                        # banner "EXTRAIU COM SUCESSO / X1 DOMINADO": lê o ícone por cima do texto
-                        espera = min(espera, 0.15)
-                        x1_sem = 0
-                        x1_frame = frame
-                        if time.time() - x1_aviso > 8:
-                            x1_aviso = time.time()
-                            self.aviso("Vi o banner 'X1 DOMINADO': a ler o elemental...")
-                        pz = pontuacoes(frame, self._refs, forcar=True)
-                        r = decidir(pz) if pz else None
-                        if r:
-                            x1_visto = time.time()
-                            dominar(*r)
-                            vx1 = []
-                        elif pz:
-                            o = sorted(pz, key=lambda k: -pz[k])
-                            vx1.append((o[0], pz[o[0]], pz[o[0]] - pz[o[1]]))
-                            ids = [v[0] for v in vx1]
-                            lider = max(set(ids), key=ids.count)
-                            sc = [v[1] for v in vx1 if v[0] == lider]
-                            mg = [v[2] for v in vx1 if v[0] == lider]
-                            if len(sc) >= 3 and ids.count(lider) >= 0.7 * len(ids) and sum(sc) / len(sc) >= 0.55 and sum(mg) / len(mg) >= 0.03:
-                                x1_visto = time.time()
-                                dominar(lider, max(sc))
-                                vx1 = []
-                        self._parar.wait(espera)
-                        continue
-                    if vx1:
-                        x1_sem += 1
-                        if x1_sem >= 4:
-                            self.aviso("Vi 'X1 DOMINADO' mas não reconheci o elemental. Põe a coroa à mão na página (botão direito) e envia a captura da pasta 'falhas'.")
-                            try:
-                                os.makedirs(os.path.join(AQUI, "falhas"), exist_ok=True)
-                                cv2.imwrite(os.path.join(AQUI, "falhas", "x1_%s.png" % time.strftime("%H%M%S")), x1_frame)
-                            except Exception:
-                                pass
-                            vx1 = []
-                    pts = pontuacoes(frame, self._refs) if time.time() - visto > 6 else None
-                    if pts:
-                        sem_aviso = 0
-                        espera = min(espera, 0.15)          # o aviso dura pouco: lê mais depressa
-                        r = decidir(pts)
-                        if r:
-                            visto = time.time()      # o aviso dura uns segundos: conta uma só vez
-                            aceitar(*r)
-                            votos, melhor_frame = [], None
-                        else:
-                            ordem = sorted(pts, key=lambda k: -pts[k])
-                            votos.append((ordem[0], pts[ordem[0]], pts[ordem[0]] - pts[ordem[1]]))
-                            if melhor_frame is None or pts[ordem[0]] > melhor_frame[1][ordem[0]]:
-                                melhor_frame = (frame, pts)
-                            # vários frames a apontar para o mesmo elemental, mesmo com pouca margem, chegam
-                            ids = [v[0] for v in votos]
-                            lider = max(set(ids), key=ids.count)
-                            sc = [v[1] for v in votos if v[0] == lider]
-                            mg = [v[2] for v in votos if v[0] == lider]
-                            if (len(sc) >= 3 and ids.count(lider) >= 0.7 * len(ids)
-                                    and sum(sc) / len(sc) >= 0.60 and sum(mg) / len(mg) >= 0.04):
-                                visto = time.time()
-                                aceitar(lider, max(sc))
-                                votos, melhor_frame = [], None
-                    elif votos:
-                        sem_aviso += 1
-                        if sem_aviso >= 4:                  # o aviso desapareceu sem ser reconhecido
-                            nome = guardar_falha(*melhor_frame) if melhor_frame else None
-                            self.aviso("Vi o aviso de novo elemental mas não o reconheci. Marca-o à mão em Coleção%s."
-                                       % (" (captura em falhas/%s)" % nome if nome else ""))
-                            votos, melhor_frame = [], None
-                    self._parar.wait(espera)
+            falhas_seguidas, ult_erro = 0, 0.0
+            while not self._parar.is_set():
+                try:
+                    with FonteImagem(self.monitor, self.camara, self.aviso) as sct:
+                        while not self._parar.is_set():
+                            frame = sct.ler()
+                            if frame is None:
+                                self._parar.wait(1.0)
+                                continue
+                            espera = self.intervalo
+                            x1_agora = x1_dominado(frame)
+                            if x1_agora and time.time() - x1_visto <= 6:
+                                self._parar.wait(espera)        # banner X1 já tratado: não o confundir com um elemental novo
+                                continue
+                            if x1_agora:
+                                # banner "EXTRAIU COM SUCESSO / X1 DOMINADO": lê o ícone por cima do texto
+                                espera = min(espera, 0.15)
+                                x1_sem = 0
+                                x1_frame = frame
+                                if time.time() - x1_aviso > 8:
+                                    x1_aviso = time.time()
+                                    self.aviso("Vi o banner 'X1 DOMINADO': a ler o elemental...")
+                                pz = pontuacoes(frame, self._refs, forcar=True)
+                                r = decidir(pz) if pz else None
+                                if r:
+                                    x1_visto = time.time()
+                                    dominar(*r)
+                                    vx1 = []
+                                elif pz:
+                                    o = sorted(pz, key=lambda k: -pz[k])
+                                    vx1.append((o[0], pz[o[0]], pz[o[0]] - pz[o[1]]))
+                                    ids = [v[0] for v in vx1]
+                                    lider = max(set(ids), key=ids.count)
+                                    sc = [v[1] for v in vx1 if v[0] == lider]
+                                    mg = [v[2] for v in vx1 if v[0] == lider]
+                                    if len(sc) >= 3 and ids.count(lider) >= 0.7 * len(ids) and sum(sc) / len(sc) >= 0.55 and sum(mg) / len(mg) >= 0.03:
+                                        x1_visto = time.time()
+                                        dominar(lider, max(sc))
+                                        vx1 = []
+                                self._parar.wait(espera)
+                                continue
+                            if vx1:
+                                x1_sem += 1
+                                if x1_sem >= 4:
+                                    self.aviso("Vi 'X1 DOMINADO' mas não reconheci o elemental. Põe a coroa à mão na página (botão direito) e envia a captura da pasta 'falhas'.")
+                                    try:
+                                        os.makedirs(os.path.join(AQUI, "falhas"), exist_ok=True)
+                                        cv2.imwrite(os.path.join(AQUI, "falhas", "x1_%s.png" % time.strftime("%H%M%S")), x1_frame)
+                                    except Exception:
+                                        pass
+                                    vx1 = []
+                            pts = pontuacoes(frame, self._refs) if time.time() - visto > 6 else None
+                            if pts:
+                                sem_aviso = 0
+                                espera = min(espera, 0.15)          # o aviso dura pouco: lê mais depressa
+                                r = decidir(pts)
+                                if r:
+                                    visto = time.time()      # o aviso dura uns segundos: conta uma só vez
+                                    aceitar(*r)
+                                    votos, melhor_frame = [], None
+                                else:
+                                    ordem = sorted(pts, key=lambda k: -pts[k])
+                                    votos.append((ordem[0], pts[ordem[0]], pts[ordem[0]] - pts[ordem[1]]))
+                                    if melhor_frame is None or pts[ordem[0]] > melhor_frame[1][ordem[0]]:
+                                        melhor_frame = (frame, pts)
+                                    # vários frames a apontar para o mesmo elemental, mesmo com pouca margem, chegam
+                                    ids = [v[0] for v in votos]
+                                    lider = max(set(ids), key=ids.count)
+                                    sc = [v[1] for v in votos if v[0] == lider]
+                                    mg = [v[2] for v in votos if v[0] == lider]
+                                    if (len(sc) >= 3 and ids.count(lider) >= 0.7 * len(ids)
+                                            and sum(sc) / len(sc) >= 0.60 and sum(mg) / len(mg) >= 0.04):
+                                        visto = time.time()
+                                        aceitar(lider, max(sc))
+                                        votos, melhor_frame = [], None
+                            elif votos:
+                                sem_aviso += 1
+                                if sem_aviso >= 4:                  # o aviso desapareceu sem ser reconhecido
+                                    nome = guardar_falha(*melhor_frame) if melhor_frame else None
+                                    self.aviso("Vi o aviso de novo elemental mas não o reconheci. Marca-o à mão em Coleção%s."
+                                               % (" (captura em falhas/%s)" % nome if nome else ""))
+                                    votos, melhor_frame = [], None
+                            self._parar.wait(espera)
+                    break                                  # só chega aqui quando o utilizador desliga
+                except Exception as e:                      # um erro isolado não pode desligar o rastreador
+                    if time.time() - ult_erro > 60:
+                        falhas_seguidas = 0
+                    ult_erro = time.time()
+                    falhas_seguidas += 1
+                    self.aviso("Erro no rastreador (a continuar): %s" % e)
+                    if falhas_seguidas >= 30:
+                        raise
+                    self._parar.wait(min(5.0, 0.5 * falhas_seguidas))
         except Exception as e:
             self.aviso("Erro no rastreador: %s" % e)
         finally:
