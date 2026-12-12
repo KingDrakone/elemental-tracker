@@ -356,3 +356,7 @@ NOVIDADES DA v1.18.0
 NOVIDADES DA v1.18.1
 - Corrigido: o rastreador desligava-se sozinho. Um erro isolado (ecra, ficheiro ocupado...) ja nao o para: continua e volta a tentar; se mesmo assim morrer, o painel volta a liga-lo em 10 s.
 - O vigia (Abrir e fechar com o Fortnite) deixou de fechar o painel por falhas da lista de processos (agora espera ~30 s de confirmacao) e nunca fecha quando usas placa de captura (consola).
+
+
+NOVIDADES DA v1.19.0
+- Numeros reorganizados: passam a ser os numeros oficiais do jogo (1 a 79), iguais em todas as temporadas e em todo o lado (pagina, sobreposicao do jogo, overlay OBS, avisos). A lista 'Numero' tambem ordena por eles.

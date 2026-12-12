@@ -19,7 +19,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 SAIDA = os.path.join(AQUI, "elementais.json")
 REFS = os.path.join(AQUI, "refs")
 from dados import (VN_PT, VN_EN, RN_EN, NUM, PT, CORES, RARS, INFO, TOTAL, ORDEM, nome_l as _nome_l,
-                   VN_INF_PT, VN_INF_EN, COR_INF, INF_ORDEM, TOTAL_INF)
+                   VN_INF_PT, VN_INF_EN, COR_INF, INF_ORDEM, TOTAL_INF, NUM_INF)
 import config
 import perfis
 FUNDO, PAINEL, TXT = "#010101", "#3d008e", "#ffffff"   # #010101 fica transparente no Windows
@@ -255,7 +255,7 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
         except Exception:
             foto.configure(image="", text="")
         if inf:
-            nome.configure(text=n)
+            nome.configure(text="%s%s" % ("#%d " % NUM_INF[n] if n in NUM_INF else "", n))
             raro.configure(text=r.upper(), fg=cor)
         else:
             nome.configure(text="%s%s (%s)" % ("#%d " % NUM[i] if i in NUM else "", nome_l(n), vn[k]))

@@ -2,7 +2,7 @@
 VN_PT = ["Normal", "Valioso", "Amaldiçoado", "Dourado"]
 VN_EN = ["Normal", "Fortune", "Cursed", "Gold"]
 RN_EN = {"Raro": "Rare", "Épico": "Epic", "Lendário": "Legendary", "Mítico": "Mythic"}
-NUM = {32: 1, 30: 2, 31: 3, 26: 5, 24: 6, 25: 7, 23: 9, 21: 10, 22: 11, 20: 13, 18: 14, 19: 15, 15: 17, 13: 18, 14: 19, 2: 21, 0: 22, 1: 23, 5: 25, 3: 26, 4: 27, 12: 29, 10: 30, 11: 31, 34: 37, 16: 38, 17: 39, 9: 41, 7: 42, 8: 43, 29: 49, 27: 50, 28: 51, 33: 57, 6: 58, 35: 53, 36: 54, 37: 55, 38: 33, 39: 34, 40: 35, 41: 45, 42: 46, 43: 47, 44: 4, 45: 36, 46: 8, 47: 12, 48: 16, 49: 20, 50: 32, 51: 44, 52: 28, 53: 24, 54: 40, 55: 56, 56: 48, 57: 52, 58: 59}
+NUM = {0: 58, 1: 58, 2: 58, 3: 59, 4: 59, 5: 59, 6: 65, 7: 63, 8: 63, 9: 63, 10: 60, 11: 60, 12: 60, 13: 57, 14: 57, 15: 57, 16: 62, 17: 62, 18: 56, 19: 56, 20: 56, 21: 55, 22: 55, 23: 55, 24: 54, 25: 54, 26: 54, 27: 64, 28: 64, 29: 64, 30: 53, 31: 53, 32: 53, 33: 61, 34: 62, 35: 68, 36: 68, 37: 68, 38: 66, 39: 66, 40: 66, 41: 67, 42: 67, 43: 67, 44: 53, 45: 66, 46: 54, 47: 55, 48: 56, 49: 57, 50: 60, 51: 63, 52: 59, 53: 58, 54: 62, 55: 68, 56: 67, 57: 64, 58: 69}
 PT = {"Squiplash": 'Mô Lusco', "Halfpeel'd": 'Descascadinho', 'Re-Pete': 'Repetácio', "Barry O'Fish": 'Barrilson', 'Wayfinder': 'Localizador', 'Chester': 'Baunardo', 'Exmarks': 'Xisconde', 'Kelper': 'Apatilda', "Lil' Squibbly": 'Polvitozinho', "Lil' Flacko": 'Flacko Jr.', "Lil' Uzi Vert Jr.": "Lil' Uzi Vert Jr.", 'Transponder Snail': 'Caracol Telepático', 'Doces Sonhos': 'Bons Sonhos', 'Ponto Zee': 'Ponto Zee', 'Plundarrgh': 'Moedonho', 'Mini Miku': 'Mini Miku', 'Mô Lusco': 'Mô Lusco', 'Oscar II': 'Oscar II'}
 VN = VN_PT
 CORES = {"Raro": "#4d9bff", "Épico": "#b565ff", "Lendário": "#ffb02e", "Mítico": "#ff5a5a"}
@@ -55,8 +55,14 @@ INF_PT = {"Stitchup": "Médico", "Specks": "Sabichinho", "Fixem": "Mecânico", "
           "Maddival": "Cavaleiro", "Cammo": "Guerrilheiro", "Dirk": "Sombrio"}
 
 
+NUM_INF = {'Specks': 71, 'Stitchup': 72, 'Fixem': 73, 'Burdie': 74, 'Durrry': 76, 'Maddival': 75, 'Nox': 70, 'Cammo': 77, 'Dirk': 78, 'Fin': 79, 'Água': 1, 'Fantasma': 5, 'Peeky Peely': 24, 'Ar': 17, 'Seven': 18, 'Aura': 14, 'Ponto Zero': 11}          # número oficial no jogo (igual em todas as temporadas)
+
+
 def descricao_inf(i, en=False):
     n, k = INF_ORDEM[i]
+    num = NUM_INF.get(n)
     if not en:
         n = INF_PT.get(n, n)
+    if num:
+        n = "#%d %s" % (num, n)
     return "%s (%s)" % (n, (VN_INF_EN if en else VN_INF_PT)[k])

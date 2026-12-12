@@ -642,9 +642,8 @@ function gBind(list,again){
   list.querySelectorAll('[data-fs]').forEach(function(b){b.onclick=function(){ST.fs=+b.getAttribute('data-fs');ST.fm=null;again();};});
   list.querySelectorAll('[data-fm]').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-fm');ST.fm=ST.fm===v?null:v;again();};});
 }
-var GNUM=null;
-function cnum(C,i){if(!GNUM){GNUM={};var n=0;['ru','ov','th','inf'].forEach(function(k){var X=collCfg(k,true);X.CR.forEach(function(c){var key=k+'|'+c,nm=String(c).toLowerCase();if(GNUM[nm]===undefined)GNUM[nm]=++n;GNUM[key]=GNUM[nm]})})}
-  var d=C.D[i],g=GNUM[C.k+'|'+d.c];return g===undefined?i+1:g}
+var OFFNUM={"Água":1,"Terra":2,"Fogo":3,"Pato":4,"Fantasma":5,"Demônio":6,"Rei":7,"Sonho":8,"Punk":9,"Amendoim":10,"Ponto Zero":11,"Peixoto":12,"Atacante":13,"Aura":14,"Chefe":15,"Ceifador":16,"Ar":17,"Seven":18,"Batman":19,"Pollo":20,"Vini Jr.":21,"Ironmouse":22,"John Wick":23,"Peeky Peely":24,"Lootin' Llama":25,"Sonic":26,"Tails":27,"Sombra":28,"8-Bit":29,"Jackrabbit":30,"Coroa":31,"Killswitch":32,"Klombo":33,"Jonesy":34,"Aventura":35,"Arbusto":36,"Tempestade":37,"Mega Man":38,"Sobrescudo":39,"Raio-X":40,"Onigiri":41,"Blinky":42,"Aniversário":43,"Morgana":44,"Crash Bandicoot":45,"Lago":46,"Investida Assombrada":47,"Mergulho na Caçamba":48,"O Cervo":49,"Vampiro":50,"Mel":51,"One Wish Willow":52,"Halfpeel'd":53,"Re-Pete":54,"Barry O'Fish":55,"Wayfinder":56,"Chester":57,"Kelper":58,"Exmarks":59,"Lil' Squibbly":60,"Transponder Snail":61,"Lil' Flacko":62,"Lil' Uzi Vert Jr.":63,"Plundarrgh":64,"Doces Sonhos":65,"Squiplash":66,"Sir Oscar the Second":67,"Mini Miku":68,"Zee":69,"Nox":70,"Specks":71,"Stitchup":72,"Fixem":73,"Burdie":74,"Maddival":75,"Durrry":76,"Cammo":77,"Dirk":78,"Fin":79};/* número oficial de cada elemental no jogo (1 a 79), igual em todas as temporadas */
+function cnum(C,i){var d=C.D[i],g=d&&OFFNUM[d.c];return g===undefined?i+1:g}
 function fdmBtn(C,own){var m=0;C.D.forEach(function(r,i){if(!cDom(C,i,own.indexOf(i)>-1))m++});
   var en=L==='en',nm={th:en?'Treasure Hunters':'Treasure Hunters',inf:en?'Infinite':'Infinito',ov:'Override',ru:'Runners'}[C.k];
   return m?'<button type="button" class="btn small fdm" data-fdm="1">\uD83D\uDC51 '+(en?m+' left to master in '+nm:'Faltam '+m+' para dominar no '+nm).replace(' no Override',' no Override').replace(' no Runners',' nos Runners').replace(' no Treasure',' nos Treasure')+'</button>':'<p class="gmt fdm ok">\uD83D\uDC51 '+(en?'All mastered in '+nm+'!':'Tudo dominado em '+nm+'!')+'</p>'}
@@ -665,7 +664,7 @@ function renderColl(list,fresh,C){
     var idx=g.idx,got=idx.filter(function(i){return own.indexOf(i)>-1}).length;
     var mk=function(i){var on=own.indexOf(i)>-1;return {n:i,on:on,dm:cDom(C,i,on),rk:rkf(i),w:wHas(C.k,C.k==='th'?THIDS[i]:i),lim:wLim(C.k,i)}};
     var vis=idx.filter(function(i){return fPass(mk(i))});
-    if(ST.fs!==1)vis.sort(function(a,b){return fCmp(mk(a),mk(b))});
+    if(ST.fs!==1)vis.sort(function(a,b){return fCmp(mk(a),mk(b))});else vis.sort(function(a,b){return cnum(C,a)-cnum(C,b)||a-b});
     if(!vis.length)return;shown+=vis.length;
     h+='<section class="rsec"><h3>'+esc(g.title)+' <small>'+got+'/'+idx.length+'</small><button type="button" class="btn small" data-all="'+g.k+'"'+(got===idx.length?' disabled':'')+'>'+tr('markAll')+'</button></h3><div class="rgrid">';
     vis.forEach(function(i){
@@ -1093,7 +1092,7 @@ function render(fresh){
       if(!g.v.some(function(i){return fPass({on:ihas(i),dm:isidom(i),w:wHas('inf',i)})}))return false;
       return true;});
     var gm=function(g){var o={n:g.v[0],on:false,dm:false,rk:0,lim:0,w:0,c:0};g.v.forEach(function(i){var h=ihas(i);if(h){o.c++;o.on=true}if(isidom(i))o.dm=true;var l=wLim('inf',i);if(l&&(!o.lim||l<o.lim))o.lim=l});return o};
-    if(ST.fs===0)gs.sort(function(a,b){return gm(b).c-gm(a).c});else if(ST.fs===2||ST.fs===3||ST.fs===6)gs.sort(function(a,b){var A=gm(a),B=gm(b);return ST.fs===6?limCmp(A.lim,B.lim):ST.fs===2?(fLvl(B)-fLvl(A)):(fLvl(A)-fLvl(B))});
+    var ICf=collCfg('inf',true);if(ST.fs===1)gs.sort(function(a,b){return cnum(ICf,a.v[0])-cnum(ICf,b.v[0])});else if(ST.fs===0)gs.sort(function(a,b){return gm(b).c-gm(a).c});else if(ST.fs===2||ST.fs===3||ST.fs===6)gs.sort(function(a,b){var A=gm(a),B=gm(b);return ST.fs===6?limCmp(A.lim,B.lim):ST.fs===2?(fLvl(B)-fLvl(A)):(fLvl(A)-fLvl(B))});
     if(!gs.length)return;shown+=gs.length;
     var sec=document.createElement('section');sec.className='rar';sec.style.setProperty('--rc','var('+r.c+')');
     var tot=0,got=0;

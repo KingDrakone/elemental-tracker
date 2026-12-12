@@ -51,13 +51,14 @@ var FU=parseFloat(new URLSearchParams(location.search).get('fundo'));if(FU>=0&&F
 var P0=new URLSearchParams(location.search),LP=new URLSearchParams(location.search).get('lang'),EN=LP?LP==='en':(window.CFG||{}).idioma==='en';
 var VN=EN?['Normal','Fortune','Cursed','Gold']:['Normal','Valioso','Amaldiçoado','Dourado'];
 var RN=EN?{'Raro':'Rare','Épico':'Epic','Lendário':'Legendary','Mítico':'Mythic'}:{'Raro':'Raro','Épico':'Épico','Lendário':'Lendário','Mítico':'Mítico'};
-var NUM={32: 1, 30: 2, 31: 3, 26: 5, 24: 6, 25: 7, 23: 9, 21: 10, 22: 11, 20: 13, 18: 14, 19: 15, 15: 17, 13: 18, 14: 19, 2: 21, 0: 22, 1: 23, 5: 25, 3: 26, 4: 27, 12: 29, 10: 30, 11: 31, 34: 37, 16: 38, 17: 39, 9: 41, 7: 42, 8: 43, 29: 49, 27: 50, 28: 51, 33: 57, 6: 58, 35: 53, 36: 54, 37: 55, 38: 33, 39: 34, 40: 35, 41: 45, 42: 46, 43: 47, 44: 4, 45: 36, 46: 8, 47: 12, 48: 16, 49: 20, 50: 32, 51: 44, 52: 28, 53: 24, 54: 40, 55: 56, 56: 48, 57: 52, 58: 59};
+var NUM={32:53,30:53,31:53,44:53,26:54,24:54,25:54,46:54,23:55,21:55,22:55,47:55,20:56,18:56,19:56,48:56,15:57,13:57,14:57,49:57,5:59,3:59,4:59,52:59,2:58,0:58,1:58,53:58,12:60,10:60,11:60,50:60,34:62,16:62,17:62,54:62,9:63,7:63,8:63,51:63,33:61,38:66,39:66,40:66,45:66,41:67,42:67,43:67,56:67,6:65,29:64,27:64,28:64,57:64,35:68,36:68,37:68,55:68,58:69};
 var PT={"Ponto Zee": "Ponto Zee", "Halfpeel'd": "Descascadinho", "Squiplash": "Mô Lusco", "Re-Pete": "Repetácio", "Barry O'Fish": "Barrilson", "Wayfinder": "Localizador", "Chester": "Baunardo", "Exmarks": "Xisconde", "Kelper": "Apatilda", "Lil' Squibbly": "Polvitozinho", "Lil' Flacko": "Flacko Jr.", "Lil' Uzi Vert Jr.": "Lil' Uzi Vert Jr.", "Transponder Snail": "Caracol Telepático", "Doces Sonhos": "Bons Sonhos", "Plundarrgh": "Moedonho", "Mini Miku": "Mini Miku", "Mô Lusco": "Mô Lusco", "Oscar II": "Oscar II"};
 function nomeL(n){return n==='Doces Sonhos'?(EN?'Sweet Dreams':'Bons Sonhos'):(EN?n:(PT[n]||n))}
 var RARS=[['Raro',[["Halfpeel'd",[32,30,31,44]],['Re-Pete',[26,24,25,46]],["Barry O'Fish",[23,21,22,47]],['Wayfinder',[20,18,19,48]]]],
  ['Épico',[['Chester',[15,13,14,49]],['Exmarks',[5,3,4,52]],['Kelper',[2,0,1,53]],["Lil' Squibbly",[12,10,11,50]]]],
  ['Lendário',[["Lil' Flacko",[34,16,17,54]],["Lil' Uzi Vert Jr.",[9,7,8,51]],['Transponder Snail',[33]],['Squiplash',[38,39,40,45]],['Oscar II',[41,42,43,56]]]],
  ['Mítico',[['Doces Sonhos',[6]],['Plundarrgh',[29,27,28,57]],['Mini Miku',[35,36,37,55]],['Ponto Zee',[58]]]]];
+var INFNUM={"Specks":71,"Stitchup":72,"Fixem":73,"Burdie":74,"Durrry":76,"Maddival":75,"Nox":70,"Cammo":77,"Dirk":78,"Fin":79,"Água":1,"Fantasma":5,"Peeky Peely":24,"Ar":17,"Seven":18,"Aura":14,"Ponto Zero":11};
 var INFN=[["Specks",2],["Stitchup",2],["Fixem",2],["Burdie",2],["Durrry",2],["Maddival",2],["Nox",3],["Cammo",2],["Dirk",2],["Fin",2],["Água",7],["Fantasma",5],["Peeky Peely",5],["Ar",5],["Seven",5],["Aura",5],["Ponto Zero",8]];
 var INFK=[0,1,0,1,0,1,0,1,0,1,0,1,0,1,2,0,1,0,1,0,1,0,3,4,5,6,7,8,0,3,4,5,6,0,3,4,5,6,0,3,4,5,6,0,3,4,5,6,0,3,4,5,8,0,3,4,5,6,7,8,9];
 var INFV=EN?['Normal','Infinite','Out of Time','Golden','Jelly','Galactic','Metallic','Quack','Gem','Cube']:['Normal','Infinito','Fora do Tempo','Dourado','Gelatinoso','Galáctico','Metalizado','Quack','Gema','Cubo'],INFC=['#9fb3d9','#ff6fd0','#8b6cff','#f0b429','#ec5aa6','#7a4fd8','#e9a7ff','#a98bff','#d7e6ee','#7fe0c8'];
@@ -86,7 +87,7 @@ function mostra(i,x1){
   nc.innerHTML=x1?COROA:'';nc.style.display=x1?'block':'none';
   var pos=function(){var c=nc.firstChild;if(!c)return;c.style.cssText='position:absolute;width:'+Math.max(24,Math.round(ni.offsetWidth*.5))+'px;height:auto;margin:0;z-index:3;left:'+(ni.offsetLeft+ni.offsetWidth/2-Math.max(24,Math.round(ni.offsetWidth*.5))/2)+'px;top:'+(ni.offsetTop+2)+'px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.9))'};
   ni.onload=pos;setTimeout(pos,50);
-  document.getElementById('nnome').textContent=INF?f.n:(NUM[i]?'#'+NUM[i]+' ':'')+nomeL(f.n)+' ('+VN[f.k]+')';
+  document.getElementById('nnome').textContent=INF?(INFNUM[f.n]?'#'+INFNUM[f.n]+' ':'')+f.n:(NUM[i]?'#'+NUM[i]+' ':'')+nomeL(f.n)+' ('+VN[f.k]+')';
   document.getElementById('nraro').textContent=INF?INFV[f.k]:RN[f.r];
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
   clearTimeout(tm);tm=setTimeout(function(){el.classList.remove('on')},8000);
