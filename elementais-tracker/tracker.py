@@ -302,6 +302,47 @@ import dados
 import perfis
 CONFIG = config.CAMINHO
 PORTA = 8765
+CAPT_DIR = os.path.join(AQUI, "capturas")
+CAPTURA = {"jpg": b"", "t": 0.0, "fonte": ""}        # última imagem lida (ecrã ou placa de captura), em JPEG pequeno
+CAPT_MAX = 60
+
+
+def _jpg(frame, largura, q):
+    h, w = frame.shape[:2]
+    if w > largura:
+        frame = cv2.resize(frame, (largura, int(h * largura / w)), interpolation=cv2.INTER_AREA)
+    ok, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, q])
+    return buf.tobytes() if ok else b""
+
+
+def guardar_captura(frame, texto, coroa=False):
+    """Guarda a imagem do momento em que um elemental foi extraído (para ver no separador Captura do painel)."""
+    try:
+        os.makedirs(CAPT_DIR, exist_ok=True)
+        nome = time.strftime("%Y%m%d-%H%M%S") + ("_x1" if coroa else "") + ".jpg"
+        with open(os.path.join(CAPT_DIR, nome), "wb") as f:
+            f.write(_jpg(frame, 1280, 80))
+        lst = lista_capturas()
+        lst.append({"f": nome, "t": time.time(), "n": texto, "x1": bool(coroa)})
+        for velho in lst[:-CAPT_MAX]:
+            try:
+                os.remove(os.path.join(CAPT_DIR, velho["f"]))
+            except OSError:
+                pass
+        perfis.escrever_atomico(os.path.join(CAPT_DIR, "lista.json"), lst[-CAPT_MAX:], indent=None)
+    except Exception:
+        pass
+
+
+def lista_capturas():
+    try:
+        with open(os.path.join(CAPT_DIR, "lista.json"), encoding="utf-8") as f:
+            r = json.load(f)
+        return r if isinstance(r, list) else []
+    except Exception:
+        return []
+
+
 PAINEL = None            # o painel (iniciar.py) regista-se aqui: estado_web() e acao_web()
 ESTADO = {"obs": True, "pagina_visto": 0.0, "fechar": False}      # a sobreposição OBS pode ser desligada (o resto do servidor continua)
 
@@ -521,6 +562,33 @@ class Servidor(BaseHTTPRequestHandler):
 
     def do_GET(self):
         p = self.path.split("?")[0]
+        if p in ("/painel/captura.jpg", "/painel/capturas") or p.startswith("/painel/capturas/"):
+            if not self._so_local():
+                self.send_error(403)
+                return
+            if p == "/painel/captura.jpg":
+                dados, tipo = CAPTURA["jpg"], "image/jpeg"
+            elif p == "/painel/capturas":
+                dados, tipo = json.dumps({"lista": lista_capturas()[::-1], "fonte": CAPTURA["fonte"],
+                                          "viva": time.time() - CAPTURA["t"] < 5}).encode(), TIPOS[".json"]
+            else:
+                nome = os.path.basename(p)
+                try:
+                    with open(os.path.join(CAPT_DIR, nome), "rb") as fh:
+                        dados, tipo = fh.read(), "image/jpeg"
+                except OSError:
+                    self.send_error(404)
+                    return
+            if not dados:
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", tipo)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(dados)))
+            self.end_headers()
+            self.wfile.write(dados)
+            return
         if p in ("/painel", "/painel/estado"):
             if not self._so_local() or PAINEL is None:
                 self.send_error(403)
@@ -730,6 +798,7 @@ class Rastreio:
         self._parar = threading.Event()
         self._thread = None
         self._refs = None
+        self._frame = None
 
     @property
     def ativo(self):
@@ -750,7 +819,6 @@ class Rastreio:
 
     def _correr(self):
         try:
-            import mss
             if self._refs is None:
                 self._refs = carregar_refs()
             visto = 0.0
@@ -782,6 +850,8 @@ class Rastreio:
                     return
                 guardar(ler_estado(), None, None, None, _extra_valido(ex))
                 self.aviso("%s %s: n.º %d (confiança %.2f)" % (nome, "X1 DOMINADO" if coroa else "novo", idx + 1, c))
+                if self._frame is not None:
+                    guardar_captura(self._frame, "%s n.º %d" % (nome, idx + 1), coroa)
                 notificar("X1 dominado!" if coroa else "Elemental novo!", "%s n.º %d" % (nome, idx + 1))
 
             def aceitar(i, c):
@@ -793,6 +863,8 @@ class Rastreio:
                         inf.append(i - 100)
                         guardar(ler_estado(), None, inf)
                         self.aviso("Novo elemental Infinito: n.º %02d (confiança %.2f)  total %d/%d" % (i - 100, c, len(inf), dados.TOTAL_INF))
+                        if self._frame is not None:
+                            guardar_captura(self._frame, dados.descricao_inf(i - 101))
                         notificar("Elemental novo!", "%s  (%d/%d)" % (dados.descricao_inf(i - 101), len(inf), dados.TOTAL_INF))
                     else:
                         self.aviso("Elemental Infinito n.º %02d já estava guardado." % (i - 100))
@@ -803,6 +875,8 @@ class Rastreio:
                     guardar(ordem)
                     self.aviso("Novo elemental: n.º %02d (confiança %.2f)  total %d/%d"
                                % (i, c, len(ordem), TOTAL - len(IGNORAR)))
+                    if self._frame is not None:
+                        guardar_captura(self._frame, dados.descricao(i - 1))
                     try:
                         notificar("Elemental novo!", "%s  (%d/%d)" % (dados.descricao(i - 1), len(ordem), TOTAL - len(IGNORAR)))
                     except Exception:
@@ -823,6 +897,8 @@ class Rastreio:
                         inf.append(i - 100)
                     guardar(ler_estado(), None, inf, idm)
                     self.aviso("X1 DOMINADO (Infinito): n.º %02d recebeu a coroa (confiança %.2f)" % (i - 100, c))
+                    if self._frame is not None:
+                        guardar_captura(self._frame, dados.descricao_inf(i - 101), True)
                     notificar("X1 dominado!", dados.descricao_inf(i - 101))
                     return
                 ordem = ler_estado()
@@ -835,6 +911,8 @@ class Rastreio:
                     ordem.append(i)
                 guardar(ordem, dom)
                 self.aviso("X1 DOMINADO: elemental n.º %02d recebeu a coroa (confiança %.2f)  coroas %d" % (i, c, len(dom)))
+                if self._frame is not None:
+                    guardar_captura(self._frame, dados.descricao(i - 1), True)
                 try:
                     notificar("X1 dominado!", dados.descricao(i - 1))
                 except Exception:
@@ -849,6 +927,11 @@ class Rastreio:
                             if frame is None:
                                 self._parar.wait(1.0)
                                 continue
+                            self._frame = frame
+                            if time.time() - CAPTURA["t"] > 0.6:
+                                CAPTURA["jpg"] = _jpg(frame, 640, 65)
+                                CAPTURA["t"] = time.time()
+                                CAPTURA["fonte"] = ("placa %d" % self.camara) if self.camara else ("monitor %d" % self.monitor)
                             espera = self.intervalo
                             x1_agora = x1_dominado(frame)
                             if x1_agora and time.time() - x1_visto <= 6:

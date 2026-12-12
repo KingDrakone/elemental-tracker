@@ -376,3 +376,7 @@ NOVIDADES DA v1.20.0
 
 NOVIDADES DA v1.20.1
 - Cada tema tem agora a sua letra (titulos e texto): Natal, Ano Novo, Pascoa, Claro, Azul, Verde, Vermelho, Escuro e Futurista (Orbitron). O Roxo mantem a letra de sempre. As letras vem da Google Fonts: sem internet usa a letra normal.
+
+
+NOVIDADES DA v1.21.0
+- Separador novo no painel: Captura. Mostra a imagem em direto que o rastreador esta a ler (placa de captura ou ecra) e, por baixo, a captura de cada elemental extraido (com nome, numero oficial, hora e se foi X1 dominado). Clica numa captura para a ver grande. Ficam guardadas as ultimas 60 na pasta capturas.
