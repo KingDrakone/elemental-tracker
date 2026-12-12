@@ -327,3 +327,7 @@ NOVIDADES DA v1.15.3
 
 NOVIDADES DA v1.16.0
 - Placa de captura: se jogas na consola e ligas a imagem ao PC com uma placa de captura, o rastreador le essa imagem. Painel > Definicoes > Fonte da imagem (Placa de captura 1 a 4). Fecha o OBS ou outros programas que usem a placa, porque so um programa a pode abrir de cada vez. Tambem: python tracker.py --camara 1
+
+
+NOVIDADES DA v1.16.1
+- Calendario: cada data passa de Em breve a Chegou as 14:00 de Portugal (hora de Lisboa).

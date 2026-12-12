@@ -533,10 +533,15 @@ var CALD=[
 {d:'2027-02-18',g:[{k:['?+4','pink']}]},
 {d:'2027-03-04',g:[{o:1,k:['dirk','box','specks','burdie','cammo','durrry','maddival','fixem','?+1','?+1','?+1','?+1','?+2','?+2','?+2','?+3','?+3','?+4','V','V','V','nox','skeleton','ninja','purple','pirate','stitchup','Vg','pink']}]}];
 function calDate(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function calAt(d){/* os elementais chegam às 14:00 de Portugal (Europe/Lisbon, com hora de verão) */
+  var p=d.split('-'),u=Date.UTC(+p[0],+p[1]-1,+p[2],14,0);
+  try{var f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(u)),o={};
+    f.forEach(function(x){o[x.type]=+x.value});var l=Date.UTC(o.year,o.month-1,o.day,o.hour%24,o.minute);u-=(l-u)}catch(e){}
+  return u}
 function calTile(k){if(k.charAt(0)==='?'){var n=k.slice(2);return '<div class="ct q" aria-label="?">?<i>'+(L==='en'?'NEW':'NOVO')+'</i>'+(n?'<b>+'+n+'</b>':'')+'</div>'}return '<div class="ct"><img alt="" src="'+CALIMG[k]+'"></div>'}
 function renderCal(list){
   var en=L==='en',loc=en?'en-GB':'pt-PT',t0=new Date();t0=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
-  var nx=-1;CALD.forEach(function(e,i){if(nx<0&&calDate(e.d)>=t0)nx=i});
+  var nx=-1,agora=Date.now();CALD.forEach(function(e,i){if(nx<0&&calAt(e.d)>agora)nx=i});
   var h='<div class="sb calw"><div><button type="button" class="btn ghost small cback" id="rback">'+TX[L].sb.back+'</button></div><h2 class="ch">'+(en?'Sprite release calendar':'Calendário de lançamento dos elementais')+'</h2>'+
    '<p class="cs">'+(en?'New and returning sprites arrive and leave on different days during the season.':'Elementais novos e antigos chegarão e sairão em dias diferentes ao longo da Temporada')+'</p>'+
    '<span class="cban">'+(en?'All returning Sprites come back with their season variants':'Todos os Elementais que retornam voltam com as variantes de suas temporadas')+'</span><div class="cscroll">';
