@@ -814,12 +814,15 @@ function wAll(){try{var r=JSON.parse(localStorage.getItem(WKEY()));if(r&&typeof 
 function wHas(k,i){var a=wAll()[k];return Array.isArray(a)&&a.indexOf(i)>-1}
 function wTog(k,i){var o=wAll(),a=Array.isArray(o[k])?o[k].slice():[],q=a.indexOf(i);if(q>-1)a.splice(q,1);else a.push(i);o[k]=a;try{localStorage.setItem(WKEY(),JSON.stringify(o))}catch(e){}return q<0}
 var LIMN=null;
-function wLim(k,i){if(k!=='inf')return 0;if(!LIMN){LIMN={};CALD.forEach(function(e){e.g.forEach(function(g){if(g.o)g.k.forEach(function(n){LIMN[n]=1})})})}
-  var c=INF[i]&&INF[i].c;return c&&LIMN[String(c).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')]?1:0}
+function wLim(k,i){/* data (ms) em que sai, segundo o Calendario; 0 = não sai / já saiu */
+  if(k!=='inf')return 0;
+  if(!LIMN){LIMN={};var now=Date.now();CALD.forEach(function(e){var t=calAt(e.d);if(t<=now)return;e.g.forEach(function(g){if(g.o)g.k.forEach(function(n){if(!LIMN[n]||t<LIMN[n])LIMN[n]=t})})})}
+  var c=INF[i]&&INF[i].c;return c&&LIMN[String(c).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')]||0}
+function limCmp(x,y){return (x?0:1)-(y?0:1)||x-y}
 function fLvl(x){return x.dm?2:x.on?1:0}
 function fPass(x){var f=ST.ff;return f===0||(f===1&&x.on)||(f===2&&x.w)||(f===3&&x.dm)||(f===4&&!x.dm)}
 function fCmp(a,b){var s=ST.fs,n=a.n-b.n;
-  return s===0?((b.on?1:0)-(a.on?1:0))||n:s===2?fLvl(b)-fLvl(a)||n:s===3?fLvl(a)-fLvl(b)||n:s===4?b.rk-a.rk||n:s===5?a.rk-b.rk||n:s===6?(b.lim-a.lim)||n:n}
+  return s===0?((b.on?1:0)-(a.on?1:0))||n:s===2?fLvl(b)-fLvl(a)||n:s===3?fLvl(a)-fLvl(b)||n:s===4?b.rk-a.rk||n:s===5?a.rk-b.rk||n:s===6?limCmp(a.lim,b.lim)||n:n}
 function wInject(list,fix,dk){
   list.querySelectorAll('.rt,.var').forEach(function(b){
     if(b.querySelector('.wh'))return;
@@ -1095,8 +1098,8 @@ function render(fresh){
       if(ST.status===3){var mx=0;g.v.forEach(function(i){if(ihas(i)&&!isidom(i))mx++});if(!mx)return false}
       if(!g.v.some(function(i){return fPass({on:ihas(i),dm:isidom(i),w:wHas('inf',i)})}))return false;
       return true;});
-    var gm=function(g){var o={n:g.v[0],on:false,dm:false,rk:0,lim:0,w:0,c:0};g.v.forEach(function(i){var h=ihas(i);if(h){o.c++;o.on=true}if(isidom(i))o.dm=true;o.lim=o.lim||wLim('inf',i)});return o};
-    if(ST.fs===0)gs.sort(function(a,b){return gm(b).c-gm(a).c});else if(ST.fs===2||ST.fs===3||ST.fs===6)gs.sort(function(a,b){var A=gm(a),B=gm(b);return ST.fs===6?B.lim-A.lim:ST.fs===2?(fLvl(B)-fLvl(A)):(fLvl(A)-fLvl(B))});
+    var gm=function(g){var o={n:g.v[0],on:false,dm:false,rk:0,lim:0,w:0,c:0};g.v.forEach(function(i){var h=ihas(i);if(h){o.c++;o.on=true}if(isidom(i))o.dm=true;var l=wLim('inf',i);if(l&&(!o.lim||l<o.lim))o.lim=l});return o};
+    if(ST.fs===0)gs.sort(function(a,b){return gm(b).c-gm(a).c});else if(ST.fs===2||ST.fs===3||ST.fs===6)gs.sort(function(a,b){var A=gm(a),B=gm(b);return ST.fs===6?limCmp(A.lim,B.lim):ST.fs===2?(fLvl(B)-fLvl(A)):(fLvl(A)-fLvl(B))});
     if(!gs.length)return;shown+=gs.length;
     var sec=document.createElement('section');sec.className='rar';sec.style.setProperty('--rc','var('+r.c+')');
     var tot=0,got=0;
