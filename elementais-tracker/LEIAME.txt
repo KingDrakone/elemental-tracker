@@ -299,3 +299,7 @@ NOVIDADES DA v1.14.0
 NOVIDADES DA v1.14.1
 - Painel do PC: seletor de perfil igual ao da pagina, com + (perfil novo) e lapis (mudar o nome).
 - O nome do perfil aparece no overlay do jogo e no overlay OBS.
+
+
+NOVIDADES DA v1.14.2
+- Aviso de atualizacao no PC: ao arrancar e de hora a hora o programa verifica o GitHub; se houver versao nova mostra uma notificacao do Windows (uma vez por versao) e o aviso no painel com o botao Descarregar. (Precisa de internet; a notificacao segue a opcao 'Aviso do Windows' das Definicoes.)

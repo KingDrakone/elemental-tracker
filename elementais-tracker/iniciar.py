@@ -35,7 +35,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.14.1"
+VERSAO = "1.14.2"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -47,22 +47,28 @@ def _vtuple(v):
 
 
 def vigiar_atualizacoes(log=None):
-    """Pergunta ao GitHub (de 6 em 6 horas) se há versão nova e guarda o aviso."""
+    """Pergunta ao GitHub (ao arrancar e de hora a hora) se há versão nova: avisa no painel, no registo e com uma
+    notificação do Windows (uma vez por versão)."""
     import urllib.request
     while True:
         try:
             with urllib.request.urlopen(URL_VERSAO, timeout=8) as r:
                 nova = r.read(64).decode("utf-8", "ignore").strip()
             if nova and _vtuple(nova) > _vtuple(VERSAO):
-                if ATUALIZACAO.get("v") != nova and log:
-                    log("Há uma atualização nova: v%s (tens a v%s)." % (nova, VERSAO))
+                if ATUALIZACAO.get("v") != nova:
+                    if log:
+                        log("Há uma atualização nova: v%s (tens a v%s)." % (nova, VERSAO))
+                    try:
+                        tracker.notificar("Atualização dos Elementais", "Há uma versão nova (v%s). Abre o painel e carrega em Descarregar." % nova)
+                    except Exception:
+                        pass
                 ATUALIZACAO.clear()
                 ATUALIZACAO.update({"v": nova})
             else:
                 ATUALIZACAO.clear()
         except Exception:
             pass                  # sem internet: tenta mais tarde
-        time.sleep(6 * 3600)
+        time.sleep(3600)
 
 PAGINA = "https://claude.ai/artifact/MMcE3ryXf8oYKJc3kbwFgu"
 ENDERECO = "http://localhost:%d/overlay" % tracker.PORTA
