@@ -14,6 +14,7 @@ PADRAO = {
     "rastreio": True,
     "obs": True,
     "monitor": 1,
+    "camara": 0,             # 0 = ler o ecrã do PC; 1..4 = placa de captura (consola ligada ao PC)
     "x": 20,
     "y": 140,
     "abrir_painel": True,    # abrir o painel (janela) ao iniciar
@@ -30,6 +31,7 @@ def _limpa(c):
     c["temporada"] = c["temporada"] if c["temporada"] in ("infinito", "tesouro") else "infinito"
     c["estilo"] = c["estilo"] if c["estilo"] in ("completo", "simples") else "completo"
     c["monitor"] = max(1, int(c["monitor"]))
+    c["camara"] = min(4, max(0, int(c["camara"])))
     c["x"], c["y"] = int(c["x"]), int(c["y"])
     for k in ("overlay_jogo", "rastreio", "obs", "bloqueado", "auto_perfil", "abrir_pagina", "abrir_painel", "celular", "notificar"):
         c[k] = bool(c[k])

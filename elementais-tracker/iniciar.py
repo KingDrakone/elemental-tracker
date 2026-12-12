@@ -35,7 +35,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.15.3"
+VERSAO = "1.16.0"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -130,7 +130,7 @@ class Controlo:
         self.painel = None
         self.sem_consola = "--sem-consola" in sys.argv or sys.stdout is None
         self.ultima_conta = None
-        self.rastreio = tracker.Rastreio(self.cfg["monitor"], 0.4, self.log)
+        self.rastreio = tracker.Rastreio(self.cfg["monitor"], 0.4, self.log, self.cfg["camara"])
         self.n_monitores = 1
         try:
             import mss
@@ -390,6 +390,8 @@ class Controlo:
         elif chave == "monitor":
             m = c["monitor"] + 1
             novo = {chave: 1 if m > self.n_monitores else m}
+        elif chave == "camara":
+            novo = {chave: (c["camara"] + 1) % 5}
         elif chave == "pasta":
             self.abrir_pasta()
             return
@@ -429,8 +431,9 @@ class Controlo:
         c = self.cfg
         if chave == "rastreio":
             (self.rastreio.iniciar if c["rastreio"] else self.rastreio.parar)()
-        elif chave == "monitor":
+        elif chave in ("monitor", "camara"):
             self.rastreio.monitor = c["monitor"]
+            self.rastreio.camara = c["camara"]
             if self.rastreio.ativo:
                 self.rastreio.parar()
                 self.rastreio.iniciar()
@@ -443,7 +446,7 @@ class Controlo:
         # opacidade: o overlay e o OBS leem config.json sozinhos
 
     def aplicar_tudo(self):
-        for k in ("rastreio", "monitor", "obs", "overlay_jogo"):
+        for k in ("rastreio", "monitor", "camara", "obs", "overlay_jogo"):
             self.aplicar(k)
 
     def abrir_pasta(self):
@@ -544,6 +547,7 @@ DEF_EN = {
     "abrir_pagina": ("Open the page on start", "Opens the page in its own window whenever you start the tracker."),
     "arranque": ("Open and close with Fortnite", "The panel opens when Fortnite opens and closes when it closes (stays active when the PC starts)."),
     "monitor": ("Monitor to watch", "The screen where Fortnite is."),
+    "camara": ("Source: PC screen / capture card", "Console on a capture card? Pick capture card 1-4 (it appears as a camera). Close OBS or other apps using it."),
     "novo_perfil": ("Create a new profile", "An empty collection for another account; it becomes active right away."),
     "diagnostico": ("Account diagnostics", "Shows in Activity which accounts the panel sees in Fortnite's log."),
     "pasta": ("Open the files folder", "The folder with the tracker and elementais.json."),
@@ -579,6 +583,7 @@ AJUDA_EN = [
     "   elementais.json (collection)   config.json (settings)",
 ]
 LOG_EN = [
+    (r"Rastreador ligado \(placa de captura (\d+)\)\..*", r"Tracker on (capture card \1). When 'NEW - ADDED TO COLLECTION' appears the elemental is saved."),
     (r"Rastreador ligado \(monitor (\d+)\)\..*", r"Tracker on (monitor \1). When 'NEW - ADDED TO COLLECTION' appears the elemental is saved."),
     (r"Sincronização com a página disponível em (.*)", r"Page sync available at \1"),
     (r"Painel aberto como programa\.", "Panel opened as a program."),
@@ -658,6 +663,8 @@ class Painel:
              "O painel abre sozinho quando o Fortnite abre e fecha quando o Fortnite fecha (fica ativo ao ligar o PC)."),
             ("Monitor a vigiar", "%d (de %d)" % (c["monitor"], self.ctl.n_monitores), "monitor",
              "O ecrã onde o Fortnite está."),
+            ("Fonte da imagem", ("Placa de captura %d" % c["camara"]) if c["camara"] else "Ecrã do PC", "camara",
+             "Consola ligada a uma placa de captura? Escolhe a placa 1 a 4 (aparece como câmara). Fecha o OBS ou outros programas que a usem."),
             ("Criar um perfil novo", "", "novo_perfil", "Uma coleção vazia para outra conta; fica ativa logo."),
             ("Diagnóstico da conta", "", "diagnostico", "Mostra na Atividade que contas o painel vê no log do Fortnite."),
             ("Abrir a pasta dos ficheiros", "", "pasta", "A pasta com o rastreador e o elementais.json."),

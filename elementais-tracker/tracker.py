@@ -14,6 +14,7 @@ Para parar: Ctrl+C
 import argparse, json, os, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import sys
 import cv2
 import numpy as np
 
@@ -672,11 +673,60 @@ def reiniciar_servidor():
     iniciar_servidor()
 
 
+class FonteImagem:
+    """De onde vêm as imagens: o ecrã do PC (mss) ou uma placa de captura (aparece como câmara, via OpenCV)."""
+
+    def __init__(self, monitor=1, camara=0, aviso=print):
+        self.monitor, self.camara, self.aviso = monitor, camara, aviso
+        self.sct = self.cap = self.mon = None
+        self.falhas = 0
+
+    def __enter__(self):
+        if self.camara:
+            self._abrir_camara()
+        else:
+            import mss
+            self.sct = mss.mss()
+            self.mon = self.sct.monitors[self.monitor]
+        return self
+
+    def __exit__(self, *a):
+        if self.cap is not None:
+            self.cap.release()
+        if self.sct is not None:
+            self.sct.close()
+
+    def _abrir_camara(self):
+        if self.cap is not None:
+            self.cap.release()
+        i = self.camara - 1
+        self.cap = cv2.VideoCapture(i, cv2.CAP_DSHOW) if sys.platform == "win32" else cv2.VideoCapture(i)
+        if not self.cap.isOpened():
+            self.aviso("Não consegui abrir a placa de captura %d (está ligada? outro programa, como o OBS, pode estar a usá-la)." % self.camara)
+            return
+        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
+        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
+        self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+
+    def ler(self):
+        if not self.camara:
+            return np.array(self.sct.grab(self.mon))[:, :, :3].copy()
+        ok, fr = (self.cap.read() if self.cap is not None and self.cap.isOpened() else (False, None))
+        if not ok or fr is None:
+            self.falhas += 1
+            if self.falhas % 10 == 0:
+                self._abrir_camara()            # tenta de novo (cabo desligado, programa que largou a placa...)
+            return None
+        self.falhas = 0
+        return fr[:, :, :3].copy()
+
+
 class Rastreio:
     """Lê o ecrã numa thread e guarda os elementais novos. Pode ser ligado e desligado à vontade."""
 
-    def __init__(self, monitor=1, intervalo=0.4, aviso=print):
+    def __init__(self, monitor=1, intervalo=0.4, aviso=print, camara=0):
         self.monitor, self.intervalo, self.aviso = monitor, intervalo, aviso
+        self.camara = camara             # 0 = ler o ecrã; N = placa de captura n.º N (consola)
         self._parar = threading.Event()
         self._thread = None
         self._refs = None
@@ -706,8 +756,12 @@ class Rastreio:
             visto = 0.0
             votos, melhor_frame, sem_aviso = [], None, 0
             vx1, x1_visto, x1_sem, x1_aviso, x1_frame = [], 0.0, 0, 0.0, None
-            self.aviso("Rastreador ligado (monitor %d). Quando aparecer 'NOVO - FOI PARA A COLEÇÃO' "
-                       "o elemental é guardado." % self.monitor)
+            if self.camara:
+                self.aviso("Rastreador ligado (placa de captura %d). Quando aparecer 'NOVO - FOI PARA A COLEÇÃO' "
+                           "o elemental é guardado." % self.camara)
+            else:
+                self.aviso("Rastreador ligado (monitor %d). Quando aparecer 'NOVO - FOI PARA A COLEÇÃO' "
+                           "o elemental é guardado." % self.monitor)
 
             def marcar_extra(i, c, coroa):
                 k, idx = ("ov", i - 1000) if i < 2000 else ("run", i - 2000)
@@ -786,10 +840,12 @@ class Rastreio:
                 except Exception:
                     pass
 
-            with mss.mss() as sct:
-                mon = sct.monitors[self.monitor]
+            with FonteImagem(self.monitor, self.camara, self.aviso) as sct:
                 while not self._parar.is_set():
-                    frame = np.array(sct.grab(mon))[:, :, :3].copy()
+                    frame = sct.ler()
+                    if frame is None:
+                        self._parar.wait(1.0)
+                        continue
                     espera = self.intervalo
                     x1_agora = x1_dominado(frame)
                     if x1_agora and time.time() - x1_visto <= 6:
@@ -873,6 +929,7 @@ class Rastreio:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--monitor", type=int, default=1)
+    ap.add_argument("--camara", type=int, default=0, help="n.º da placa de captura (1, 2...) em vez do ecrã")
     ap.add_argument("--intervalo", type=float, default=0.4)
     ap.add_argument("--imagem")
     a = ap.parse_args()
@@ -883,7 +940,7 @@ def main():
         print("Resultado:", reconhecer(frame, refs))
         return
     iniciar_servidor()
-    r = Rastreio(a.monitor, a.intervalo)
+    r = Rastreio(a.monitor, a.intervalo, camara=a.camara)
     r.iniciar()
     print("(Ctrl+C para parar)")
     while r.ativo:

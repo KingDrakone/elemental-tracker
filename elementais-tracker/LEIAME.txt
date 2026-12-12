@@ -323,3 +323,7 @@ NOVIDADES DA v1.15.2
 
 NOVIDADES DA v1.15.3
 - Corrigido: ao mudar de perfil a sobreposicao do jogo nao mostra cartoes falsos nem salta; ficheiros de colecao gravados de forma atomica (evita perder marcacoes quando a pagina, o tracker e as sobreposicoes leem/escrevem ao mesmo tempo).
+
+
+NOVIDADES DA v1.16.0
+- Placa de captura: se jogas na consola e ligas a imagem ao PC com uma placa de captura, o rastreador le essa imagem. Painel > Definicoes > Fonte da imagem (Placa de captura 1 a 4). Fecha o OBS ou outros programas que usem a placa, porque so um programa a pode abrir de cada vez. Tambem: python tracker.py --camara 1
