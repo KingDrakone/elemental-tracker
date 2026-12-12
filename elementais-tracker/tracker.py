@@ -208,36 +208,49 @@ def guardar_falha(frame, pts):
         return None
 
 
+def _json_saida():
+    """Lê o elementais.json com algumas tentativas (pode estar a ser escrito); None se não existir/for ilegível."""
+    for _ in range(4):
+        try:
+            with open(SAIDA, encoding="utf-8") as f:
+                return json.load(f)
+        except FileNotFoundError:
+            return None
+        except Exception:
+            time.sleep(0.05)
+    return None
+
+
 def ler_estado():
+    d = _json_saida() or {}
     try:
-        with open(SAIDA, encoding="utf-8") as f:
-            return [int(x) for x in json.load(f).get("found", [])]
+        return [int(x) for x in d.get("found", [])]
     except Exception:
         return []
 
 
 def ler_dominados():
+    d = _json_saida() or {}
     try:
-        with open(SAIDA, encoding="utf-8") as f:
-            return [int(x) for x in json.load(f).get("dominated", [])]
+        return [int(x) for x in d.get("dominated", [])]
     except Exception:
         return []
 
 
 def ler_inf():
     """Elementais da temporada Infinito (1..38), marcados na página."""
+    d = _json_saida() or {}
     try:
-        with open(SAIDA, encoding="utf-8") as f:
-            return [int(x) for x in json.load(f).get("inf", [])]
+        return [int(x) for x in d.get("inf", [])]
     except Exception:
         return []
 
 
 def ler_infdom():
     """Elementais do Infinito dominados em X1 (coroa), 1..38."""
+    d = _json_saida() or {}
     try:
-        with open(SAIDA, encoding="utf-8") as f:
-            return [int(x) for x in json.load(f).get("infdom", [])]
+        return [int(x) for x in d.get("infdom", [])]
     except Exception:
         return []
 
@@ -245,8 +258,7 @@ def ler_infdom():
 def ler_extra():
     """Marcações das outras coleções (Override, Runners, Elementário) guardadas pela página, para o celular."""
     try:
-        with open(SAIDA, encoding="utf-8") as f:
-            e = json.load(f).get("extra")
+        e = (_json_saida() or {}).get("extra")
         return e if isinstance(e, dict) else None
     except Exception:
         return None
@@ -281,8 +293,7 @@ def guardar(ordem, dominados=None, inf=None, infdom=None, extra=None):
          "updated": time.strftime("%Y-%m-%d %H:%M:%S")}
     if extra is not None:
         d["extra"] = extra
-    with open(SAIDA, "w", encoding="utf-8") as f:
-        json.dump(d, f)
+    perfis.escrever_atomico(SAIDA, d, indent=None)
 
 
 import config
@@ -542,10 +553,17 @@ class Servidor(BaseHTTPRequestHandler):
         elif p == "/estado":
             if self.headers.get("Origin") or self.headers.get("X-Pagina"):        # a página é que envia Origin / X-Pagina
                 ESTADO["pagina_visto"] = time.time()
-            try:
-                with open(SAIDA, encoding="utf-8") as fh:
-                    d = json.load(fh)
-            except Exception:
+            d = None
+            for _ in range(4):                      # o ficheiro pode estar a ser trocado/escrito: tenta de novo
+                try:
+                    with open(SAIDA, encoding="utf-8") as fh:
+                        d = json.load(fh)
+                    break
+                except FileNotFoundError:
+                    break
+                except Exception:
+                    time.sleep(0.05)
+            if d is None:
                 d = {"found": [], "last": None}
             pf = perfis.ativo()
             d["perfil"], d["perfil_nome"] = pf["id"], pf["nome"]

@@ -33,10 +33,24 @@ def _ler(caminho, padrao):
         return padrao
 
 
-def _escrever(caminho, dados):
+def escrever_atomico(caminho, dados, indent=1):
+    """Escreve num ficheiro temporário e troca: quem lê nunca vê um ficheiro a meio."""
     os.makedirs(os.path.dirname(caminho), exist_ok=True)
+    tmp = caminho + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(dados, f, ensure_ascii=False, indent=indent)
+    for _ in range(10):
+        try:
+            os.replace(tmp, caminho)
+            return
+        except PermissionError:         # Windows: o ficheiro está aberto por outro programa
+            time.sleep(0.03)
     with open(caminho, "w", encoding="utf-8") as f:
-        json.dump(dados, f, ensure_ascii=False, indent=1)
+        json.dump(dados, f, ensure_ascii=False, indent=indent)
+
+
+def _escrever(caminho, dados):
+    escrever_atomico(caminho, dados)
 
 
 def indice():

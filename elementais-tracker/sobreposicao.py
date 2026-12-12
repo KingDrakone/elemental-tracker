@@ -30,11 +30,28 @@ def ler_opacidade():
     return config.ler()["opacidade"]
 
 
+_ULTIMO = {}
+
+
+def _json_ok():
+    """elementais.json; se estiver a ser trocado/escrito (troca de perfil) usa a última leitura boa."""
+    for _ in range(3):
+        try:
+            with open(SAIDA, encoding="utf-8") as f:
+                _ULTIMO["d"] = json.load(f)
+            break
+        except FileNotFoundError:
+            _ULTIMO["d"] = {}
+            break
+        except Exception:
+            time.sleep(0.04)
+    return _ULTIMO.get("d", {})
+
+
 def ler_inf():
     """Elementais do Infinito (posições 0..20), guardados pela página no elementais.json."""
     try:
-        with open(SAIDA, encoding="utf-8") as f:
-            d = json.load(f)
+        d = _json_ok()
         return [int(n) - 1 for n in d.get("inf", []) if 1 <= int(n) <= TOTAL_INF]
     except Exception:
         return []
@@ -42,8 +59,7 @@ def ler_inf():
 
 def ler_dominados(chave="dominated"):
     try:
-        with open(SAIDA, encoding="utf-8") as f:
-            d = json.load(f)
+        d = _json_ok()
         return [int(n) - 1 for n in d.get(chave, []) if int(n) - 1 in INFO]
     except Exception:
         return []
@@ -51,8 +67,7 @@ def ler_dominados(chave="dominated"):
 
 def ler():
     try:
-        with open(SAIDA, encoding="utf-8") as f:
-            d = json.load(f)
+        d = _json_ok()
         return [int(n) - 1 for n in d.get("found", []) if int(n) - 1 in INFO]
     except Exception:
         return []
@@ -274,6 +289,7 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
             estado["perfil"] = pid
             estado["n"] = None
             estado["nd"] = None
+            estado["calma"] = time.time() + 3      # a troca de ficheiro pode demorar: sem cartões nem saltos
         dom = ler_dominados("infdom" if inf else "dominated")
         try:
             perfil_lb.configure(text="\U0001F464 " + perfis.ativo()["nome"])
@@ -281,6 +297,9 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
             pass
         cont.configure(text="%d/%d" % (len(achados), total) + ("   \u265B %d" % len(dom) if dom else ""))
         atualiza_grelha(set(achados), set(dom))
+        if time.time() < estado.get("calma", 0) or (estado["n"] is not None and len(achados) - estado["n"] > 2):
+            estado["n"], estado["nd"] = len(achados), len(dom)     # troca de perfil: só reajusta a base
+            return
         if estado["nd"] is not None and len(dom) > estado["nd"]:
             mostra(dom[-1])
             raro.configure(text=("\u265B X1 DOMINATED" if en else "\u265B X1 DOMINADO"), fg="#f6c343")
