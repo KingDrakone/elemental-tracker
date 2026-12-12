@@ -36,14 +36,18 @@ def descricao(i, en=False):
 
 
 # ---- Temporada Infinito (Capítulo 8 Temporada 1): 38 elementais, marcados na página (o rastreador não os reconhece no ecrã)
-VN_INF_PT = ["Normal", "Infinito", "Fora do Tempo", "Dourado", "Gelatinoso", "Galáctico", "Metalizado", "Quack", "Gema"]
-VN_INF_EN = ["Normal", "Infinite", "Out of Time", "Golden", "Jelly", "Galactic", "Metallic", "Quack", "Gem"]
-COR_INF = ["#9fb3d9", "#ff6fd0", "#8b6cff", "#f0b429", "#ec5aa6", "#7a4fd8", "#e9a7ff", "#a98bff", "#d7e6ee"]
+VN_INF_PT = ["Normal", "Infinito", "Fora do Tempo", "Dourado", "Gelatinoso", "Galáctico", "Metalizado", "Quack", "Gema", "Cubo"]
+VN_INF_EN = ["Normal", "Infinite", "Out of Time", "Golden", "Jelly", "Galactic", "Metallic", "Quack", "Gem", "Cube"]
+COR_INF = ["#9fb3d9", "#ff6fd0", "#8b6cff", "#f0b429", "#ec5aa6", "#7a4fd8", "#e9a7ff", "#a98bff", "#d7e6ee", "#7fe0c8"]
 _INF_ROWS = [("Specks", 2), ("Stitchup", 2), ("Fixem", 2), ("Burdie", 2), ("Durrry", 2), ("Maddival", 2),
              ("Nox", 3), ("Cammo", 2), ("Dirk", 2), ("Fin", 2)]
 INF_ORDEM = [(n, k) for n, q in _INF_ROWS for k in range(q)]     # posição 0..20 = ficheiros refs/inf_01..21.png
 INF_ORDEM += [("Água", k) for k in (0, 3, 4, 5, 6, 7, 8)] + [("Fantasma", k) for k in (0, 3, 4, 5, 6)] \
     + [("Peeky Peely", k) for k in (0, 3, 4, 5, 6)]                  # posição 21..37 = inf_22..38 (acrescentados depois)
+INF_ORDEM += [("Ar", k) for k in (0, 3, 4, 5, 6)]
+INF_ORDEM += [("Seven", k) for k in (0, 3, 4, 5, 6)]
+INF_ORDEM += [("Aura", k) for k in (0, 3, 4, 5, 8)]
+INF_ORDEM += [("Ponto Zero", k) for k in (0, 3, 4, 5, 6, 7, 8, 9)]      # posição 38..60 = inf_39..61 (Ar, Seven, Aura, Ponto Zero: chegaram a 12 dez)
 TOTAL_INF = len(INF_ORDEM)
 
 

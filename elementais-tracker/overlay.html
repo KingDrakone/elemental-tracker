@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt"><head><meta charset="utf-8"><title>Elementais overlay</title>
 <style>
-/* Fundo transparente para o OBS. Parâmetros: ?temporada=tesouro mostra os 59 dos Caçadores de Tesouro (por defeito: infinito, os 38 marcados na página; ver Definições); ?grelha=0 esconde a coleção toda (por defeito aparece, ver Definições → estilo); ?escala=1.5 aumenta tudo */
+/* Fundo transparente para o OBS. Parâmetros: ?temporada=tesouro mostra os 59 dos Caçadores de Tesouro (por defeito: infinito, os 61 marcados na página; ver Definições); ?grelha=0 esconde a coleção toda (por defeito aparece, ver Definições → estilo); ?escala=1.5 aumenta tudo */
 html,body{margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif;font-weight:700;color:#fff}
 #root{display:inline-flex;flex-direction:column;gap:10px;padding:12px;transform-origin:top left}
 .painel{background:rgba(61,0,142,var(--fundo,.45));border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 14px;min-width:260px}
@@ -58,9 +58,9 @@ var RARS=[['Raro',[["Halfpeel'd",[32,30,31,44]],['Re-Pete',[26,24,25,46]],["Barr
  ['Épico',[['Chester',[15,13,14,49]],['Exmarks',[5,3,4,52]],['Kelper',[2,0,1,53]],["Lil' Squibbly",[12,10,11,50]]]],
  ['Lendário',[["Lil' Flacko",[34,16,17,54]],["Lil' Uzi Vert Jr.",[9,7,8,51]],['Transponder Snail',[33]],['Squiplash',[38,39,40,45]],['Oscar II',[41,42,43,56]]]],
  ['Mítico',[['Doces Sonhos',[6]],['Plundarrgh',[29,27,28,57]],['Mini Miku',[35,36,37,55]],['Ponto Zee',[58]]]]];
-var INFN=[["Specks",2],["Stitchup",2],["Fixem",2],["Burdie",2],["Durrry",2],["Maddival",2],["Nox",3],["Cammo",2],["Dirk",2],["Fin",2],["Água",7],["Fantasma",5],["Peeky Peely",5]];
-var INFK=[0,1,0,1,0,1,0,1,0,1,0,1,0,1,2,0,1,0,1,0,1,0,3,4,5,6,7,8,0,3,4,5,6,0,3,4,5,6];
-var INFV=EN?['Normal','Infinite','Out of Time','Golden','Jelly','Galactic','Metallic','Quack','Gem']:['Normal','Infinito','Fora do Tempo','Dourado','Gelatinoso','Galáctico','Metalizado','Quack','Gema'],INFC=['#9fb3d9','#ff6fd0','#8b6cff','#f0b429','#ec5aa6','#7a4fd8','#e9a7ff','#a98bff','#d7e6ee'];
+var INFN=[["Specks",2],["Stitchup",2],["Fixem",2],["Burdie",2],["Durrry",2],["Maddival",2],["Nox",3],["Cammo",2],["Dirk",2],["Fin",2],["Água",7],["Fantasma",5],["Peeky Peely",5],["Ar",5],["Seven",5],["Aura",5],["Ponto Zero",8]];
+var INFK=[0,1,0,1,0,1,0,1,0,1,0,1,0,1,2,0,1,0,1,0,1,0,3,4,5,6,7,8,0,3,4,5,6,0,3,4,5,6,0,3,4,5,6,0,3,4,5,6,0,3,4,5,8,0,3,4,5,6,7,8,9];
+var INFV=EN?['Normal','Infinite','Out of Time','Golden','Jelly','Galactic','Metallic','Quack','Gem','Cube']:['Normal','Infinito','Fora do Tempo','Dourado','Gelatinoso','Galáctico','Metalizado','Quack','Gema','Cubo'],INFC=['#9fb3d9','#ff6fd0','#8b6cff','#f0b429','#ec5aa6','#7a4fd8','#e9a7ff','#a98bff','#d7e6ee','#7fe0c8'];
 var TEMP=P0.get('temporada')||(window.CFG||{}).temporada||'infinito',INF=TEMP==='infinito';
 var INFO={},ORDEM=[];
 if(INF){var q=0;INFN.forEach(function(g){for(var k=0;k<g[1];k++){INFO[q]={n:g[0],k:INFK[q]};ORDEM.push(q);q++}});document.getElementById('grelha').style.gridTemplateColumns='repeat(7,44px)';}
@@ -105,7 +105,7 @@ function ciclo(){
     var found=((INF?d.inf:d.found)||[]).map(function(n){return n-1}).filter(function(i){return INFO[i]});
     var ce=document.getElementById('cont'),nt=found.length+'/'+TOTAL;if(ce.textContent!==nt){if(ce.textContent!=='0/44'&&vistos!==null){ce.classList.remove('pop');void ce.offsetWidth;ce.classList.add('pop')}ce.textContent=nt}
     if(P.get('resumo')==='1'){var x=d.extra||{},rs=document.getElementById('resumo');rs.classList.add('on');
-      rs.innerHTML=[['Treasure Hunters',(d.found||[]).length,59],['Infinite',(d.inf||[]).length,38],['Override',(x.ov||[]).length,162],['Runners',(x.run||[]).length,117]].map(function(a){return '<div class="r"><span>'+a[0]+'</span><b>'+a[1]+'/'+a[2]+'</b></div>'}).join('')}
+      rs.innerHTML=[['Treasure Hunters',(d.found||[]).length,59],['Infinite',(d.inf||[]).length,61],['Override',(x.ov||[]).length,162],['Runners',(x.run||[]).length,117]].map(function(a){return '<div class="r"><span>'+a[0]+'</span><b>'+a[1]+'/'+a[2]+'</b></div>'}).join('')}
     document.getElementById('fill').style.width=(found.length/TOTAL*100)+'%';
     var dom=(INF?(d.infdom||[]):(d.dominated||[])).map(function(n){return n-1}).filter(function(i){return INFO[i]});
     var gq=P.get('grelha');if(gq==='1'||(gq!=='0'&&(window.CFG||{}).estilo!=='simples'))desenhaGrelha(found,dom);

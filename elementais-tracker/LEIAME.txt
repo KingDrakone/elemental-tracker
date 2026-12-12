@@ -347,3 +347,7 @@ NOVIDADES DA v1.17.0
 
 NOVIDADES DA v1.17.1
 - Disponivel por pouco tempo: segue o Calendario; os que saem primeiro aparecem primeiro, e os que ja sairam (depois das 14:00 de Portugal na data) deixam de contar.
+
+
+NOVIDADES DA v1.18.0
+- Chegaram a 12 de dezembro (14:00 de Portugal), segundo o Calendario: Ar, Seven, Aura e Ponto Zero. Entram na aba inicial (61 elementais), na sobreposicao do jogo, no overlay OBS e no reconhecimento do rastreador. Raridades: Ar Raro, Aura Epico, Seven Lendario, Ponto Zero Mitico. Ponto Zero tem tambem a variante Cubo. Variantes e raridades vieram dos Runners e de sites; confirma no jogo.
