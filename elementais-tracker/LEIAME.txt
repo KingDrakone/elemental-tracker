@@ -339,3 +339,7 @@ NOVIDADES DA v1.16.2
 
 NOVIDADES DA v1.16.3
 - Aba inicial: as abas Raro/Epico/Lendario/Mitico foram trocadas pela barra de filtro e ordenar (Classificar por: Numero, Adquirido, Raridade). As outras abas ficam como estavam.
+
+
+NOVIDADES DA v1.17.0
+- Filtrar e Classificar iguais ao jogo. Filtrar: Tudo, Adquirido, Minha lista de desejos, Dominado, Nao Dominado. Classificar: Adquirido, Numero, Nivel (maior/menor), Raridade (maior/menor), Disponivel por pouco tempo. Cada elemental tem um coracao para a lista de desejos. Nivel = 0 nao tens, 1 adquirido, 2 dominado (coroa). Pouco tempo = os que saem segundo o Calendario.
