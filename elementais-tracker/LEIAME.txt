@@ -364,3 +364,7 @@ NOVIDADES DA v1.19.0
 
 NOVIDADES DA v1.19.1
 - Aviso de atualizacao mais rapido: o programa pergunta ao GitHub de 3 em 3 minutos (antes de hora a hora) e envia uma notificacao do Windows sempre que sai uma versao nova (precisa de estar aberto e de ter as notificacoes ligadas em Definicoes).
+
+
+NOVIDADES DA v1.19.2
+- Atualizacao de teste: serve so para experimentar o aviso de atualizacao. Sem outras mudancas.
