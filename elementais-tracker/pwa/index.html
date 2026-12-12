@@ -531,7 +531,7 @@ var CALD=[
 {d:'2027-02-04',g:[{k:['box','skeleton','ninja','purple','pirate']},{o:1,t:'CT4',k:['gameboy','bunny','pinkrobot','frog','scientist','onigiri','orange']}]},
 {d:'2027-02-11',g:[{k:['V']}]},
 {d:'2027-02-18',g:[{k:['?+4','pink']}]},
-{d:'2027-03-04',g:[{k:['dirk','box','specks','burdie','cammo','durrry','maddival','fixem','?+1','?+1','?+1','?+1','?+2','?+2','?+2','?+3','?+3','?+4','V','V','V','nox','skeleton','ninja','purple','pirate','stitchup','Vg','pink']}]}];
+{d:'2027-03-04',g:[{o:1,k:['dirk','box','specks','burdie','cammo','durrry','maddival','fixem','?+1','?+1','?+1','?+1','?+2','?+2','?+2','?+3','?+3','?+4','V','V','V','nox','skeleton','ninja','purple','pirate','stitchup','Vg','pink']}]}];
 function calDate(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
 function calTile(k){if(k.charAt(0)==='?'){var n=k.slice(2);return '<div class="ct q" aria-label="?">?<i>'+(L==='en'?'NEW':'NOVO')+'</i>'+(n?'<b>+'+n+'</b>':'')+'</div>'}return '<div class="ct"><img alt="" src="'+CALIMG[k]+'"></div>'}
 function renderCal(list){
@@ -568,7 +568,7 @@ function sbSave(o){try{localStorage.setItem(sbKey(),JSON.stringify(o))}catch(e){
 
 
 
-var SBT={inf:38,th:0,ov:162,ru:117},SBD={inf:1,ov:162,ru:117};
+var SBT={inf:21,th:0,ov:162,ru:117},SBD={inf:1,ov:162,ru:117};
 function sbN(o,k){var v=o[k];v=(typeof v==='number'&&v>=0)?v:SBD[k];return Math.min(v,SBT[k])}
 
 var RUNT=117;
@@ -615,10 +615,10 @@ function idomSet(a){INFDOWN=a.slice();try{localStorage.setItem(infdKey(),JSON.st
 function idomLocal(a){INFDOWN=a.slice();try{localStorage.setItem(infdKey(),JSON.stringify(INFDOWN))}catch(e){}}
 function iname(i){var x=INF[i];return x?cname(x.c)+' ('+TX[L].sb.it[x.t]+')':tr('elem')}
 function renderInfinite(list,fresh){renderColl(list,fresh,collCfg('inf'))}
-function collCfg(k){
+function collCfg(k,full){full=full===true;
   var X=TX[L].sb;
   if(k==='th')return {k:'th',D:THD,I:THIMG,S:null,T:THT,load:thLoad,save:thSave,CR:THCR,TO:[0,1,2,3],rt:X.tt,cn:function(c){return c},logo:lg('th'),alt:'Treasure Hunters',sub:X.thSub,hint:X.thHint,card:true,fn:renderTH};
-  if(k==='inf')return {k:'inf',D:INF,I:INFIMG,S:null,T:INFT,load:infLoad,save:infSave,CR:INFCR,TO:[0,3,4,5,6,7,8,1,2],rt:X.it,cn:cname,logo:lg('inf'),alt:'Infinite',sub:X.infSub,hint:X.infHint,card:true,fn:renderInfinite};
+  if(k==='inf')return {k:'inf',D:full?INF:INF.slice(0,21),I:INFIMG,S:null,T:full?INFT:21,load:full?infLoad:function(){return infLoad().filter(function(i){return i<21})},save:infSave,CR:full?INFCR:INFCR.slice(0,10),TO:[0,3,4,5,6,7,8,1,2],rt:X.it,cn:cname,logo:lg('inf'),alt:'Infinite',sub:X.infSub,hint:X.infHint,card:true,fn:renderInfinite};
   if(k==='ov')return {k:'ov',D:OV,I:OVIMG,S:null,T:OVT,load:ovLoad,save:ovSave,CR:OVCR,TO:[0,1,2,3,4,5,6],rt:X.ot,cn:cn2,logo:lg('ov'),alt:'Override',sub:X.ovSub,hint:X.ovHint,card:true,fn:renderOverride};
   return {k:'ru',D:RUN,I:RUNIMG,S:null,T:RUNT,load:runLoad,save:runSave,CR:CREO,TO:[0,7,5,6,4,3,1,2],rt:X.rt,cn:cn,logo:lg('ru'),alt:'Runners',sub:X.runSub,hint:X.runHint,card:true,fn:renderRunners};
 }
@@ -642,7 +642,7 @@ function gBind(list,again){
   list.querySelectorAll('[data-fm]').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-fm');ST.fm=ST.fm===v?null:v;again();};});
 }
 var GNUM=null;
-function cnum(C,i){if(!GNUM){GNUM={};var n=0;['ru','ov','th','inf'].forEach(function(k){var X=collCfg(k);X.CR.forEach(function(c){var key=k+'|'+c,nm=String(c).toLowerCase();if(GNUM[nm]===undefined)GNUM[nm]=++n;GNUM[key]=GNUM[nm]})})}
+function cnum(C,i){if(!GNUM){GNUM={};var n=0;['ru','ov','th','inf'].forEach(function(k){var X=collCfg(k,true);X.CR.forEach(function(c){var key=k+'|'+c,nm=String(c).toLowerCase();if(GNUM[nm]===undefined)GNUM[nm]=++n;GNUM[key]=GNUM[nm]})})}
   var d=C.D[i],g=GNUM[C.k+'|'+d.c];return g===undefined?i+1:g}
 function fdmBtn(C,own){var m=0;C.D.forEach(function(r,i){if(!cDom(C,i,own.indexOf(i)>-1))m++});
   var en=L==='en',nm={th:en?'Treasure Hunters':'Treasure Hunters',inf:en?'Infinite':'Infinito',ov:'Override',ru:'Runners'}[C.k];
@@ -1035,7 +1035,7 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function matchQ(g,r){
   var got=0;g.v.forEach(function(i){if(ihas(i))got++;});
   var tags=[g.n,r.n,TX.en.rn[r.k],r.k];
-  g.v.forEach(function(i){var t=INF[i].t;tags.push(TX.pt.sb.it[t],TX.en.sb.it[t],'#'+cnum(collCfg('inf'),i));});
+  g.v.forEach(function(i){var t=INF[i].t;tags.push(TX.pt.sb.it[t],TX.en.sb.it[t],'#'+cnum(collCfg('inf',true),i));});
   if(got>0)tags.push('encontrado','found');
   if(got<g.v.length)tags.push('falta','missing','pendente');
   if(got===g.v.length)tags.push('completo','complete');
@@ -1080,7 +1080,7 @@ function render(fresh){
       g.v.forEach(function(i){
         var on=ihas(i),t=INF[i].t;
         h+='<button type="button" class="var infv'+(on?' on':'')+(isidom(i)?' dom':'')+(i===fresh?' fresh':'')+'" data-i="'+i+'" data-v="9" aria-pressed="'+on+'" aria-label="'+esc(g.n+', '+TX[L].sb.it[t]+(on?tr('fndL'):tr('nfndL')))+'">'+
-          '<span class="num">#'+cnum(collCfg('inf'),i)+'</span><span class="lab">'+TX[L].sb.it[t]+'</span><img alt="" src="'+INFIMG[i]+'"><span class="st">'+(on?tr('fnd'):tr('nfnd'))+'</span>'+(isidom(i)?CROWN:'')+'</button>';
+          '<span class="num">#'+cnum(collCfg('inf',true),i)+'</span><span class="lab">'+TX[L].sb.it[t]+'</span><img alt="" src="'+INFIMG[i]+'"><span class="st">'+(on?tr('fnd'):tr('nfnd'))+'</span>'+(isidom(i)?CROWN:'')+'</button>';
       });
       h+='</div><div class="card-f"><span class="'+(n===g.v.length?'ok':'')+'">'+(n===g.v.length?tr('done'):tr('todo'))+'<span class="n">'+n+'/'+g.v.length+'</span></span>'+
         '<button type="button" class="btn ghost small" data-all="1"'+(n===g.v.length?' disabled':'')+'>'+tr('markAll')+'</button></div>';

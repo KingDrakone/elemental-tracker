@@ -315,3 +315,7 @@ NOVIDADES DA v1.15.0
 
 NOVIDADES DA v1.15.1
 - Aba Calendario com o mesmo aspeto do calendario do jogo (painel roxo, EM BREVE / SAINDO, icone de data, faixa arco-iris).
+
+
+NOVIDADES DA v1.15.2
+- Agua, Fantasma e Peeky Peely (que ja estao nos Runners) deixam de aparecer na aba Infinito do Livro e na Colecao completa; ficam so na aba principal (38). No Calendario, 4 de marco passa a SAINDO.
