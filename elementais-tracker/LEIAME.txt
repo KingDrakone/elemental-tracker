@@ -331,3 +331,7 @@ NOVIDADES DA v1.16.0
 
 NOVIDADES DA v1.16.1
 - Calendario: cada data passa de Em breve a Chegou as 14:00 de Portugal (hora de Lisboa).
+
+
+NOVIDADES DA v1.16.2
+- Corrigido: na grelha da sobreposicao (jogo e OBS) os 17 elementais novos do Infinito (Agua, Fantasma, Peeky Peely) ficavam sempre cinzentos porque faltavam as miniaturas a cores; agora aparecem quando os marcas ou sao extraidos.
