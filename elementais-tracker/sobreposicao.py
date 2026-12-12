@@ -184,6 +184,8 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
     ordem = list(range(TOTAL_INF)) if inf else ORDEM
     cont = tk.Label(barra, text="0/%d" % total, bg=PAINEL, fg="#25e2f5", font=("Segoe UI", f(15), "bold italic"))
     cont.pack(side="left", padx=(f(14), 0))
+    perfil_lb = tk.Label(barra, text="", bg=PAINEL, fg="#d9ccf3", font=("Segoe UI", f(10), "bold"))
+    perfil_lb.pack(side="left", padx=(f(14), 0))
 
     estado = {"n": None, "nd": None, "fim": 0.0, "img": None}
     obj.antes = barra
@@ -273,6 +275,10 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
             estado["n"] = None
             estado["nd"] = None
         dom = ler_dominados("infdom" if inf else "dominated")
+        try:
+            perfil_lb.configure(text="\U0001F464 " + perfis.ativo()["nome"])
+        except Exception:
+            pass
         cont.configure(text="%d/%d" % (len(achados), total) + ("   \u265B %d" % len(dom) if dom else ""))
         atualiza_grelha(set(achados), set(dom))
         if estado["nd"] is not None and len(dom) > estado["nd"]:

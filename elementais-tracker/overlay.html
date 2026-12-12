@@ -18,6 +18,7 @@ html,body{margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI'
 .novo.on{animation:entra .5s cubic-bezier(.2,1.4,.4,1),brilho 1.6s ease-out .3s 2}
 .novo.on::after{content:"";position:absolute;inset:0;border-radius:14px;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:varre 1.4s ease-out .4s 1;pointer-events:none}
 .novo{position:relative;overflow:hidden}
+#pfchip{display:none;align-self:flex-start;background:rgba(61,0,142,var(--fundo,.45));border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:3px 12px;font-size:13px;letter-spacing:.06em}#pfchip.on{display:inline-block}
 @keyframes brilho{0%{box-shadow:0 0 0 0 var(--rc,#fff)}60%{box-shadow:0 0 34px 12px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
 @keyframes varre{to{transform:translateX(120%)}}
 .pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
@@ -38,6 +39,7 @@ html,body{margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI'
 <div id="root">
   <div class="painel novo" id="novo"><img id="nimg" alt=""><span id="ncor" style="display:none"></span><div class="t"><small id="ntit">NOVO — FOI PARA A COLEÇÃO</small><strong id="nnome"></strong><em id="nraro"></em></div></div>
   <div class="painel"><div class="topo"><span id="ttit">Elementais</span><b id="cont">0/44</b></div><div class="barra"><i id="fill"></i></div></div>
+  <div id="pfchip"></div>
   <div class="painel" id="resumo"></div>
   <div class="painel grelha" id="grelha" hidden></div>
 </div>
@@ -99,6 +101,7 @@ function aplicaFundo(){
 function ciclo(){
   fetch('/estado',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
     if(PF!==d.perfil){PF=d.perfil;vistos=null;vistosD=null;}
+    var pc=document.getElementById('pfchip');if(d.perfil_nome){pc.textContent='\uD83D\uDC64 '+(d.perfil_nome||PF);pc.classList.add('on')}else pc.classList.remove('on');
     var found=((INF?d.inf:d.found)||[]).map(function(n){return n-1}).filter(function(i){return INFO[i]});
     var ce=document.getElementById('cont'),nt=found.length+'/'+TOTAL;if(ce.textContent!==nt){if(ce.textContent!=='0/44'&&vistos!==null){ce.classList.remove('pop');void ce.offsetWidth;ce.classList.add('pop')}ce.textContent=nt}
     if(P.get('resumo')==='1'){var x=d.extra||{},rs=document.getElementById('resumo');rs.classList.add('on');

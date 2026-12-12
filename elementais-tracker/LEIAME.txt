@@ -294,3 +294,8 @@ NOVIDADES DA v1.14.0
 - Aba principal (Infinito) com os 38 elementais da tabela do Capitulo 8 Temporada 1: acrescentados Agua (7 variantes), Fantasma (5) e Peeky Peely (5), com as variantes Dourado, Gelatinoso, Galactico, Metalizado, Quack e Gema.
 - O rastreador reconhece os 17 novos no jogo (e deixa de usar as copias iguais dos Runners). O overlay e a janela do PC contam 38.
 - O progresso que ja tinhas marcado mantem-se.
+
+
+NOVIDADES DA v1.14.1
+- Painel do PC: seletor de perfil igual ao da pagina, com + (perfil novo) e lapis (mudar o nome).
+- O nome do perfil aparece no overlay do jogo e no overlay OBS.

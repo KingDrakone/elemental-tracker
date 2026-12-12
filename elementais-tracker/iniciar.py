@@ -35,7 +35,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.14.0"
+VERSAO = "1.14.1"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -307,6 +307,13 @@ class Controlo:
             if str(d["perfil"]) in [x["id"] for x in perfis.lista()]:
                 perfis.trocar(str(d["perfil"]))
                 self.log("Perfil: '%s'." % perfis.ativo()["nome"])
+        elif "perfil_novo" in d:                        # "+" do painel: cria um perfil e passa a ele
+            pf = perfis.novo(nome=(str(d["perfil_novo"]).strip()[:24] or None))
+            perfis.trocar(pf["id"])
+            self.log("Perfil novo '%s' criado e ativo (coleção vazia)." % pf["nome"])
+        elif d.get("perfil_nome"):                      # lápis do painel: muda o nome do perfil ativo
+            perfis.definir(perfis.ativo()["id"], nome=str(d["perfil_nome"]).strip()[:24])
+            self.log("Perfil renomeado para '%s'." % perfis.ativo()["nome"])
         elif d.get("acao") in [x[1] for x in ACOES]:
             pn.acao(d["acao"])
         return {"ok": True}
