@@ -360,3 +360,7 @@ NOVIDADES DA v1.18.1
 
 NOVIDADES DA v1.19.0
 - Numeros reorganizados: passam a ser os numeros oficiais do jogo (1 a 79), iguais em todas as temporadas e em todo o lado (pagina, sobreposicao do jogo, overlay OBS, avisos). A lista 'Numero' tambem ordena por eles.
+
+
+NOVIDADES DA v1.19.1
+- Aviso de atualizacao mais rapido: o programa pergunta ao GitHub de 3 em 3 minutos (antes de hora a hora) e envia uma notificacao do Windows sempre que sai uma versao nova (precisa de estar aberto e de ter as notificacoes ligadas em Definicoes).

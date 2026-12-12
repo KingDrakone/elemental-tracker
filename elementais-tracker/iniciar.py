@@ -35,7 +35,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.19.0"
+VERSAO = "1.19.1"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -47,19 +47,19 @@ def _vtuple(v):
 
 
 def vigiar_atualizacoes(log=None):
-    """Pergunta ao GitHub (ao arrancar e de hora a hora) se há versão nova: avisa no painel, no registo e com uma
+    """Pergunta ao GitHub (ao arrancar e de 3 em 3 minutos) se há versão nova: avisa no painel, no registo e com uma
     notificação do Windows (uma vez por versão)."""
     import urllib.request
     while True:
         try:
-            with urllib.request.urlopen(URL_VERSAO, timeout=8) as r:
+            with urllib.request.urlopen(URL_VERSAO + "?t=%d" % time.time(), timeout=8) as r:
                 nova = r.read(64).decode("utf-8", "ignore").strip()
             if nova and _vtuple(nova) > _vtuple(VERSAO):
                 if ATUALIZACAO.get("v") != nova:
                     if log:
                         log("Há uma atualização nova: v%s (tens a v%s)." % (nova, VERSAO))
                     try:
-                        tracker.notificar("Atualização dos Elementais", "Há uma versão nova (v%s). Abre o painel e carrega em Descarregar." % nova)
+                        tracker.notificar("Atualização dos Elementais", "Já saiu a v%s (tens a v%s). Abre o painel e carrega em Descarregar." % (nova, VERSAO))
                     except Exception:
                         pass
                 ATUALIZACAO.clear()
@@ -68,7 +68,7 @@ def vigiar_atualizacoes(log=None):
                 ATUALIZACAO.clear()
         except Exception:
             pass                  # sem internet: tenta mais tarde
-        time.sleep(3600)
+        time.sleep(180)           # o GitHub guarda a resposta uns minutos: avisa pouco depois de eu publicar
 
 PAGINA = "https://claude.ai/artifact/MMcE3ryXf8oYKJc3kbwFgu"
 ENDERECO = "http://localhost:%d/overlay" % tracker.PORTA
