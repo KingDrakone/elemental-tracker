@@ -380,3 +380,7 @@ NOVIDADES DA v1.20.1
 
 NOVIDADES DA v1.21.0
 - Separador novo no painel: Captura. Mostra a imagem em direto que o rastreador esta a ler (placa de captura ou ecra) e, por baixo, a captura de cada elemental extraido (com nome, numero oficial, hora e se foi X1 dominado). Clica numa captura para a ver grande. Ficam guardadas as ultimas 60 na pasta capturas.
+
+
+NOVIDADES DA v1.21.1
+- Separador Captura: cada elemental novo mostra 'EXTRAIDO COMO NOVO - FOI PARA A COLECAO' (verde); os X1 continuam com a coroa.
