@@ -742,16 +742,22 @@ def reiniciar_servidor():
 
 
 class FonteImagem:
-    """De onde vêm as imagens: o ecrã do PC (mss) ou uma placa de captura (aparece como câmara, via OpenCV)."""
+    """De onde vêm as imagens: o ecrã do PC (mss) ou uma placa de captura (aparece como câmara, via OpenCV).
+    Na placa, uma thread própria vai lendo e guarda sempre a imagem mais recente: o resto do programa nunca fica
+    à espera da placa (antes, uma leitura lenta ou parada fazia o painel e o rastreador pararem)."""
 
     def __init__(self, monitor=1, camara=0, aviso=print):
         self.monitor, self.camara, self.aviso = monitor, camara, aviso
         self.sct = self.cap = self.mon = None
-        self.falhas = 0
+        self._ult, self._ult_t, self._lock = None, 0.0, threading.Lock()
+        self._fim = threading.Event()
+        self._th = None
+        self._reaberto = 0.0
 
     def __enter__(self):
         if self.camara:
-            self._abrir_camara()
+            self._th = threading.Thread(target=self._leitor, daemon=True)
+            self._th.start()
         else:
             import mss
             self.sct = mss.mss()
@@ -759,6 +765,9 @@ class FonteImagem:
         return self
 
     def __exit__(self, *a):
+        self._fim.set()
+        if self._th is not None:
+            self._th.join(timeout=3)
         if self.cap is not None:
             self.cap.release()
         if self.sct is not None:
@@ -767,25 +776,51 @@ class FonteImagem:
     def _abrir_camara(self):
         if self.cap is not None:
             self.cap.release()
+            self.cap = None
         i = self.camara - 1
-        self.cap = cv2.VideoCapture(i, cv2.CAP_DSHOW) if sys.platform == "win32" else cv2.VideoCapture(i)
-        if not self.cap.isOpened():
+        cap = cv2.VideoCapture(i, cv2.CAP_DSHOW) if sys.platform == "win32" else cv2.VideoCapture(i)
+        if not cap.isOpened():
             self.aviso("Não consegui abrir a placa de captura %d (está ligada? outro programa, como o OBS, pode estar a usá-la)." % self.camara)
-            return
-        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
-        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
-        self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+            return False
+        try:
+            cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))      # MJPG: a placa envia comprimido, sem encher o USB
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
+            cap.set(cv2.CAP_PROP_FPS, 30)
+            cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+        except Exception:
+            pass
+        self.cap = cap
+        return True
+
+    def _leitor(self):
+        falhas = 0
+        while not self._fim.is_set():
+            if self.cap is None or not self.cap.isOpened():
+                if not self._abrir_camara():
+                    self._fim.wait(3.0)
+                    continue
+            ok, fr = self.cap.read()
+            if ok and fr is not None:
+                falhas = 0
+                with self._lock:
+                    self._ult, self._ult_t = fr, time.time()
+            else:
+                falhas += 1
+                self._fim.wait(0.05)
+                if falhas >= 60:                    # ~3 s sem imagem: volta a abrir a placa
+                    falhas = 0
+                    if self.cap is not None:
+                        self.cap.release()
+                        self.cap = None
 
     def ler(self):
         if not self.camara:
             return np.array(self.sct.grab(self.mon))[:, :, :3].copy()
-        ok, fr = (self.cap.read() if self.cap is not None and self.cap.isOpened() else (False, None))
-        if not ok or fr is None:
-            self.falhas += 1
-            if self.falhas % 10 == 0:
-                self._abrir_camara()            # tenta de novo (cabo desligado, programa que largou a placa...)
+        with self._lock:
+            fr, t = self._ult, self._ult_t
+        if fr is None or time.time() - t > 3.0:
             return None
-        self.falhas = 0
         return fr[:, :, :3].copy()
 
 

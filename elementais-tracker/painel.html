@@ -136,14 +136,14 @@ button:focus-visible,.tab:focus-visible,.sel:focus-visible,a:focus-visible{outli
 <div class="off-msg" id="off"><div><h2>Painel fechado</h2><p>O tracker foi fechado (ou o Fortnite fechou). Já podes fechar esta janela.</p></div></div>
 <script>
 var TX={
-pt:{tabs:['Início','Coleção','Captura','Definições','Ajuda'],cap:'Captura',capLive:'Imagem em direto',capNo:'Sem imagem ainda. Liga o rastreador (placa de captura ou ecrã) e abre o jogo.',capEx:'Elementais extraídos',capNada:'Ainda nenhum elemental extraído.',capSrc:'Fonte',capX1:'X1 DOMINADO',capNovo:'EXTRAÍDO COMO NOVO · FOI PARA A COLEÇÃO',titulo:'Elementais do Fortnite',conn:'A ligar…',wait:'À espera de um elemental novo',off:'Rastreador desligado',
+pt:{tabs:['Início','Coleção','Captura','Definições','Ajuda'],cap:'Captura',capLive:'Imagem em direto',capNo:'Sem imagem ainda. Liga o rastreador (placa de captura ou ecrã) e abre o jogo.',capEx:'Elementais extraídos',capNada:'Ainda nenhum elemental extraído.',capSrc:'Fonte',capX1:'X1 DOMINADO',capNovo:'EXTRAÍDO COMO NOVO · FOI PARA A COLEÇÃO',audT:'Áudio da placa de captura',audOn:'Ouvir',audOff:'Parar áudio',audVol:'Volume',audRef:'Procurar entradas',audNo:'Sem acesso ao áudio. Permite o microfone/entrada de áudio quando o Windows perguntar (a placa aparece como entrada de áudio).',audNone:'Nenhuma entrada de áudio encontrada.',audOk:'A tocar',titulo:'Elementais do Fortnite',conn:'A ligar…',wait:'À espera de um elemental novo',off:'Rastreador desligado',
  hero:'Elementais desbloqueados',crow:'Coroas · X1 dominado',last:'Último elemental',pg:'Página (sincronização)',pgOn:'Ligada',pgOff:'À espera',ov:'Overlay no jogo',
  live:'Ao vivo',liveTx:'à espera de um elemental novo (NOVO — FOI PARA A COLEÇÃO) ou de um X1 DOMINADO',offTx:'liga-o em Definições',
  bPag:'Abrir a página dos Elementais',bHide:'Esconder o overlay',bShow:'Mostrar o overlay',bUnl:'Desbloquear para mover',bLock:'Bloquear o overlay',bProf:'Mudar de perfil',bObs:'Copiar o endereço do OBS',
  act:'Atividade',nada:'Ainda nada.',footProg:'Fechar esta janela fecha o programa (e o rastreador).',footCon:'Fechar esta janela não pára o rastreador (continua na janela de comandos).',
  reset:'Redefinir elementais',quit:'Sair',cReset:'Apagar todos os elementais deste perfil?',cQuit:'Fechar o tracker?',run:'Executar',
  noPag:'A página não está nesta pasta (pagina.html). Abre-a no navegador pelo botão do Início.',closed:'Painel fechado',closedTx:'O tracker foi fechado (ou o Fortnite fechou). Já podes fechar esta janela.',prof:'Perfil',code:'CÓDIGO NA LOJA: '},
-en:{tabs:['Home','Collection','Capture','Settings','Help'],cap:'Capture',capLive:'Live image',capNo:'No image yet. Turn the tracker on (capture card or screen) and open the game.',capEx:'Extracted elementals',capNada:'No elemental extracted yet.',capSrc:'Source',capX1:'X1 DOMINATED',capNovo:'EXTRACTED AS NEW · ADDED TO COLLECTION',titulo:'Fortnite Elementals',conn:'Connecting…',wait:'Waiting for a new elemental',off:'Tracker off',
+en:{tabs:['Home','Collection','Capture','Settings','Help'],cap:'Capture',capLive:'Live image',capNo:'No image yet. Turn the tracker on (capture card or screen) and open the game.',capEx:'Extracted elementals',capNada:'No elemental extracted yet.',capSrc:'Source',capX1:'X1 DOMINATED',capNovo:'EXTRACTED AS NEW · ADDED TO COLLECTION',audT:'Capture card audio',audOn:'Listen',audOff:'Stop audio',audVol:'Volume',audRef:'Find inputs',audNo:'No audio access. Allow the microphone / audio input when Windows asks (the capture card shows up as an audio input).',audNone:'No audio input found.',audOk:'Playing',titulo:'Fortnite Elementals',conn:'Connecting…',wait:'Waiting for a new elemental',off:'Tracker off',
  hero:'Unlocked elementals',crow:'Crowns · X1 dominated',last:'Last elemental',pg:'Page (sync)',pgOn:'Connected',pgOff:'Waiting',ov:'In-game overlay',
  live:'Live',liveTx:'waiting for a new elemental (NEW — ADDED TO COLLECTION) or an X1 DOMINATED',offTx:'turn it on in Settings',
  bPag:'Open the Elementals page',bHide:'Hide the overlay',bShow:'Show the overlay',bUnl:'Unlock to move',bLock:'Lock the overlay',bProf:'Switch profile',bObs:'Copy the OBS address',
@@ -189,8 +189,28 @@ function inicio(){
 }
 var capSig='';
 function captura(){var x=T();capSig='';return '<div class="panel"><b>'+x.capLive+'</b> · '+x.capSrc+': <span id="cfonte">—</span></div>'
+ +'<div class="panel aud"><b>'+x.audT+'</b><div class="row"><select class="sel" id="aud" aria-label="'+x.audT+'"></select><button class="btn" id="audref" type="button">'+x.audRef+'</button><button class="btn main" id="audbtn" type="button">'+x.audOn+'</button><label>'+x.audVol+' <input type="range" id="audvol" min="0" max="100" value="'+audVolume()+'"></label></div><div id="audmsg" class="ds"></div></div>'
  +'<div class="capbox"><img id="clive" alt="" hidden><div id="cno" class="panel">'+x.capNo+'</div></div>'
  +'<h2 class="pirate">'+x.capEx+'</h2><div id="cgal" class="cgal"></div>'}
+var AUD={stream:null,el:null};
+function audVolume(){try{var v=localStorage.getItem('elementais-audvol');return v==null?80:+v}catch(e){return 80}}
+function audMsg(s){var m=$('audmsg');if(m)m.textContent=s||''}
+function audLista(){if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices){audMsg(T().audNo);return Promise.resolve()}
+ return navigator.mediaDevices.enumerateDevices().then(function(d){var s=$('aud');if(!s)return;var a=d.filter(function(x){return x.kind==='audioinput'});
+  var sel='';try{sel=localStorage.getItem('elementais-audio')||''}catch(e){}
+  if(!sel){var g=a.filter(function(x){return /captur|capture|hdmi|elgato|avermedia|cam ?link|usb|video/i.test(x.label)})[0];if(g)sel=g.deviceId}
+  s.innerHTML=a.length?a.map(function(x,i){return '<option value="'+esc(x.deviceId)+'"'+(x.deviceId===sel?' selected':'')+'>'+esc(x.label||('Audio '+(i+1)))+'</option>'}).join(''):'<option value="">—</option>';
+  if(!a.length)audMsg(T().audNone)})}
+function audParar(){if(AUD.stream){AUD.stream.getTracks().forEach(function(t){t.stop()});AUD.stream=null}if(AUD.el){AUD.el.srcObject=null;AUD.el=null}var b=$('audbtn');if(b)b.textContent=T().audOn;audMsg('')}
+function audLigar(){var s=$('aud');if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){audMsg(T().audNo);return}
+ var id=s&&s.value;try{localStorage.setItem('elementais-audio',id||'')}catch(e){}
+ audParar();
+ navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:2}}).then(function(st){
+  AUD.stream=st;var el=new Audio();el.srcObject=st;el.volume=($('audvol')?$('audvol').value:80)/100;el.play().catch(function(){});AUD.el=el;
+  var b=$('audbtn');if(b)b.textContent=T().audOff;audMsg(T().audOk);audLista()}).catch(function(){audMsg(T().audNo)})}
+document.addEventListener('click',function(e){var i=e.target.id;if(i==='audbtn'){AUD.stream?audParar():audLigar()}else if(i==='audref')audLista()});
+document.addEventListener('change',function(e){if(e.target.id==='aud'){try{localStorage.setItem('elementais-audio',e.target.value)}catch(x){}if(AUD.stream)audLigar()}});
+document.addEventListener('input',function(e){if(e.target.id==='audvol'){try{localStorage.setItem('elementais-audvol',e.target.value)}catch(x){}if(AUD.el)AUD.el.volume=e.target.value/100}});
 function capTick(){if(tab!==2||!S)return;
  var im=new Image(),el=$('clive');im.onload=function(){var e=$('clive');if(e){e.src=im.src;e.hidden=false;$('cno').hidden=true}};im.onerror=function(){var e=$('clive');if(e&&!e.hidden&&!S.rastreio){e.hidden=true;$('cno').hidden=false}};im.src='/painel/captura.jpg?'+Date.now();}
 function capLista(){if(tab!==2||!S)return;fetch('/painel/capturas',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
@@ -206,7 +226,7 @@ function draw(){
  if(!S)return;var h=[inicio,colecao,captura,defs,ajuda][tab]();
  var chave=tab+'|'+(S.en?'en':'pt')+'|'+(tab===1?S.pagina_existe:h);if(ult.k===chave)return;ult.k=chave;
  var m=$('main'),y=m.scrollTop;m.innerHTML=h;m.scrollTop=y;
- var f=$('pag');if(f)f.onload=enviaIdioma;
+ var f=$('pag');if(f)f.onload=enviaIdioma;if(tab===2){audLista();var bb=$('audbtn');if(bb&&AUD.stream)bb.textContent=T().audOff}
 }
 function enviaIdioma(){var f=$('pag');if(f&&f.contentWindow&&S){try{f.contentWindow.postMessage({elementais:'idioma',v:S.en?'en':'pt'},'*')}catch(e){}}}
 window.addEventListener('message',function(e){            /* a página (dentro da Coleção) mudou de idioma */

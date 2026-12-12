@@ -384,3 +384,8 @@ NOVIDADES DA v1.21.0
 
 NOVIDADES DA v1.21.1
 - Separador Captura: cada elemental novo mostra 'EXTRAIDO COMO NOVO - FOI PARA A COLECAO' (verde); os X1 continuam com a coroa.
+
+
+NOVIDADES DA v1.22.0
+- Placa de captura sem travar: a imagem da placa e lida por uma thread propria (pede MJPG 1080p30 a placa) e o painel/rastreador ja nao ficam a espera dela.
+- Audio da placa: separador Captura > Audio da placa de captura. Escolhe a entrada (a placa aparece como entrada de audio, por exemplo HDMI/USB), carrega em Ouvir e ajusta o volume. Na primeira vez o Windows pede permissao para o microfone/entrada de audio: permite. Se nao houver som, no Windows: Definicoes > Privacidade > Microfone e deixa as apps de ambiente de trabalho acederem.
