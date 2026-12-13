@@ -14,6 +14,7 @@ PADRAO = {
     "rastreio": True,
     "obs": True,
     "monitor": 1,
+    "verificar_texto": False,  # exigir o texto "FOI PARA A COLEÇÃO" (menos falsos, mas pode falhar com algumas placas)
     "placa_modo": 0,         # qualidade da placa: 0 automático (4K60 → 4K30 → 1080p60 → 1080p30) | 1 4K60 | 2 1080p60 | 3 1080p30
     "camara": 0,             # 0 = ler o ecrã do PC; 1..4 = placa de captura (consola ligada ao PC)
     "x": 20,

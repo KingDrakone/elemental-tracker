@@ -75,6 +75,7 @@ def aviso_visivel(frame):
 
 _AV = {}
 ULT = {"texto": True}
+VERIFICAR_TEXTO = False
 
 
 def texto_aviso(frame):
@@ -192,8 +193,8 @@ def pontuacoes(frame, refs, forcar=False):
     if not forcar:
         if not aviso_visivel(frame):
             return None
-        # texto em português confirmado = pode votar com vários frames; noutro idioma (inglês...) só aceita um frame muito certo
-        ULT["texto"] = texto_aviso(frame)
+        # opcional (Definições): só vota com vários frames se o texto "FOI PARA A COLEÇÃO" for visto; por defeito está desligado
+        ULT["texto"] = texto_aviso(frame) if VERIFICAR_TEXTO else True
     h, w = frame.shape[:2]
     zona = frame[int(.085 * h):int(.185 * h), int(.465 * w):int(.535 * w)]
     s0 = ESCALA_BASE * w / 2560
@@ -1464,7 +1465,7 @@ class Rastreio:
                                     sc = [v[1] for v in votos if v[0] == lider]
                                     mg = [v[2] for v in votos if v[0] == lider]
                                     if (len(sc) >= 3 and ids.count(lider) >= 0.7 * len(ids)
-                                            and sum(sc) / len(sc) >= 0.64 and sum(mg) / len(mg) >= 0.05):
+                                            and sum(sc) / len(sc) >= 0.60 and sum(mg) / len(mg) >= 0.04):
                                         visto = time.time()
                                         aceitar(lider, max(sc))
                                         votos, melhor_frame = [], None

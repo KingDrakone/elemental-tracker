@@ -35,7 +35,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.25.2"
+VERSAO = "1.25.3"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -131,6 +131,7 @@ class Controlo:
         self.sem_consola = "--sem-consola" in sys.argv or sys.stdout is None
         self.ultima_conta = None
         tracker.PLACA_MODO = self.cfg["placa_modo"]
+        tracker.VERIFICAR_TEXTO = bool(self.cfg["verificar_texto"])
         self.rastreio = tracker.Rastreio(self.cfg["monitor"], 0.4, self.log, self.cfg["camara"])
         self.n_monitores = 1
         try:
@@ -396,7 +397,7 @@ class Controlo:
     def alterar(self, chave):
         """Muda uma definição (Enter): liga/desliga ou passa ao valor seguinte."""
         c = config.ler()
-        if chave in ("rastreio", "overlay_jogo", "obs", "celular", "notificar"):
+        if chave in ("rastreio", "overlay_jogo", "obs", "celular", "notificar", "verificar_texto"):
             novo = {chave: not c[chave]}
         elif chave == "estilo":
             novo = {chave: "simples" if c[chave] == "completo" else "completo"}
@@ -454,6 +455,7 @@ class Controlo:
 
     def aplicar(self, chave):
         c = self.cfg
+        tracker.VERIFICAR_TEXTO = bool(c["verificar_texto"])
         if chave == "rastreio":
             (self.rastreio.iniciar if c["rastreio"] else self.rastreio.parar)()
         elif chave in ("monitor", "camara", "placa_modo"):
@@ -566,6 +568,7 @@ DEF_EN = {
     "opacidade": ("Overlay opacity", "Enter raises by 10 and wraps around (10% = almost invisible)."),
     "obs": ("OBS overlay", "Address: " + ENDERECO),
     "celular": ("Page on your phone (Wi-Fi)", "Turn on to open the page on your phone, live, connected to this PC (same Wi-Fi)."),
+    "verificar_texto": ("Check the banner text (fewer false hits)", "Off: recognises the NEW banner as before. On: also requires the Portuguese text FOI PARA A COLEÇÃO, which avoids false hits but may miss some capture cards."),
     "notificar": ("Windows notification (new sprite)", "Shows a Windows notification when the tracker recognises a new sprite or an X1 mastery."),
     "idioma": ("Language", "Language of the panel, the in-game overlay and OBS."),
     "auto_perfil": ("Detect the account automatically", "Switches collection by itself when you change account in Fortnite (best effort)."),
@@ -676,6 +679,8 @@ class Painel:
             ("Página no celular (Wi-Fi)", ligado(c["celular"]), "celular",
              ("No celular, no mesmo Wi-Fi, abre: " + tracker.endereco_celular() + " (o Windows pode pedir para permitir o Python na rede)")
              if c["celular"] else "Liga para abrires a página no celular, em tempo real, ligada a este PC."),
+            ("Verificar o texto do aviso (menos falsos)", ligado(c["verificar_texto"]), "verificar_texto",
+             "Desligado: reconhece o aviso NOVO como antes. Ligado: exige também o texto FOI PARA A COLEÇÃO, evita falsos mas pode falhar com algumas placas."),
             ("Aviso do Windows (elemental novo)", ligado(c["notificar"]), "notificar",
              "Mostra uma notificação do Windows quando o rastreador reconhece um elemental novo ou X1 dominado."),
             ("Idioma (painel e overlays)", "Português" if c["idioma"] == "pt" else "English", "idioma",
