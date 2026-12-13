@@ -498,3 +498,12 @@ NOVIDADES DA v1.24.6
 NOVIDADES DA v1.24.7
 - Instalador: já não dá o aviso "[Errno 13] Permission denied ... Instalar.bat" quando é corrido a partir da própria
   pasta de instalação (o ficheiro estava em uso). O programa instalava-se bem; era só um aviso.
+
+
+NOVIDADES DA v1.25.0
+- A aba Captura lista os dispositivos de vídeo pelo NOME (ex.: "1 · Webcam", "2 · NVIDIA Broadcast",
+  "3 · Game Capture Neo") e escolhe sozinha a placa de captura (Elgato, AVerMedia, Magewell, HDMI...),
+  ignorando webcams e câmaras virtuais. Antes, "Placa 1" podia ser a webcam em vez da placa.
+- Preferências > Dispositivo > "Procurar dispositivos" volta a ler a lista; podes escolher outro à mão.
+- Quando a placa não dá imagem, a aba Captura mostra o MOTIVO (placa ocupada por outro programa, sem sinal, não abre...).
+- Instala sozinho o componente "pygrabber" (só a lista de nomes) na primeira vez; precisa de internet.

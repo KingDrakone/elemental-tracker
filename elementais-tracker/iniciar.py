@@ -35,7 +35,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.24.7"
+VERSAO = "1.25.0"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -326,7 +326,7 @@ class Controlo:
             return tracker.acao_captura(d)
         elif isinstance(d.get("cfg"), dict):               # Preferências da aba Captura (fonte e qualidade da placa)
             novo = {}
-            for k, lim in (("camara", 4), ("placa_modo", 3)):
+            for k, lim in (("camara", 9), ("placa_modo", 3)):
                 if k in d["cfg"]:
                     novo[k] = min(lim, max(0, int(d["cfg"][k])))
             if novo:
@@ -414,7 +414,7 @@ class Controlo:
             m = c["monitor"] + 1
             novo = {chave: 1 if m > self.n_monitores else m}
         elif chave == "camara":
-            novo = {chave: (c["camara"] + 1) % 5}
+            novo = {chave: (c["camara"] + 1) % 10}
         elif chave == "placa_modo":
             novo = {chave: (c["placa_modo"] + 1) % 4}
         elif chave == "pasta":

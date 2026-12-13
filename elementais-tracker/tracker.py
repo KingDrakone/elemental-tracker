@@ -395,6 +395,59 @@ def lista_capturas():
         return []
 
 
+DISP = {"lista": None, "ocupado": False}
+
+
+def _nomes_dispositivos():
+    """Nomes das câmaras/placas de captura, pela mesma ordem do DirectShow (a ordem em que o OpenCV as abre)."""
+    nomes = None
+    if sys.platform == "win32":
+        try:
+            try:
+                from pygrabber.dshow_graph import FilterGraph
+            except ImportError:
+                subprocess.run([sys.executable, "-m", "pip", "install", "pygrabber"], capture_output=True, timeout=240,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                import importlib
+                importlib.invalidate_caches()
+                from pygrabber.dshow_graph import FilterGraph
+            try:
+                import comtypes
+                comtypes.CoInitialize()
+            except Exception:
+                pass
+            nomes = list(FilterGraph().get_input_devices())
+        except Exception:
+            nomes = None
+        if nomes is None:
+            try:
+                r = subprocess.run(["powershell", "-NoProfile", "-Command",
+                                    "Get-CimInstance Win32_PnPEntity | Where-Object { $_.PNPClass -in 'Camera','Image' -and $_.Present } | ForEach-Object { $_.Name }"],
+                                   capture_output=True, text=True, timeout=25, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                nomes = [l.strip() for l in r.stdout.splitlines() if l.strip()]
+            except Exception:
+                nomes = None
+    if not nomes:
+        nomes = []
+        for i in range(6):                              # sem nomes: só diz quais abrem
+            try:
+                c = cv2.VideoCapture(i)
+                if c.isOpened():
+                    nomes.append("Dispositivo %d" % (i + 1))
+                c.release()
+            except Exception:
+                pass
+    return nomes
+
+
+def _procurar_disp():
+    DISP["ocupado"] = True
+    try:
+        DISP["lista"] = _nomes_dispositivos()
+    finally:
+        DISP["ocupado"] = False
+
+
 PASTA_FOTOS = os.path.join(CAPT_DIR, "fotos")
 PASTA_VIDEOS = os.path.join(CAPT_DIR, "videos")
 GRAV = {"on": False, "t0": 0.0, "arq": "", "parar": threading.Event(), "th": None}
@@ -556,6 +609,9 @@ def acao_captura(d):
     if c == "gravar":
         ok = gravar(bool(d.get("on")), 720 if int(d.get("alt", 1080)) == 720 else 1080)
         return {"ok": ok, "gravando": GRAV["on"]}
+    if c == "procurar":
+        DISP["lista"] = None
+        return {"ok": True}
     if c == "vcam":
         vcam(bool(d.get("on")))
         return {"ok": True, "vcam": VCAM["on"]}
@@ -570,7 +626,9 @@ def estado_captura():
         livre = shutil.disk_usage(os.path.dirname(CAPT_DIR)).free / 1e9
     except Exception:
         livre = 0
-    return {"res": CAPTURA.get("res"), "fps": CAPTURA.get("fps", 0), "grav": GRAV["on"],
+    if DISP["lista"] is None and not DISP["ocupado"]:
+        threading.Thread(target=_procurar_disp, daemon=True).start()
+    return {"dispositivos": DISP["lista"], "msg": CAPTURA.get("msg", ""), "res": CAPTURA.get("res"), "fps": CAPTURA.get("fps", 0), "grav": GRAV["on"],
             "grav_s": int(time.time() - GRAV["t0"]) if GRAV["on"] else 0, "arq": GRAV["arq"] if GRAV["on"] else "",
             "vcam": VCAM["on"], "vcam_nome": VCAM["nome"], "vcam_erro": VCAM["erro"], "vcam_inst": VCAM["a_instalar"], "livre": round(livre, 1), "pasta_fotos": PASTA_FOTOS, "pasta_videos": PASTA_VIDEOS}
 
@@ -1053,6 +1111,10 @@ class FonteImagem:
         self._bom = None
         self._n, self._n_t = 0, time.time()
 
+    def _av(self, txt):
+        CAPTURA["msg"] = txt                    # o separador Captura mostra o último motivo
+        self.aviso(txt)
+
     def __enter__(self):
         if self.camara:
             self._th = threading.Thread(target=self._leitor, daemon=True)
@@ -1125,9 +1187,9 @@ class FonteImagem:
                     self.cap = cap
                     self._bom = (drv, c, PLACA_MODO)
                     if c:
-                        self.aviso("Placa de captura %d: %dx%d a %d fps (%s)." % (self.camara, c[0], c[1], c[2], c[3] or "formato automático"))
+                        self._av("Placa de captura %d: %dx%d a %d fps (%s)." % (self.camara, c[0], c[1], c[2], c[3] or "formato automático"))
                     else:
-                        self.aviso("Placa de captura %d: modo automático da placa (%dx%d)." % (self.camara, int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))))
+                        self._av("Placa de captura %d: modo automático da placa (%dx%d)." % (self.camara, int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))))
                     return True
             cap.release()
             return False
@@ -1141,9 +1203,9 @@ class FonteImagem:
             if self._fim.is_set():
                 return False
         if abriu[0]:
-            self.aviso("A placa de captura %d abre mas não envia imagem (consola desligada ou sem sinal, ou outro programa, como o OBS ou o 4K Capture Utility, está a usá-la)." % self.camara)
+            self._av("A placa de captura %d abre mas não envia imagem (consola desligada ou sem sinal, ou outro programa, como o OBS ou o 4K Capture Utility, está a usá-la)." % self.camara)
         else:
-            self.aviso("Não consegui abrir a placa de captura %d (está ligada? Outro programa, como o OBS, pode estar a usá-la). Experimenta a placa 2, 3 ou 4 nas Definições." % self.camara)
+            self._av("Não consegui abrir a placa de captura %d (está ligada? Outro programa, como o OBS, pode estar a usá-la). Experimenta a placa 2, 3 ou 4 nas Definições." % self.camara)
         return False
 
     def _leitor(self):

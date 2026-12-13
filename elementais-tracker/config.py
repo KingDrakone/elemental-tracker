@@ -32,7 +32,7 @@ def _limpa(c):
     c["temporada"] = c["temporada"] if c["temporada"] in ("infinito", "tesouro") else "infinito"
     c["estilo"] = c["estilo"] if c["estilo"] in ("completo", "simples") else "completo"
     c["monitor"] = max(1, int(c["monitor"]))
-    c["camara"] = min(4, max(0, int(c["camara"])))
+    c["camara"] = min(9, max(0, int(c["camara"])))
     c["placa_modo"] = min(3, max(0, int(c["placa_modo"])))
     c["x"], c["y"] = int(c["x"]), int(c["y"])
     for k in ("overlay_jogo", "rastreio", "obs", "bloqueado", "auto_perfil", "abrir_pagina", "abrir_painel", "celular", "notificar"):
