@@ -467,6 +467,70 @@ def gravar(ligar, altura=1080):
     return True
 
 
+VCAM = {"on": False, "th": None, "parar": threading.Event(), "erro": "", "nome": "", "a_instalar": False}
+
+
+def _importar_vcam():
+    try:
+        import pyvirtualcam
+        return pyvirtualcam
+    except ImportError:
+        pass
+    VCAM["a_instalar"] = True
+    try:                                              # instala sozinho (precisa de internet, só da primeira vez)
+        subprocess.run([sys.executable, "-m", "pip", "install", "pyvirtualcam"], capture_output=True, timeout=240,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        import importlib
+        importlib.invalidate_caches()
+        import pyvirtualcam
+        return pyvirtualcam
+    except Exception:
+        return None
+    finally:
+        VCAM["a_instalar"] = False
+
+
+def _vcam_loop(parar):
+    """Câmara virtual: reenvia a imagem da placa (1920x1080, 30 fps) para outros programas (OBS, Discord, Zoom...)."""
+    pvc = _importar_vcam()
+    if pvc is None:
+        VCAM.update(on=False, erro="Não consegui instalar o pyvirtualcam. Abre a Linha de Comandos e corre: pip install pyvirtualcam")
+        return
+    W, H, F = 1920, 1080, 30
+    try:
+        with pvc.Camera(width=W, height=H, fps=F, fmt=pvc.PixelFormat.BGR) as cam:
+            VCAM.update(nome=str(cam.device), erro="")
+            ultimo = np.zeros((H, W, 3), np.uint8)
+            while not parar.is_set():
+                CAPTURA["ver"] = time.time()                # pede à placa a velocidade máxima
+                fn = CAPTURA.get("ler")
+                fr = fn() if fn else None
+                if fr is not None:
+                    if fr.shape[1] != W or fr.shape[0] != H:
+                        fr = cv2.resize(fr, (W, H), interpolation=cv2.INTER_AREA)
+                    ultimo = fr
+                cam.send(ultimo)
+                cam.sleep_until_next_frame()
+    except Exception as e:
+        VCAM["erro"] = ("Não consegui abrir a câmara virtual: %s. Instala o OBS Studio (traz a câmara virtual) e fecha a 'Câmara Virtual' do próprio OBS." % e)[:300]
+    finally:
+        VCAM.update(on=False, nome="")
+
+
+def vcam(ligar):
+    if ligar and not VCAM["on"]:
+        VCAM.update(on=True, erro="")
+        VCAM["parar"] = threading.Event()
+        VCAM["th"] = threading.Thread(target=_vcam_loop, args=(VCAM["parar"],), daemon=True)
+        VCAM["th"].start()
+    elif not ligar and VCAM["on"]:
+        VCAM["parar"].set()
+        if VCAM["th"] is not None:
+            VCAM["th"].join(timeout=4)
+        VCAM.update(on=False, nome="")
+    return VCAM["on"]
+
+
 def abrir_pasta_capt(qual):
     pasta = PASTA_VIDEOS if qual == "videos" else PASTA_FOTOS
     os.makedirs(pasta, exist_ok=True)
@@ -488,6 +552,9 @@ def acao_captura(d):
     if c == "gravar":
         ok = gravar(bool(d.get("on")), 720 if int(d.get("alt", 1080)) == 720 else 1080)
         return {"ok": ok, "gravando": GRAV["on"]}
+    if c == "vcam":
+        vcam(bool(d.get("on")))
+        return {"ok": True, "vcam": VCAM["on"]}
     if c == "pasta":
         abrir_pasta_capt(d.get("qual"))
         return {"ok": True}
@@ -501,7 +568,7 @@ def estado_captura():
         livre = 0
     return {"res": CAPTURA.get("res"), "fps": CAPTURA.get("fps", 0), "grav": GRAV["on"],
             "grav_s": int(time.time() - GRAV["t0"]) if GRAV["on"] else 0, "arq": GRAV["arq"] if GRAV["on"] else "",
-            "livre": round(livre, 1), "pasta_fotos": PASTA_FOTOS, "pasta_videos": PASTA_VIDEOS}
+            "vcam": VCAM["on"], "vcam_nome": VCAM["nome"], "vcam_erro": VCAM["erro"], "vcam_inst": VCAM["a_instalar"], "livre": round(livre, 1), "pasta_fotos": PASTA_FOTOS, "pasta_videos": PASTA_VIDEOS}
 
 
 PAINEL = None            # o painel (iniciar.py) regista-se aqui: estado_web() e acao_web()
@@ -721,7 +788,7 @@ class Servidor(BaseHTTPRequestHandler):
         self.send_header("Content-Length", "0")
         self.end_headers()
 
-    def _stream_captura(self):
+    def _stream_captura(self, hd=False):
         """Imagem em direto da placa como vídeo MJPEG (~30 fps) para o separador Captura."""
         self.send_response(200)
         self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
@@ -737,7 +804,7 @@ class Servidor(BaseHTTPRequestHandler):
                     if time.time() - CAPTURA["t"] > 10:
                         return
                     continue
-                jpg = _jpg(fr, 1280, 72)
+                jpg = _jpg(fr, 1920 if hd else 1280, 85 if hd else 72)
                 self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
                 time.sleep(0.03)
         except Exception:
@@ -749,7 +816,7 @@ class Servidor(BaseHTTPRequestHandler):
             if not self._so_local():
                 self.send_error(403)
                 return
-            self._stream_captura()
+            self._stream_captura(hd="hd=1" in self.path)
             return
         if p in ("/painel/captura.jpg", "/painel/capturas") or p.startswith("/painel/capturas/"):
             if not self._so_local():

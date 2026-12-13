@@ -133,6 +133,8 @@ button:focus-visible,.tab:focus-visible,.sel:focus-visible,a:focus-visible{outli
 .cu-pg{padding:18px 22px;display:flex;flex-direction:column;gap:14px}.cu-pg label{display:flex;align-items:center;justify-content:space-between;gap:14px}.cu-pg label.chk{justify-content:flex-start}.cu-pg input[type=range]{flex:1;max-width:340px;accent-color:#cfcfd6}.cu-pg output{width:36px;text-align:right;color:#a9a9b2}
 .cu-pg .sel{background:#141417;color:#e9e9ee;border-color:#44444c;min-width:240px}.cu-ro{display:flex;align-items:center;gap:12px;justify-content:space-between}.cu-ro span:first-child{color:#a9a9b2}.cu-ro code{flex:1;font-size:11.5px;color:#cfcfd6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}.cu-nt{color:#8d8d97;font-size:12px;margin:4px 0 0}
 .cu-df{display:flex;gap:10px;padding:12px 14px;border-top:1px solid #3c3c44}
+#cuVst{flex:1;text-align:right;color:#a9a9b2;font-size:12px}#cuVst.err{color:#ff9b8a}.cu-pg code#cuObs{direction:ltr}
+.cu:fullscreen{max-width:none;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;height:100vh}.cu:fullscreen .cu-view{flex:1;max-height:none;aspect-ratio:auto;width:100%}
 @media (max-width:640px){.cu-meter.wide{width:140px}.cu-pg label{flex-direction:column;align-items:flex-start}}
 .capbox img{width:100%;max-width:960px;max-height:62vh;object-fit:contain;background:#000;border-radius:10px;border:1px solid var(--gold);display:block;margin:0 auto 6px}[hidden]{display:none!important}.cgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}figure.cap{margin:0;cursor:pointer;border:1px solid var(--gold);border-radius:10px;overflow:hidden;background:rgba(0,0,0,.25)}figure.cap img{width:100%;display:block}figure.cap figcaption{padding:8px 10px;display:flex;flex-direction:column;gap:2px}figure.cap small{color:var(--muted)}.x1{color:#ffd166;font-weight:700;font-size:.8em}.novo{color:#62ff83;font-weight:700;font-size:.8em}
 </style></head><body>
@@ -210,14 +212,14 @@ var CU={pt:{orig:'Origem',capt:'Captura',livre:'GB livres',prefs:'Preferências'
  iBri:'Brilho',iCon:'Contraste',iSat:'Saturação',iHue:'Matiz',iNota:'Só muda a pré-visualização aqui; o reconhecimento dos elementais usa a imagem original.',reset:'Redefinir padrões',
  gFot:'Localização das fotos',gVid:'Localização dos vídeos',gAbr:'Abrir',gFmt:'Formato do vídeo',gNota:'Grava MP4 a 30 fps, sem áudio. A foto é PNG no tamanho original da placa.',
  aEnt:'Entrada de áudio',aGan:'Ganho de entrada',aNiv:'Nível de entrada',aMono:'Downmix mono',aMon:'Monitorar áudio (ouvir)',aOn:'Ligar',aOff:'Desligar',aRef:'Procurar',
- fotoOk:'Foto guardada: ',fotoNo:'Sem imagem da placa para tirar foto.',recNo:'Liga o rastreador com uma placa de captura para gravar.',close:'Fechar',ok2:'OK'},
+ full:'Ecrã inteiro (F)',vc:'Câmara virtual',vcOn:'Ligar câmara virtual',vcOff:'Desligar câmara virtual',vcNota:'Mostra a imagem da placa noutros programas (OBS, Discord, Zoom...) como a câmara "OBS Virtual Camera". Precisa do OBS Studio instalado (traz o driver) e da "Câmara Virtual" do próprio OBS desligada. Instala o pyvirtualcam sozinha na primeira vez.',vcInst:'A instalar o componente da câmara virtual...',vcAct:'Ligada: ',obsU:'Fonte de navegador (OBS)',obsN:'No OBS: Fontes → + → Navegador → cola este URL (1920×1080). Funciona sem driver, mas não leva áudio.',copiar:'Copiar',copiado:'URL copiado.',fotoOk:'Foto guardada: ',fotoNo:'Sem imagem da placa para tirar foto.',recNo:'Liga o rastreador com uma placa de captura para gravar.',close:'Fechar',ok2:'OK'},
  en:{orig:'Source',capt:'Capture',livre:'GB free',prefs:'Preferences',tDev:'Device',tImg:'Image',tRec:'Recording',tAud:'Audio',game:'Fortnite · Elementals',foto:'Take photo',rec:'Record',recStop:'Stop recording',pausa:'Pause preview',play:'Resume preview',ouvir:'Listen to the card audio',vol:'Volume',
  dDev:'Capture device',dQual:'Card quality',dEnt:'Video input',dEst:'Status',dNota:'EDID, HDMI colour range and card firmware are changed in the card\'s own app (4K Capture Utility, etc.). Only one program at a time can use the card: close that one if no image shows here.',
  src0:'PC screen (no preview)',srcN:'Capture card ',q0:'Automatic (up to 4K 60)',q1:'4K 60 fps',q2:'1080p 60 fps',q3:'1080p 30 fps',ok:'Receiving image',semImg:'No image',
  iBri:'Brightness',iCon:'Contrast',iSat:'Saturation',iHue:'Hue',iNota:'Only changes the preview here; elemental recognition uses the original image.',reset:'Reset defaults',
  gFot:'Photos folder',gVid:'Videos folder',gAbr:'Open',gFmt:'Video format',gNota:'Records MP4 at 30 fps, no audio. Photos are PNG at the card\'s original size.',
  aEnt:'Audio input',aGan:'Input gain',aNiv:'Input level',aMono:'Mono downmix',aMon:'Monitor audio (listen)',aOn:'Turn on',aOff:'Turn off',aRef:'Refresh',
- fotoOk:'Photo saved: ',fotoNo:'No card image to take a photo of.',recNo:'Turn the tracker on with a capture card to record.',close:'Close',ok2:'OK'}};
+ full:'Full screen (F)',vc:'Virtual camera',vcOn:'Turn virtual camera on',vcOff:'Turn virtual camera off',vcNota:'Shows the card image in other programs (OBS, Discord, Zoom...) as the "OBS Virtual Camera". Needs OBS Studio installed (it brings the driver) and OBS\'s own Virtual Camera off. Installs pyvirtualcam by itself the first time.',vcInst:'Installing the virtual camera component...',vcAct:'On: ',obsU:'Browser source (OBS)',obsN:'In OBS: Sources → + → Browser → paste this URL (1920×1080). Works with no driver, but carries no audio.',copiar:'Copy',copiado:'URL copied.',fotoOk:'Photo saved: ',fotoNo:'No card image to take a photo of.',recNo:'Turn the tracker on with a capture card to record.',close:'Close',ok2:'OK'}};
 function U(){return CU[S&&S.en?'en':'pt']}
 function lsG(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}
 function lsS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -230,6 +232,8 @@ function captura(){var u=U(),x=T();capSig='';
  +'<button class="cu-rec" id="cuRec" type="button" title="'+u.rec+'" aria-label="'+u.rec+'"><i></i></button><time id="cuT">00:00:00</time>'
  +'<span class="gr"></span>'
  +'<button class="cu-ib" id="cuFoto" type="button" title="'+u.foto+'" aria-label="'+u.foto+'">📷</button>'
+ +'<button class="cu-ib" id="cuVcam" type="button" title="'+u.vcOn+'" aria-label="'+u.vc+'">📹</button>'
+ +'<button class="cu-ib" id="cuFull" type="button" title="'+u.full+'" aria-label="'+u.full+'">⛶</button>'
  +'<button class="cu-ib" id="cuListen" type="button" title="'+u.ouvir+'" aria-label="'+u.ouvir+'">🔇</button><span class="cu-meter"><i id="cuM1"></i></span>'
  +'<input type="range" id="cuVol" min="0" max="100" value="80" aria-label="'+u.vol+'"></div>'
  +'<div id="cuMsg" class="cu-msg" role="status"></div>'
@@ -237,6 +241,8 @@ function captura(){var u=U(),x=T();capSig='';
  +'<div class="cu-tabs"><button data-ct="0">'+u.tDev+'</button><button data-ct="1">'+u.tImg+'</button><button data-ct="2">'+u.tRec+'</button><button data-ct="3">'+u.tAud+'</button></div>'
  +'<div class="cu-pg" data-cp="0"><label>'+u.dDev+'<select id="cuSrc" class="sel"><option value="0">'+u.src0+'</option><option value="1">'+u.srcN+'1</option><option value="2">'+u.srcN+'2</option><option value="3">'+u.srcN+'3</option><option value="4">'+u.srcN+'4</option></select></label>'
  +'<label>'+u.dQual+'<select id="cuModo" class="sel"><option value="0">'+u.q0+'</option><option value="1">'+u.q1+'</option><option value="2">'+u.q2+'</option><option value="3">'+u.q3+'</option></select></label>'
+ +'<div class="cu-ro"><span>'+u.vc+'</span><span id="cuVst" class="cu-st">—</span><button class="btn" id="cuVbtn" type="button">'+u.vcOn+'</button></div><p class="cu-nt">'+u.vcNota+'</p>'
+ +'<div class="cu-ro"><span>'+u.obsU+'</span><code id="cuObs">—</code><button class="btn" id="cuObsC" type="button">'+u.copiar+'</button></div><p class="cu-nt">'+u.obsN+'</p>'
  +'<div class="cu-ro"><span>'+u.dEnt+'</span><b id="cuEnt">—</b></div><div class="cu-ro"><span>'+u.dEst+'</span><b id="cuEst">—</b></div><p class="cu-nt">'+u.dNota+'</p></div>'
  +'<div class="cu-pg" data-cp="1" hidden>'+[['Bri',u.iBri],['Con',u.iCon],['Sat',u.iSat],['Hue',u.iHue]].map(function(a){return '<label>'+a[1]+'<input type="range" id="cuI'+a[0]+'" min="-100" max="100" value="0"><output id="cuO'+a[0]+'">0</output></label>'}).join('')+'<p class="cu-nt">'+u.iNota+'</p></div>'
  +'<div class="cu-pg" data-cp="2" hidden><div class="cu-ro"><span>'+u.gFot+'</span><code id="cuPF">—</code><button class="btn" data-cpasta="fotos" type="button">'+u.gAbr+'</button></div><div class="cu-ro"><span>'+u.gVid+'</span><code id="cuPV">—</code><button class="btn" data-cpasta="videos" type="button">'+u.gAbr+'</button></div>'
@@ -288,11 +294,14 @@ function capLista(){if(tab!==2||!S)return;fetch('/painel/capturas',{cache:'no-st
  var x=T(),u=U();CAPS.d=d;capFonte=d.fonte||'';var res=d.res,fps=d.fps||0;
  var ori=res&&/^placa/.test(capFonte)?(res[1]+'p'+fps):'—';var q=function(i,v){var e=$(i);if(e)e.textContent=v};
  q('cuOrig',ori);q('cuCap',(lsG('elementais-grav','1080'))+'p30 · MP4');q('cuDisk',d.livre?(d.livre.toFixed(1)+' '+u.livre):'');q('cuEnt',ori==='—'?'—':(res[0]+'×'+res[1]+' @ '+fps+' fps'));
- q('cuEst',/^placa/.test(capFonte)?u.ok:u.semImg);q('cuPF',d.pasta_fotos||'');q('cuPV',d.pasta_videos||'');
+ q('cuEst',/^placa/.test(capFonte)?u.ok:u.semImg);q('cuObs',location.origin+'/painel/captura.mjpg?hd=1');capVcam(d);q('cuPF',d.pasta_fotos||'');q('cuPV',d.pasta_videos||'');
  var sr=$('cuSrc');if(sr&&document.activeElement!==sr)sr.value=S.camara;var md=$('cuModo');if(md&&document.activeElement!==md)md.value=S.placa_modo;
  var rb=$('cuRec');if(rb){rb.classList.toggle('on',!!d.grav);rb.title=d.grav?u.recStop:u.rec}q('cuT',hms(d.grav?d.grav_s:0));
  var f=$('cfonte');if(f)f.textContent=d.fonte||'—';var sig=d.lista.map(function(c){return c.f}).join('|');if(sig===capSig)return;capSig=sig;var g=$('cgal');if(!g)return;
  g.innerHTML=d.lista.length?d.lista.map(function(c){var dt=new Date(c.t*1000);return '<figure class="cap" data-f="'+esc(c.f)+'"><img loading="lazy" src="/painel/capturas/'+esc(c.f)+'" alt=""><figcaption><b>'+esc(c.n)+'</b>'+(c.x1?' <span class="x1">♛ '+x.capX1+'</span>':' <span class="novo">✔ '+x.capNovo+'</span>')+'<small>'+dt.toLocaleString(S.en?'en-GB':'pt-PT')+'</small></figcaption></figure>'}).join(''):'<div class="panel">'+x.capNada+'</div>'}).catch(function(){})}
+function capVcam(d){var u=U(),on=!!d.vcam,b=$('cuVbtn'),i=$('cuVcam'),s=$('cuVst');if(b)b.textContent=on?u.vcOff:u.vcOn;if(i){i.classList.toggle('on',on);i.title=on?u.vcOff:u.vcOn}
+ if(s){s.textContent=d.vcam_inst?u.vcInst:on?(u.vcAct+(d.vcam_nome||'')):(d.vcam_erro||'—');s.classList.toggle('err',!on&&!!d.vcam_erro)}}
+function capFull(){var c=document.querySelector('.cu');if(!c)return;if(document.fullscreenElement)document.exitFullscreen();else if(c.requestFullscreen)c.requestFullscreen().catch(function(){})}
 function capPost(o){return fetch('/painel/acao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
 document.addEventListener('click',function(e){var t=e.target,i=t.id,u=U();
  if(i==='audbtn'){AUD.stream?audParar():audLigar()}else if(i==='audref')audLista();
@@ -302,6 +311,9 @@ document.addEventListener('click',function(e){var t=e.target,i=t.id,u=U();
  else if(i==='cuPlay'){CAPS.pausa=!CAPS.pausa;t.textContent=CAPS.pausa?'▶':'⏸';t.title=CAPS.pausa?u.play:u.pausa;capTick()}
  else if(i==='cuFoto'){capPost({cap:'foto'}).then(function(r){capMsg(r&&r.ok?u.fotoOk+r.ficheiro:u.fotoNo)})}
  else if(i==='cuRec'||(t.parentNode&&t.parentNode.id==='cuRec')){var on=!(CAPS.d&&CAPS.d.grav);capPost({cap:'gravar',on:on,alt:lsG('elementais-grav','1080')}).then(function(r){if(on&&!(r&&r.gravando))capMsg(u.recNo);capLista()})}
+ else if(i==='cuFull')capFull()
+ else if(i==='cuVcam'||i==='cuVbtn'){var on=!(CAPS.d&&CAPS.d.vcam);capPost({cap:'vcam',on:on}).then(function(){capLista()})}
+ else if(i==='cuObsC'){var o=$('cuObs').textContent;try{navigator.clipboard.writeText(o);capMsg(u.copiado)}catch(x){}}
  else if(i==='cuReset'){['Bri','Con','Sat','Hue'].forEach(function(k){lsS('elementais-img'+k,0)});lsS('elementais-audgan',0);capInit()}
  else if(t.dataset&&t.dataset.ct!==undefined&&t.closest('.cu-tabs')){capAba(+t.dataset.ct)}
  else if(t.dataset&&t.dataset.cpasta){capPost({cap:'pasta',qual:t.dataset.cpasta})}
@@ -317,7 +329,8 @@ document.addEventListener('change',function(e){var i=e.target.id;
  else if(i==='cuAlt'){lsS('elementais-grav',e.target.value);capLista()}
  else if(i==='cuSrc'){capPost({cfg:{camara:+e.target.value}}).then(function(){tick()})}
  else if(i==='cuModo'){capPost({cfg:{placa_modo:+e.target.value}}).then(function(){tick()})}});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('cuPrefs')&&!$('cuPrefs').hidden)$('cuPrefs').hidden=true});
+document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('.cu-view'))capFull()});
+document.addEventListener('keydown',function(e){if((e.key==='f'||e.key==='F')&&tab===2&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')&&!e.ctrlKey&&!e.metaKey&&$('cuPrefs')&&$('cuPrefs').hidden)capFull();if(e.key==='Escape'&&$('cuPrefs')&&!$('cuPrefs').hidden)$('cuPrefs').hidden=true});
 setInterval(capTick,700);setInterval(capLista,1000);
 document.addEventListener('click',function(e){var f=e.target.closest('figure.cap');if(f)window.open('/painel/capturas/'+f.dataset.f,'_blank')});
 function colecao(){return S.pagina_existe?'<iframe id="pag" src="/pagina" title="Coleção"></iframe>':'<div class="panel">'+T().noPag+'</div>'}

@@ -445,3 +445,12 @@ NOVIDADES DA v1.23.0
   ganho, nível, downmix mono, monitorar).
 - Fotos (PNG, tamanho original) em capturas/fotos e vídeos (MP4 30 fps, sem áudio) em capturas/videos.
 - EDID, intervalo de cores HDMI e firmware da placa continuam a mudar-se na app da própria placa.
+
+
+NOVIDADES DA v1.24.0
+- Separador Captura: botão ⛶ de ecrã inteiro (também a tecla F ou duplo clique na imagem; Esc para sair).
+- Câmara virtual (botão 📹 ou Preferências > Dispositivo): a imagem da placa aparece noutros programas
+  (OBS, Discord, Zoom...) como "OBS Virtual Camera". Precisa do OBS Studio instalado (traz o driver) e da
+  "Câmara Virtual" do próprio OBS desligada. O componente pyvirtualcam instala-se sozinho na primeira vez.
+- Alternativa sem driver para o OBS: Fontes > + > Navegador > URL mostrado em Preferências > Dispositivo
+  (imagem 1920x1080, sem áudio). Assim a placa fica livre para o OBS e para o rastreador ao mesmo tempo.
