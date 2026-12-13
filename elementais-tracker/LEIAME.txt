@@ -461,3 +461,10 @@ NOVIDADES DA v1.24.1
   (com o ganho que definires). Se o áudio não estiver ligado, liga-se sozinho ao começar a gravar.
 - Grava a 30 fps em MP4 (ou WebM, conforme a janela suportar) e continua mesmo que mudes de separador.
   Os ficheiros ficam em capturas/videos. Não minimizes a janela do painel durante a gravação.
+
+
+NOVIDADES DA v1.24.2
+- Áudio: escolhe sozinho a entrada da PLACA (ex.: "Game Capture Neo"), em vez do microfone por defeito; só guarda a
+  entrada que escolheres tu. Áudio a 48 kHz com buffer maior (sem estalidos).
+- Sem imagem em direto: botão "Escolher a placa de captura" abre as Preferências. A imagem só aparece com a fonte
+  "Placa de captura N" (em Preferências > Dispositivo), não no modo "Ecrã do PC".
