@@ -421,3 +421,10 @@ NOVIDADES DA v1.22.5
   e fica com o melhor modo que enviar imagem a sério. Lembra o que funcionou para reabrir depressa.
 - A Atividade diz qual modo ficou e, se falhar, porquê (sem sinal, ocupada por outro programa, não abre).
 - Se a imagem não aparecer: fecha o OBS / 4K Capture Utility (só um programa pode usar a placa) e liga a consola.
+
+
+NOVIDADES DA v1.22.6
+- Corrigido: elementais contados sozinhos sem o aviso aparecer. O rastreador só lê o elemental quando vê mesmo
+  o texto "FOI PARA A COLEÇÃO" (forma exata das letras); menus, cenas de jogo ou legendas parecidas já não contam.
+  E, quando há dúvida, pede mais certeza antes de aceitar.
+- Nota: o texto é o do jogo em português. Se o jogo estiver noutro idioma, diz-me para acrescentar.

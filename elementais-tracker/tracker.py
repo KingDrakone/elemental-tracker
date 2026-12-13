@@ -73,6 +73,38 @@ def aviso_visivel(frame):
     return False
 
 
+_AV = {}
+
+
+def texto_aviso(frame):
+    """True se o texto branco 'FOI PARA A COLEÇÃO' (em português) está mesmo no ecrã: procura a forma exata das letras.
+    Evita contar elementais quando algo parecido com o aviso aparece noutro sítio (menus, legendas, vídeos)."""
+    h, w = frame.shape[:2]
+    if "t" not in _AV:
+        _AV["t"] = cv2.imread(os.path.join(REFS, "aviso_texto.png"), cv2.IMREAD_GRAYSCALE)
+    t0 = _AV["t"]
+    if t0 is None:
+        return True                                   # sem o ficheiro, não bloqueia
+    y0, y1, x0, x1 = int(.12 * h), int(.22 * h), int(.38 * w), int(.62 * w)
+    r = frame[y0:y1, x0:x1]
+    m = ((r[:, :, 0] > 205) & (r[:, :, 1] > 205) & (r[:, :, 2] > 205)).astype(np.float32)
+    if m.sum() < 30:
+        return False
+    for f in (1.0, 0.94, 1.06, 0.88, 1.12):
+        k = w / 2560.0 * f
+        tt = cv2.resize(t0, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+        t = (tt > 127).astype(np.float32)
+        n = float(t.sum())
+        if n < 40 or t.shape[0] >= m.shape[0] or t.shape[1] >= m.shape[1]:
+            continue
+        inter = cv2.matchTemplate(m, t, cv2.TM_CCORR)
+        tot = cv2.boxFilter(m, -1, (t.shape[1], t.shape[0]), normalize=False)
+        tot = tot[t.shape[0] // 2:t.shape[0] // 2 + inter.shape[0], t.shape[1] // 2:t.shape[1] // 2 + inter.shape[1]]
+        if float((((inter / n) > 0.55) & ((inter / np.maximum(tot, 1.0)) > 0.5)).any()):
+            return True
+    return False
+
+
 def _mascara_x1(r):
     b, g, rr = [r[:, :, i].astype(int) for i in range(3)]
     return ((rr > 235) & (g > 225) & (b > 110) & (b < 235)).astype(np.uint8)
@@ -156,7 +188,7 @@ def pontuar(zona, refs, escalas, angulos):
 
 def pontuacoes(frame, refs, forcar=False):
     """{id: pontuação} dos elementais para o aviso no ecrã (None se não há aviso)."""
-    if not forcar and not aviso_visivel(frame):
+    if not forcar and not (aviso_visivel(frame) and texto_aviso(frame)):
         return None
     h, w = frame.shape[:2]
     zona = frame[int(.085 * h):int(.185 * h), int(.465 * w):int(.535 * w)]
@@ -1138,7 +1170,7 @@ class Rastreio:
                                     sc = [v[1] for v in votos if v[0] == lider]
                                     mg = [v[2] for v in votos if v[0] == lider]
                                     if (len(sc) >= 3 and ids.count(lider) >= 0.7 * len(ids)
-                                            and sum(sc) / len(sc) >= 0.60 and sum(mg) / len(mg) >= 0.04):
+                                            and sum(sc) / len(sc) >= 0.64 and sum(mg) / len(mg) >= 0.05):
                                         visto = time.time()
                                         aceitar(lider, max(sc))
                                         votos, melhor_frame = [], None
