@@ -313,6 +313,7 @@ import perfis
 CONFIG = config.CAMINHO
 PORTA = 8765
 CAPT_DIR = os.path.join(AQUI, "capturas")
+PLACA_MODO = 0          # 0 automático (4K60 → 1080p30) | 1 4K60 | 2 1080p60 | 3 1080p30 (vem das definições)
 CAPTURA = {"jpg": b"", "t": 0.0, "fonte": ""}        # última imagem lida (ecrã ou placa de captura), em JPEG pequeno
 CAPT_MAX = 60
 
@@ -797,10 +798,32 @@ class FonteImagem:
             return False
         try:
             cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))      # MJPG: a placa envia comprimido, sem encher o USB
-            cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
-            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
-            cap.set(cv2.CAP_PROP_FPS, 30)
             cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+            modos = [(3840, 2160, 60), (3840, 2160, 30), (1920, 1080, 60), (1920, 1080, 30)]
+            if PLACA_MODO in (1, 2, 3):
+                modos = [modos[{1: 0, 2: 2, 3: 3}[PLACA_MODO]]]
+            escolhido = None
+            for (w, h, fps) in modos:
+                cap.set(cv2.CAP_PROP_FRAME_WIDTH, w)
+                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, h)
+                cap.set(cv2.CAP_PROP_FPS, fps)
+                if len(modos) == 1:
+                    escolhido = (w, h, fps)
+                    break
+                ok = False
+                for _ in range(8):                  # a placa só aceita o modo se entregar imagem nesse tamanho
+                    r, fr = cap.read()
+                    if r and fr is not None and fr.shape[1] >= w * 0.95:
+                        ok = True
+                        break
+                if ok:
+                    escolhido = (w, h, fps)
+                    break
+            if escolhido is None:
+                cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
+                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
+                cap.set(cv2.CAP_PROP_FPS, 30)
+            self.aviso("Placa de captura %d: %s." % (self.camara, ("%dx%d a %d fps (pedido)" % escolhido) if escolhido else "modo 1080p30"))
         except Exception:
             pass
         self.cap = cap
@@ -813,9 +836,16 @@ class FonteImagem:
                 if not self._abrir_camara():
                     self._fim.wait(3.0)
                     continue
-            ok, fr = self.cap.read()
+            # grab() é barato (só tira a imagem da placa); só descodifica (retrieve) ~12 vezes por segundo, mesmo em 4K60
+            ok = self.cap.grab()
+            if ok and time.time() - self._ult_t < 0.08:
+                falhas = 0
+                continue
+            fr = self.cap.retrieve()[1] if ok else None
             if ok and fr is not None:
                 falhas = 0
+                if fr.shape[1] > 2560:              # 4K: o reconhecimento trabalha a 2560 de largura (igual, mas mais leve)
+                    fr = cv2.resize(fr, (2560, int(fr.shape[0] * 2560 / fr.shape[1])), interpolation=cv2.INTER_AREA)
                 with self._lock:
                     self._ult, self._ult_t = fr, time.time()
             else:

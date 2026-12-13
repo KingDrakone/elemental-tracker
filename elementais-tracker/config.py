@@ -14,6 +14,7 @@ PADRAO = {
     "rastreio": True,
     "obs": True,
     "monitor": 1,
+    "placa_modo": 0,         # qualidade da placa: 0 automático (4K60 → 4K30 → 1080p60 → 1080p30) | 1 4K60 | 2 1080p60 | 3 1080p30
     "camara": 0,             # 0 = ler o ecrã do PC; 1..4 = placa de captura (consola ligada ao PC)
     "x": 20,
     "y": 140,
@@ -32,6 +33,7 @@ def _limpa(c):
     c["estilo"] = c["estilo"] if c["estilo"] in ("completo", "simples") else "completo"
     c["monitor"] = max(1, int(c["monitor"]))
     c["camara"] = min(4, max(0, int(c["camara"])))
+    c["placa_modo"] = min(3, max(0, int(c["placa_modo"])))
     c["x"], c["y"] = int(c["x"]), int(c["y"])
     for k in ("overlay_jogo", "rastreio", "obs", "bloqueado", "auto_perfil", "abrir_pagina", "abrir_painel", "celular", "notificar"):
         c[k] = bool(c[k])

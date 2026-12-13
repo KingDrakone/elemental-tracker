@@ -35,7 +35,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.22.2"
+VERSAO = "1.22.3"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -130,6 +130,7 @@ class Controlo:
         self.painel = None
         self.sem_consola = "--sem-consola" in sys.argv or sys.stdout is None
         self.ultima_conta = None
+        tracker.PLACA_MODO = self.cfg["placa_modo"]
         self.rastreio = tracker.Rastreio(self.cfg["monitor"], 0.4, self.log, self.cfg["camara"])
         self.n_monitores = 1
         try:
@@ -404,6 +405,8 @@ class Controlo:
             novo = {chave: 1 if m > self.n_monitores else m}
         elif chave == "camara":
             novo = {chave: (c["camara"] + 1) % 5}
+        elif chave == "placa_modo":
+            novo = {chave: (c["placa_modo"] + 1) % 4}
         elif chave == "pasta":
             self.abrir_pasta()
             return
@@ -443,7 +446,8 @@ class Controlo:
         c = self.cfg
         if chave == "rastreio":
             (self.rastreio.iniciar if c["rastreio"] else self.rastreio.parar)()
-        elif chave in ("monitor", "camara"):
+        elif chave in ("monitor", "camara", "placa_modo"):
+            tracker.PLACA_MODO = c["placa_modo"]
             self.rastreio.monitor = c["monitor"]
             self.rastreio.camara = c["camara"]
             if self.rastreio.ativo:
@@ -560,6 +564,7 @@ DEF_EN = {
     "arranque": ("Open and close with Fortnite", "The panel opens when Fortnite opens and closes when it closes (stays active when the PC starts)."),
     "monitor": ("Monitor to watch", "The screen where Fortnite is."),
     "camara": ("Source: PC screen / capture card", "Console on a capture card? Pick capture card 1-4 (it appears as a camera). Close OBS or other apps using it."),
+    "placa_modo": ("Capture card quality", "Auto tries 4K60, then 4K30, 1080p60, 1080p30 (what your card supports). Pick a fixed mode if the card misbehaves."),
     "novo_perfil": ("Create a new profile", "An empty collection for another account; it becomes active right away."),
     "diagnostico": ("Account diagnostics", "Shows in Activity which accounts the panel sees in Fortnite's log."),
     "pasta": ("Open the files folder", "The folder with the tracker and elementais.json."),
@@ -677,6 +682,8 @@ class Painel:
              "O ecrã onde o Fortnite está."),
             ("Fonte da imagem", ("Placa de captura %d" % c["camara"]) if c["camara"] else "Ecrã do PC", "camara",
              "Consola ligada a uma placa de captura? Escolhe a placa 1 a 4 (aparece como câmara). Fecha o OBS ou outros programas que a usem."),
+            ("Qualidade da placa", ["Automático (até 4K 60)", "4K 60 fps", "1080p 60 fps", "1080p 30 fps"][c["placa_modo"]], "placa_modo",
+             "Automático tenta 4K60, depois 4K30, 1080p60 e 1080p30 (o que a tua placa suportar). Escolhe um modo fixo se a placa se portar mal."),
             ("Criar um perfil novo", "", "novo_perfil", "Uma coleção vazia para outra conta; fica ativa logo."),
             ("Diagnóstico da conta", "", "diagnostico", "Mostra na Atividade que contas o painel vê no log do Fortnite."),
             ("Abrir a pasta dos ficheiros", "", "pasta", "A pasta com o rastreador e o elementais.json."),

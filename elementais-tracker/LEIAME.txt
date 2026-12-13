@@ -400,3 +400,10 @@ NOVIDADES DA v1.22.1
 NOVIDADES DA v1.22.2
 - Separador Captura: no modo ecrã já não mostra o ecrã inteiro (outras janelas); a imagem em direto
   só aparece com placa de captura. As extrações guardadas no modo ecrã ficam só com a faixa do aviso.
+
+
+NOVIDADES DA v1.22.3
+- Placa de captura em até 4K a 60 fps sem travar: o rastreador pede à placa 4K60 e, se ela não suportar,
+  desce sozinho (4K30, 1080p60, 1080p30). Só descodifica ~12 imagens por segundo, por isso não pesa.
+- Definições > "Qualidade da placa": Automático, 4K 60, 1080p 60 ou 1080p 30.
+- Nota: o 4K60 depende da placa e do cabo USB (muitas só fazem 4K em passagem, não no PC).
