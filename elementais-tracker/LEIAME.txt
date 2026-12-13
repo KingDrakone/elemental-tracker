@@ -473,3 +473,10 @@ NOVIDADES DA v1.24.2
 NOVIDADES DA v1.24.3
 - Corrigido: a aba Coleção ficava em branco depois de abrir a aba Captura algumas vezes (as ligações de vídeo
   ficavam abertas e bloqueavam a página). Agora cada vídeo novo fecha o anterior e o separador fecha-o ao sair.
+
+
+NOVIDADES DA v1.24.4
+- Corrigido: a aba Captura abria já rolada para baixo (herdava a posição da aba anterior) e a imagem ficava escondida.
+- Quando não há imagem, diz o motivo: fonte em "Ecrã do PC" (escolhe a placa em Preferências > Dispositivo),
+  rastreador desligado, ou placa sem imagem.
+- Nota: as extrações antigas feitas no modo ecrã mostram o ecrã inteiro. Para as apagar, apaga a pasta "capturas".
