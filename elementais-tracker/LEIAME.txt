@@ -395,3 +395,8 @@ NOVIDADES DA v1.22.1
 - Reconhecimento do aviso "NOVO - FOI PARA A COLEÇÃO" melhorado em capturas pequenas
   (ex.: 1456x819): o ícone só é procurado ao centro do aviso e são comparados mais candidatos.
   Em capturas grandes (2560x1440) continua a reconhecer como antes.
+
+
+NOVIDADES DA v1.22.2
+- Separador Captura: no modo ecrã já não mostra o ecrã inteiro (outras janelas); a imagem em direto
+  só aparece com placa de captura. As extrações guardadas no modo ecrã ficam só com a faixa do aviso.

@@ -330,6 +330,9 @@ def guardar_captura(frame, texto, coroa=False):
     try:
         os.makedirs(CAPT_DIR, exist_ok=True)
         nome = time.strftime("%Y%m%d-%H%M%S") + ("_x1" if coroa else "") + ".jpg"
+        if not str(CAPTURA.get("fonte", "")).startswith("placa"):      # modo ecrã: guarda só a faixa do aviso (sem outras janelas)
+            h, w = frame.shape[:2]
+            frame = frame[int(.03 * h):int(.30 * h), int(.25 * w):int(.75 * w)]
         with open(os.path.join(CAPT_DIR, nome), "wb") as f:
             f.write(_jpg(frame, 1280, 80))
         lst = lista_capturas()
@@ -974,9 +977,12 @@ class Rastreio:
                                 continue
                             self._frame = frame
                             if time.time() - CAPTURA["t"] > 0.6:
-                                CAPTURA["jpg"] = _jpg(frame, 640, 65)
                                 CAPTURA["t"] = time.time()
-                                CAPTURA["fonte"] = ("placa %d" % self.camara) if self.camara else ("monitor %d" % self.monitor)
+                                if self.camara:           # pré-visualização só da placa de captura; o ecrã inteiro mostraria outras janelas
+                                    CAPTURA["jpg"] = _jpg(frame, 640, 65)
+                                    CAPTURA["fonte"] = "placa %d" % self.camara
+                                else:
+                                    CAPTURA["fonte"] = "monitor %d (sem pré-visualização)" % self.monitor
                             espera = self.intervalo
                             x1_agora = x1_dominado(frame)
                             if x1_agora and time.time() - x1_visto <= 6:
