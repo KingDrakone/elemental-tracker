@@ -428,3 +428,9 @@ NOVIDADES DA v1.22.6
   o texto "FOI PARA A COLEÇÃO" (forma exata das letras); menus, cenas de jogo ou legendas parecidas já não contam.
   E, quando há dúvida, pede mais certeza antes de aceitar.
 - Nota: o texto é o do jogo em português. Se o jogo estiver noutro idioma, diz-me para acrescentar.
+
+
+NOVIDADES DA v1.22.7
+- Jogo em inglês (ou outro idioma): o rastreador não reconhece o texto do aviso, por isso aceita só quando um único
+  frame é muito certo (sem votação). Funciona, mas é mais exigente. Para ficar ao nível do português, envia uma
+  captura do aviso em inglês ("NEW" + texto por baixo) e o texto é acrescentado.

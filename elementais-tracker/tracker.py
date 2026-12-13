@@ -74,6 +74,7 @@ def aviso_visivel(frame):
 
 
 _AV = {}
+ULT = {"texto": True}
 
 
 def texto_aviso(frame):
@@ -188,8 +189,11 @@ def pontuar(zona, refs, escalas, angulos):
 
 def pontuacoes(frame, refs, forcar=False):
     """{id: pontuação} dos elementais para o aviso no ecrã (None se não há aviso)."""
-    if not forcar and not (aviso_visivel(frame) and texto_aviso(frame)):
-        return None
+    if not forcar:
+        if not aviso_visivel(frame):
+            return None
+        # texto em português confirmado = pode votar com vários frames; noutro idioma (inglês...) só aceita um frame muito certo
+        ULT["texto"] = texto_aviso(frame)
     h, w = frame.shape[:2]
     zona = frame[int(.085 * h):int(.185 * h), int(.465 * w):int(.535 * w)]
     s0 = ESCALA_BASE * w / 2560
@@ -1159,6 +1163,8 @@ class Rastreio:
                                     visto = time.time()      # o aviso dura uns segundos: conta uma só vez
                                     aceitar(*r)
                                     votos, melhor_frame = [], None
+                                elif not ULT["texto"]:
+                                    pass                    # texto do aviso não confirmado (outro idioma?): sem votos, só um frame muito certo
                                 else:
                                     ordem = sorted(pts, key=lambda k: -pts[k])
                                     votos.append((ordem[0], pts[ordem[0]], pts[ordem[0]] - pts[ordem[1]]))
