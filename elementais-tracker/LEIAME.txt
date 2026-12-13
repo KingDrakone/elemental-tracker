@@ -480,3 +480,10 @@ NOVIDADES DA v1.24.4
 - Quando não há imagem, diz o motivo: fonte em "Ecrã do PC" (escolhe a placa em Preferências > Dispositivo),
   rastreador desligado, ou placa sem imagem.
 - Nota: as extrações antigas feitas no modo ecrã mostram o ecrã inteiro. Para as apagar, apaga a pasta "capturas".
+
+
+NOVIDADES DA v1.24.5
+- Pré-visualização e gravação passam a pedir uma imagem de cada vez (em vez de um vídeo contínuo). Já não ocupam
+  ligações do programa, por isso a Coleção e os valores da aba Captura deixam de ficar em branco.
+- Se o painel perder a ligação ao programa, a aba Captura mostra o erro no campo "Estado".
+- O URL para o OBS (Fonte de navegador) continua a funcionar como vídeo contínuo.

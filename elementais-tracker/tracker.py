@@ -854,7 +854,11 @@ class Servidor(BaseHTTPRequestHandler):
                 self.send_error(403)
                 return
             if p == "/painel/captura.jpg":
-                dados, tipo = CAPTURA["jpg"], "image/jpeg"
+                CAPTURA["ver"] = time.time()                 # alguém está a ver: a placa lê à velocidade máxima
+                fn = CAPTURA.get("ler")
+                fr = fn() if (fn and str(CAPTURA.get("fonte", "")).startswith("placa")) else None
+                hd = "hd=1" in self.path
+                dados, tipo = (_jpg(fr, 1920 if hd else 1280, 85 if hd else 72) if fr is not None else b""), "image/jpeg"
             elif p == "/painel/capturas":
                 dados, tipo = json.dumps({"lista": lista_capturas()[::-1], "fonte": CAPTURA["fonte"],
                                           "viva": time.time() - CAPTURA["t"] < 5, **estado_captura()}).encode(), TIPOS[".json"]
