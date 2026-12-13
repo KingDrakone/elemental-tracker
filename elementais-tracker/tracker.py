@@ -351,287 +351,7 @@ CONFIG = config.CAMINHO
 ThreadingHTTPServer.request_queue_size = 128      # o padrão (5) faz o Windows atrasar pedidos quando há muitos seguidos
 ThreadingHTTPServER_daemon = True
 PORTA = 8765
-CAPT_DIR = os.path.join(AQUI, "capturas")
 PLACA_MODO = 0          # 0 automático (4K60 → 1080p30) | 1 4K60 | 2 1080p60 | 3 1080p30 (vem das definições)
-CAPTURA = {"jpg": b"", "t": 0.0, "fonte": ""}        # última imagem lida (ecrã ou placa de captura), em JPEG pequeno
-CAPT_MAX = 60
-
-
-def _jpg(frame, largura, q):
-    h, w = frame.shape[:2]
-    if w > largura:
-        frame = cv2.resize(frame, (largura, int(h * largura / w)), interpolation=cv2.INTER_AREA)
-    ok, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, q])
-    return buf.tobytes() if ok else b""
-
-
-def guardar_captura(frame, texto, coroa=False):
-    """Guarda a imagem do momento em que um elemental foi extraído (para ver no separador Captura do painel)."""
-    try:
-        os.makedirs(CAPT_DIR, exist_ok=True)
-        nome = time.strftime("%Y%m%d-%H%M%S") + ("_x1" if coroa else "") + ".jpg"
-        if not str(CAPTURA.get("fonte", "")).startswith("placa"):      # modo ecrã: guarda só a faixa do aviso (sem outras janelas)
-            h, w = frame.shape[:2]
-            frame = frame[int(.03 * h):int(.30 * h), int(.25 * w):int(.75 * w)]
-        with open(os.path.join(CAPT_DIR, nome), "wb") as f:
-            f.write(_jpg(frame, 1280, 80))
-        lst = lista_capturas()
-        lst.append({"f": nome, "t": time.time(), "n": texto, "x1": bool(coroa)})
-        for velho in lst[:-CAPT_MAX]:
-            try:
-                os.remove(os.path.join(CAPT_DIR, velho["f"]))
-            except OSError:
-                pass
-        perfis.escrever_atomico(os.path.join(CAPT_DIR, "lista.json"), lst[-CAPT_MAX:], indent=None)
-    except Exception:
-        pass
-
-
-def lista_capturas():
-    try:
-        with open(os.path.join(CAPT_DIR, "lista.json"), encoding="utf-8") as f:
-            r = json.load(f)
-        return r if isinstance(r, list) else []
-    except Exception:
-        return []
-
-
-DISP = {"lista": None, "ocupado": False}
-
-
-def _nomes_dispositivos():
-    """Nomes das câmaras/placas de captura, pela mesma ordem do DirectShow (a ordem em que o OpenCV as abre)."""
-    nomes = None
-    if sys.platform == "win32":
-        try:
-            try:
-                from pygrabber.dshow_graph import FilterGraph
-            except ImportError:
-                subprocess.run([sys.executable, "-m", "pip", "install", "pygrabber"], capture_output=True, timeout=240,
-                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-                import importlib
-                importlib.invalidate_caches()
-                from pygrabber.dshow_graph import FilterGraph
-            try:
-                import comtypes
-                comtypes.CoInitialize()
-            except Exception:
-                pass
-            nomes = list(FilterGraph().get_input_devices())
-        except Exception:
-            nomes = None
-        if nomes is None:
-            try:
-                r = subprocess.run(["powershell", "-NoProfile", "-Command",
-                                    "Get-CimInstance Win32_PnPEntity | Where-Object { $_.PNPClass -in 'Camera','Image' -and $_.Present } | ForEach-Object { $_.Name }"],
-                                   capture_output=True, text=True, timeout=25, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-                nomes = [l.strip() for l in r.stdout.splitlines() if l.strip()]
-            except Exception:
-                nomes = None
-    if not nomes:
-        nomes = []
-        for i in range(6):                              # sem nomes: só diz quais abrem
-            try:
-                c = cv2.VideoCapture(i)
-                if c.isOpened():
-                    nomes.append("Dispositivo %d" % (i + 1))
-                c.release()
-            except Exception:
-                pass
-    return nomes
-
-
-def _procurar_disp():
-    DISP["ocupado"] = True
-    try:
-        DISP["lista"] = _nomes_dispositivos()
-    finally:
-        DISP["ocupado"] = False
-
-
-PASTA_FOTOS = os.path.join(CAPT_DIR, "fotos")
-PASTA_VIDEOS = os.path.join(CAPT_DIR, "videos")
-GRAV = {"on": False, "t0": 0.0, "arq": "", "parar": threading.Event(), "th": None}
-
-
-def _escrever_ficheiro(caminho, dados):
-    os.makedirs(os.path.dirname(caminho), exist_ok=True)
-    with open(caminho, "wb") as f:
-        f.write(dados)
-
-
-def tirar_foto():
-    """Guarda a imagem atual da placa (PNG, tamanho original) em capturas/fotos. Devolve o nome do ficheiro ou None."""
-    fn = CAPTURA.get("ler")
-    fr = fn() if fn else None
-    if fr is None or not str(CAPTURA.get("fonte", "")).startswith("placa"):
-        return None
-    ok, buf = cv2.imencode(".png", fr)
-    if not ok:
-        return None
-    nome = "foto_" + time.strftime("%Y%m%d-%H%M%S") + ".png"
-    _escrever_ficheiro(os.path.join(PASTA_FOTOS, nome), buf.tobytes())
-    return nome
-
-
-def _gravar_loop(altura):
-    """Grava a imagem da placa em MP4 (sem áudio), em tempo real: repete o último frame se a placa atrasar."""
-    fn = CAPTURA.get("ler")
-    writer, escritos, t0 = None, 0, time.time()
-    caminho = os.path.join(PASTA_VIDEOS, GRAV["arq"])
-    try:
-        os.makedirs(PASTA_VIDEOS, exist_ok=True)
-        while not GRAV["parar"].is_set():
-            CAPTURA["ver"] = time.time()                 # pede à placa a velocidade máxima enquanto grava
-            fr = fn() if fn else None
-            if fr is not None:
-                h, w = fr.shape[:2]
-                nh = min(altura, h)
-                nw = int(w * nh / h) // 2 * 2
-                if (nw, nh) != (w, h):
-                    fr = cv2.resize(fr, (nw, nh), interpolation=cv2.INTER_AREA)
-                if writer is None:
-                    writer = cv2.VideoWriter(caminho, cv2.VideoWriter_fourcc(*"mp4v"), 30.0, (nw, nh))
-                    if not writer.isOpened():
-                        GRAV["on"] = False
-                        return
-                alvo = int((time.time() - t0) * 30)
-                while escritos < max(alvo, 1):
-                    writer.write(fr)
-                    escritos += 1
-            GRAV["parar"].wait(0.012)
-    finally:
-        if writer is not None:
-            writer.release()
-        GRAV["on"] = False
-
-
-def gravar(ligar, altura=1080):
-    if ligar and not GRAV["on"]:
-        if not str(CAPTURA.get("fonte", "")).startswith("placa"):
-            return False
-        GRAV.update(on=True, t0=time.time(), arq="video_" + time.strftime("%Y%m%d-%H%M%S") + ".mp4")
-        GRAV["parar"] = threading.Event()
-        GRAV["th"] = threading.Thread(target=_gravar_loop, args=(int(altura),), daemon=True)
-        GRAV["th"].start()
-        return True
-    if not ligar and GRAV["on"]:
-        GRAV["parar"].set()
-        if GRAV["th"] is not None:
-            GRAV["th"].join(timeout=5)
-        GRAV["on"] = False
-    return True
-
-
-STREAMS = {}
-JPG_CACHE = {}
-VCAM = {"on": False, "th": None, "parar": threading.Event(), "erro": "", "nome": "", "a_instalar": False}
-
-
-def _importar_vcam():
-    try:
-        import pyvirtualcam
-        return pyvirtualcam
-    except ImportError:
-        pass
-    VCAM["a_instalar"] = True
-    try:                                              # instala sozinho (precisa de internet, só da primeira vez)
-        subprocess.run([sys.executable, "-m", "pip", "install", "pyvirtualcam"], capture_output=True, timeout=240,
-                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        import importlib
-        importlib.invalidate_caches()
-        import pyvirtualcam
-        return pyvirtualcam
-    except Exception:
-        return None
-    finally:
-        VCAM["a_instalar"] = False
-
-
-def _vcam_loop(parar):
-    """Câmara virtual: reenvia a imagem da placa (1920x1080, 30 fps) para outros programas (OBS, Discord, Zoom...)."""
-    pvc = _importar_vcam()
-    if pvc is None:
-        VCAM.update(on=False, erro="Não consegui instalar o pyvirtualcam. Abre a Linha de Comandos e corre: pip install pyvirtualcam")
-        return
-    W, H, F = 1920, 1080, 30
-    try:
-        with pvc.Camera(width=W, height=H, fps=F, fmt=pvc.PixelFormat.BGR) as cam:
-            VCAM.update(nome=str(cam.device), erro="")
-            ultimo = np.zeros((H, W, 3), np.uint8)
-            while not parar.is_set():
-                CAPTURA["ver"] = time.time()                # pede à placa a velocidade máxima
-                fn = CAPTURA.get("ler")
-                fr = fn() if fn else None
-                if fr is not None:
-                    if fr.shape[1] != W or fr.shape[0] != H:
-                        fr = cv2.resize(fr, (W, H), interpolation=cv2.INTER_AREA)
-                    ultimo = fr
-                cam.send(ultimo)
-                cam.sleep_until_next_frame()
-    except Exception as e:
-        VCAM["erro"] = ("Não consegui abrir a câmara virtual: %s. Instala o OBS Studio (traz a câmara virtual) e fecha a 'Câmara Virtual' do próprio OBS." % e)[:300]
-    finally:
-        VCAM.update(on=False, nome="")
-
-
-def vcam(ligar):
-    if ligar and not VCAM["on"]:
-        VCAM.update(on=True, erro="")
-        VCAM["parar"] = threading.Event()
-        VCAM["th"] = threading.Thread(target=_vcam_loop, args=(VCAM["parar"],), daemon=True)
-        VCAM["th"].start()
-    elif not ligar and VCAM["on"]:
-        VCAM["parar"].set()
-        if VCAM["th"] is not None:
-            VCAM["th"].join(timeout=4)
-        VCAM.update(on=False, nome="")
-    return VCAM["on"]
-
-
-def abrir_pasta_capt(qual):
-    pasta = PASTA_VIDEOS if qual == "videos" else PASTA_FOTOS
-    os.makedirs(pasta, exist_ok=True)
-    try:
-        if os.name == "nt":
-            os.startfile(pasta)
-        else:
-            subprocess.Popen(["xdg-open", pasta])
-    except Exception:
-        pass
-
-
-def acao_captura(d):
-    """Pedidos do separador Captura do painel: foto, gravar, abrir pasta."""
-    c = d.get("cap")
-    if c == "foto":
-        n = tirar_foto()
-        return {"ok": bool(n), "ficheiro": n}
-    if c == "gravar":
-        ok = gravar(bool(d.get("on")), 720 if int(d.get("alt", 1080)) == 720 else 1080)
-        return {"ok": ok, "gravando": GRAV["on"]}
-    if c == "procurar":
-        DISP["lista"] = None
-        return {"ok": True}
-    if c == "vcam":
-        vcam(bool(d.get("on")))
-        return {"ok": True, "vcam": VCAM["on"]}
-    if c == "pasta":
-        abrir_pasta_capt(d.get("qual"))
-        return {"ok": True}
-    return {"ok": False}
-
-
-def estado_captura():
-    try:
-        livre = shutil.disk_usage(os.path.dirname(CAPT_DIR)).free / 1e9
-    except Exception:
-        livre = 0
-    if DISP["lista"] is None and not DISP["ocupado"]:
-        threading.Thread(target=_procurar_disp, daemon=True).start()
-    return {"dispositivos": DISP["lista"], "msg": CAPTURA.get("msg", ""), "res": CAPTURA.get("res"), "fps": CAPTURA.get("fps", 0), "grav": GRAV["on"],
-            "grav_s": int(time.time() - GRAV["t0"]) if GRAV["on"] else 0, "arq": GRAV["arq"] if GRAV["on"] else "",
-            "vcam": VCAM["on"], "vcam_nome": VCAM["nome"], "vcam_erro": VCAM["erro"], "vcam_inst": VCAM["a_instalar"], "livre": round(livre, 1), "pasta_fotos": PASTA_FOTOS, "pasta_videos": PASTA_VIDEOS}
 
 
 PAINEL = None            # o painel (iniciar.py) regista-se aqui: estado_web() e acao_web()
@@ -753,30 +473,6 @@ class Servidor(BaseHTTPRequestHandler):
         if self._remoto() and rota in ("/fechar", "/config", "/painel/acao"):
             self.send_error(403)         # o celular só troca as marcações; não mexe nas definições do PC
             return
-        if rota == "/painel/video/parte":
-            import re as _re
-            try:
-                nome = (self.path.split("f=")[1].split("&")[0]) if "f=" in self.path else ""
-                if not self._so_local() or not _re.match(r"^video_[0-9-]{15}\.(mp4|webm)$", nome):
-                    self._json({"erro": "recusado"}, 403)
-                    return
-                n = int(self.headers.get("Content-Length", 0))
-                if n <= 0 or n > 64 * 1024 * 1024:
-                    self._json({"erro": "tamanho"}, 400)
-                    return
-                os.makedirs(PASTA_VIDEOS, exist_ok=True)
-                resto = n
-                with open(os.path.join(PASTA_VIDEOS, nome), "ab") as f:
-                    while resto > 0:
-                        b = self.rfile.read(min(1 << 20, resto))
-                        if not b:
-                            break
-                        f.write(b)
-                        resto -= len(b)
-                self._json({"ok": True})
-            except Exception:
-                self._json({"erro": "falhou"}, 500)
-            return
         if rota == "/painel/acao":
             if not self._so_local() or PAINEL is None:
                 self._json({"erro": "recusado"}, 403)
@@ -875,76 +571,8 @@ class Servidor(BaseHTTPRequestHandler):
         self.send_header("Content-Length", "0")
         self.end_headers()
 
-    def _stream_captura(self, hd=False):
-        """Imagem em direto da placa como vídeo MJPEG (~30 fps) para o separador Captura."""
-        self.send_response(200)
-        self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        kind = "ext"
-        if "k=" in self.path:
-            kind = self.path.split("k=")[1].split("&")[0][:8] or "ext"
-        chave = (self.client_address[0], kind)
-        STREAMS[chave] = STREAMS.get(chave, 0) + 1          # um stream novo do mesmo tipo fecha o antigo (evita encher as ligações do navegador)
-        meu = STREAMS[chave]
-        try:
-            while STREAMS.get(chave) == meu:
-                CAPTURA["ver"] = time.time()
-                fn = CAPTURA.get("ler")
-                fr = fn() if fn else None
-                if fr is None or not str(CAPTURA.get("fonte", "")).startswith("placa"):
-                    time.sleep(0.3)
-                    if time.time() - CAPTURA["t"] > 10:
-                        return
-                    continue
-                jpg = _jpg(fr, 1920 if hd else 1280, 85 if hd else 72)
-                self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
-                time.sleep(0.03)
-        except Exception:
-            return
-
     def do_GET(self):
         p = self.path.split("?")[0]
-        if p == "/painel/captura.mjpg":
-            if not self._so_local():
-                self.send_error(403)
-                return
-            self._stream_captura(hd="hd=1" in self.path)
-            return
-        if p in ("/painel/captura.jpg", "/painel/capturas") or p.startswith("/painel/capturas/"):
-            if not self._so_local():
-                self.send_error(403)
-                return
-            if p == "/painel/captura.jpg":
-                CAPTURA["ver"] = time.time()                 # alguém está a ver: a placa lê à velocidade máxima
-                fn = CAPTURA.get("ler")
-                fr = fn() if (fn and str(CAPTURA.get("fonte", "")).startswith("placa")) else None
-                hd = "hd=1" in self.path
-                ch = JPG_CACHE.setdefault(hd, [0.0, b""])
-                if fr is not None and time.time() - ch[0] > 0.012:      # até ~60 imagens por segundo; se vários pedidos coincidirem, reaproveita a mesma
-                    ch[1], ch[0] = _jpg(fr, 1920 if hd else 1280, 85 if hd else 72), time.time()
-                dados, tipo = (ch[1] if fr is not None else b""), "image/jpeg"
-            elif p == "/painel/capturas":
-                dados, tipo = json.dumps({"lista": lista_capturas()[::-1], "fonte": CAPTURA["fonte"],
-                                          "viva": time.time() - CAPTURA["t"] < 5, **estado_captura()}).encode(), TIPOS[".json"]
-            else:
-                nome = os.path.basename(p)
-                try:
-                    with open(os.path.join(CAPT_DIR, nome), "rb") as fh:
-                        dados, tipo = fh.read(), "image/jpeg"
-                except OSError:
-                    self.send_error(404)
-                    return
-            if not dados:
-                self.send_error(404)
-                return
-            self.send_response(200)
-            self.send_header("Content-Type", tipo)
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", str(len(dados)))
-            self.end_headers()
-            self.wfile.write(dados)
-            return
         if p in ("/painel", "/painel/estado"):
             if not self._so_local() or PAINEL is None:
                 self.send_error(403)
@@ -1110,10 +738,8 @@ class FonteImagem:
         self._th = None
         self._reaberto = 0.0
         self._bom = None
-        self._n, self._n_t = 0, time.time()
 
     def _av(self, txt):
-        CAPTURA["msg"] = txt                    # o separador Captura mostra o último motivo
         self.aviso(txt)
 
     def __enter__(self):
@@ -1216,21 +842,15 @@ class FonteImagem:
                 if not self._abrir_camara():
                     self._fim.wait(3.0)
                     continue
-            lim = 0.0 if time.time() - CAPTURA.get("ver", 0) < 3 else 0.08       # com a imagem em direto aberta lê todas as imagens da placa (sem atraso)
+            lim = 0.08
             # grab() é barato (só tira a imagem da placa); só descodifica (retrieve) ~12 vezes por segundo, mesmo em 4K60
             ok = self.cap.grab()
-            if ok:
-                self._n += 1
-                if time.time() - self._n_t >= 1.0:
-                    CAPTURA["fps"] = round(self._n / (time.time() - self._n_t))
-                    self._n, self._n_t = 0, time.time()
             if ok and time.time() - self._ult_t < lim:
                 falhas = 0
                 continue
             fr = self.cap.retrieve()[1] if ok else None
             if ok and fr is not None:
                 falhas = 0
-                CAPTURA["res"] = [int(fr.shape[1]), int(fr.shape[0])]
                 if fr.shape[1] > 2560:              # 4K: o reconhecimento trabalha a 2560 de largura (igual, mas mais leve)
                     fr = cv2.resize(fr, (2560, int(fr.shape[0] * 2560 / fr.shape[1])), interpolation=cv2.INTER_AREA)
                 with self._lock:
@@ -1315,8 +935,6 @@ class Rastreio:
                     return
                 guardar(ler_estado(), None, None, None, _extra_valido(ex))
                 self.aviso("%s %s: n.º %d (confiança %.2f)" % (nome, "X1 DOMINADO" if coroa else "novo", idx + 1, c))
-                if self._frame is not None:
-                    guardar_captura(self._frame, "%s n.º %d" % (nome, idx + 1), coroa)
                 notificar("X1 dominado!" if coroa else "Elemental novo!", "%s n.º %d" % (nome, idx + 1))
 
             def aceitar(i, c):
@@ -1328,8 +946,6 @@ class Rastreio:
                         inf.append(i - 100)
                         guardar(ler_estado(), None, inf)
                         self.aviso("Novo elemental Infinito: n.º %02d (confiança %.2f)  total %d/%d" % (i - 100, c, len(inf), dados.TOTAL_INF))
-                        if self._frame is not None:
-                            guardar_captura(self._frame, dados.descricao_inf(i - 101))
                         notificar("Elemental novo!", "%s  (%d/%d)" % (dados.descricao_inf(i - 101), len(inf), dados.TOTAL_INF))
                     else:
                         self.aviso("Elemental Infinito n.º %02d já estava guardado." % (i - 100))
@@ -1340,8 +956,6 @@ class Rastreio:
                     guardar(ordem)
                     self.aviso("Novo elemental: n.º %02d (confiança %.2f)  total %d/%d"
                                % (i, c, len(ordem), TOTAL - len(IGNORAR)))
-                    if self._frame is not None:
-                        guardar_captura(self._frame, dados.descricao(i - 1))
                     try:
                         notificar("Elemental novo!", "%s  (%d/%d)" % (dados.descricao(i - 1), len(ordem), TOTAL - len(IGNORAR)))
                     except Exception:
@@ -1362,8 +976,6 @@ class Rastreio:
                         inf.append(i - 100)
                     guardar(ler_estado(), None, inf, idm)
                     self.aviso("X1 DOMINADO (Infinito): n.º %02d recebeu a coroa (confiança %.2f)" % (i - 100, c))
-                    if self._frame is not None:
-                        guardar_captura(self._frame, dados.descricao_inf(i - 101), True)
                     notificar("X1 dominado!", dados.descricao_inf(i - 101))
                     return
                 ordem = ler_estado()
@@ -1376,8 +988,6 @@ class Rastreio:
                     ordem.append(i)
                 guardar(ordem, dom)
                 self.aviso("X1 DOMINADO: elemental n.º %02d recebeu a coroa (confiança %.2f)  coroas %d" % (i, c, len(dom)))
-                if self._frame is not None:
-                    guardar_captura(self._frame, dados.descricao(i - 1), True)
                 try:
                     notificar("X1 dominado!", dados.descricao(i - 1))
                 except Exception:
@@ -1393,14 +1003,6 @@ class Rastreio:
                                 self._parar.wait(1.0)
                                 continue
                             self._frame = frame
-                            CAPTURA["ler"] = sct.ler
-                            if time.time() - CAPTURA["t"] > 0.6:
-                                CAPTURA["t"] = time.time()
-                                if self.camara:           # pré-visualização só da placa de captura; o ecrã inteiro mostraria outras janelas
-                                    CAPTURA["jpg"] = _jpg(frame, 640, 65)
-                                    CAPTURA["fonte"] = "placa %d" % self.camara
-                                else:
-                                    CAPTURA["fonte"] = "monitor %d (sem pré-visualização)" % self.monitor
                             espera = self.intervalo
                             x1_agora = x1_dominado(frame)
                             if x1_agora and time.time() - x1_visto <= 6:

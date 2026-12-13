@@ -525,3 +525,9 @@ NOVIDADES DA v1.25.3
 - O reconhecimento do aviso "NOVO - FOI PARA A COLEÇÃO" volta a funcionar como na v1.22.1 (a verificação extra do texto,
   acrescentada depois, estava a recusar avisos verdadeiros e passou a estar DESLIGADA por defeito).
 - Se voltarem a contar elementais sozinhos, liga em Definições > "Verificar o texto do aviso (menos falsos)".
+
+
+NOVIDADES DA v1.26.0
+- Removida a aba Captura e tudo o que lhe pertencia: pré-visualização, gravação de vídeo/áudio, fotos, câmara virtual e galeria.
+- O reconhecimento pela placa de captura continua: Definições > Fonte da imagem e Qualidade da placa.
+- A pasta "capturas" antiga já não é usada; podes apagá-la.

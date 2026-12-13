@@ -118,25 +118,6 @@ button:focus-visible,.tab:focus-visible,.sel:focus-visible,a:focus-visible{outli
 @keyframes spBar{to{width:100%}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash,#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash{animation:spOut .3s ease .6s forwards!important}}
-.cu{flex:0 0 auto;width:100%;max-width:1100px;margin:0 auto 18px;background:#1b1b1f;border:1px solid #34343b;border-radius:10px;overflow:hidden;color:#cfcfd6;font:13px/1.4 var(--body);position:relative}
-.cu .gr{flex:1}.cu-top,.cu-bar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#141417}.cu-top{border-bottom:1px solid #2b2b31;justify-content:flex-start;font-size:12.5px;color:#a9a9b2}.cu-top b{color:#e9e9ee;font-weight:600}.cu-top .sep{width:1px;height:14px;background:#3a3a42}
-.cu-bar{border-top:1px solid #2b2b31;padding:10px 14px;flex-wrap:wrap}.cu-game{color:#d8d8de;font-weight:600}
-.cu-view{background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;max-height:calc(100vh - 345px);min-height:220px;margin:0 auto}.cu-view img,.cu-view canvas{width:100%;height:100%;object-fit:contain;background:#000;border:0;border-radius:0;margin:0;max-height:none;max-width:none}.cu-no{max-width:520px;text-align:center;color:#8d8d97;padding:20px;font-size:13px}
-.cu-ib{background:transparent;border:1px solid transparent;color:#cfcfd6;border-radius:6px;min-width:34px;min-height:34px;font-size:16px;cursor:pointer}.cu-ib:hover{background:#2a2a31;border-color:#3a3a42}.cu-ib.on{color:#6ee08c}
-.cu-rec{width:34px;height:34px;border-radius:50%;border:2px solid #7a2a2a;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}.cu-rec i{width:16px;height:16px;border-radius:50%;background:#d03a3a;display:block;transition:all .15s}.cu-rec.on i{border-radius:3px;width:14px;height:14px;animation:cuPulse 1s infinite}@keyframes cuPulse{50%{opacity:.45}}
-#cuT{font:600 16px var(--body);letter-spacing:.04em;color:#e9e9ee;min-width:78px}
-.cu-meter{display:inline-block;width:80px;height:8px;background:#0c0c0f;border:1px solid #34343b;border-radius:4px;overflow:hidden;vertical-align:middle}.cu-meter.wide{width:260px}.cu-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ecf6e,#e7d24a 70%,#e24a4a);transition:width .06s linear}
-#cuVol{width:110px;accent-color:#cfcfd6}.cu-msg{min-height:18px;padding:0 14px 8px;color:#9ad8aa;font-size:12px}
-.cu-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}.cu-dlg{background:#222226;border:1px solid #3c3c44;border-radius:8px;width:min(680px,100%);max-height:92%;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.6)}
-.cu-dh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#2c2c31;border-bottom:1px solid #3c3c44;color:#e9e9ee}
-.cu-tabs{display:flex;gap:2px;padding:10px 14px 0;border-bottom:1px solid #3c3c44}.cu-tabs button{background:#1b1b1f;color:#a9a9b2;border:1px solid #3c3c44;border-bottom:0;border-radius:6px 6px 0 0;padding:6px 16px;cursor:pointer;font:600 13px var(--body)}.cu-tabs button.on{background:#34343b;color:#fff}
-.cu-pg{padding:18px 22px;display:flex;flex-direction:column;gap:14px}.cu-pg label{display:flex;align-items:center;justify-content:space-between;gap:14px}.cu-pg label.chk{justify-content:flex-start}.cu-pg input[type=range]{flex:1;max-width:340px;accent-color:#cfcfd6}.cu-pg output{width:36px;text-align:right;color:#a9a9b2}
-.cu-pg .sel{background:#141417;color:#e9e9ee;border-color:#44444c;min-width:240px}.cu-ro{display:flex;align-items:center;gap:12px;justify-content:space-between}.cu-ro span:first-child{color:#a9a9b2}.cu-ro code{flex:1;font-size:11.5px;color:#cfcfd6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}.cu-nt{color:#8d8d97;font-size:12px;margin:4px 0 0}
-.cu-df{display:flex;gap:10px;padding:12px 14px;border-top:1px solid #3c3c44}
-#cuVst{flex:1;text-align:right;color:#a9a9b2;font-size:12px}#cuVst.err{color:#ff9b8a}.cu-pg code#cuObs{direction:ltr}
-.cu:fullscreen{max-width:none;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;height:100vh}.cu:fullscreen .cu-view{flex:1;max-height:none;aspect-ratio:auto;width:100%}
-@media (max-width:640px){.cu-meter.wide{width:140px}.cu-pg label{flex-direction:column;align-items:flex-start}}
-.capbox img{width:100%;max-width:960px;max-height:62vh;object-fit:contain;background:#000;border-radius:10px;border:1px solid var(--gold);display:block;margin:0 auto 6px}[hidden]{display:none!important}.cgal{flex:0 0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}figure.cap{margin:0;cursor:pointer;border:1px solid var(--gold);border-radius:10px;overflow:hidden;background:rgba(0,0,0,.25)}figure.cap img{width:100%;display:block}figure.cap figcaption{padding:8px 10px;display:flex;flex-direction:column;gap:2px}figure.cap small{color:var(--muted)}.x1{color:#ffd166;font-weight:700;font-size:.8em}.novo{color:#62ff83;font-weight:700;font-size:.8em}
 </style></head><body>
 <div id="splash" aria-hidden="true"><div class="ic"><img alt="" src="data:image/webp;base64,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"></div><h1>Elementais</h1><p>Fortnite</p><div class="bar"><i></i></div></div>
 <script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.remove()},2400)</script>
@@ -154,14 +135,14 @@ button:focus-visible,.tab:focus-visible,.sel:focus-visible,a:focus-visible{outli
 <div class="off-msg" id="off"><div><h2>Painel fechado</h2><p>O tracker foi fechado (ou o Fortnite fechou). Já podes fechar esta janela.</p></div></div>
 <script>
 var TX={
-pt:{tabs:['Início','Coleção','Captura','Definições','Ajuda'],cap:'Captura',capLive:'Imagem em direto',capNo:'Sem imagem em direto. A pré-visualização só aparece com placa de captura (no modo ecrã não mostra o ecrã, para não expor outras janelas). Os elementais extraídos aparecem abaixo.',capEx:'Elementais extraídos',capNada:'Ainda nenhum elemental extraído.',capSrc:'Fonte',capX1:'X1 DOMINADO',capNovo:'EXTRAÍDO COMO NOVO · FOI PARA A COLEÇÃO',audT:'Áudio da placa de captura',audOn:'Ouvir',audOff:'Parar áudio',audVol:'Volume',audRef:'Procurar entradas',audNo:'Sem acesso ao áudio. Permite o microfone/entrada de áudio quando o Windows perguntar (a placa aparece como entrada de áudio).',audNone:'Nenhuma entrada de áudio encontrada.',audOk:'A tocar',titulo:'Elementais do Fortnite',conn:'A ligar…',wait:'À espera de um elemental novo',off:'Rastreador desligado',
+pt:{tabs:['Início','Coleção','Definições','Ajuda'],titulo:'Elementais do Fortnite',conn:'A ligar…',wait:'À espera de um elemental novo',off:'Rastreador desligado',
  hero:'Elementais desbloqueados',crow:'Coroas · X1 dominado',last:'Último elemental',pg:'Página (sincronização)',pgOn:'Ligada',pgOff:'À espera',ov:'Overlay no jogo',
  live:'Ao vivo',liveTx:'à espera de um elemental novo (NOVO — FOI PARA A COLEÇÃO) ou de um X1 DOMINADO',offTx:'liga-o em Definições',
  bPag:'Abrir a página dos Elementais',bHide:'Esconder o overlay',bShow:'Mostrar o overlay',bUnl:'Desbloquear para mover',bLock:'Bloquear o overlay',bProf:'Mudar de perfil',bObs:'Copiar o endereço do OBS',
  act:'Atividade',nada:'Ainda nada.',footProg:'Fechar esta janela fecha o programa (e o rastreador).',footCon:'Fechar esta janela não pára o rastreador (continua na janela de comandos).',
  reset:'Redefinir elementais',quit:'Sair',cReset:'Apagar todos os elementais deste perfil?',cQuit:'Fechar o tracker?',run:'Executar',
  noPag:'A página não está nesta pasta (pagina.html). Abre-a no navegador pelo botão do Início.',closed:'Painel fechado',closedTx:'O tracker foi fechado (ou o Fortnite fechou). Já podes fechar esta janela.',prof:'Perfil',code:'CÓDIGO NA LOJA: '},
-en:{tabs:['Home','Collection','Capture','Settings','Help'],cap:'Capture',capLive:'Live image',capNo:'No live image. The preview only shows with a capture card (not in screen mode, so other windows stay private). Extracted elementals appear below.',capEx:'Extracted elementals',capNada:'No elemental extracted yet.',capSrc:'Source',capX1:'X1 DOMINATED',capNovo:'EXTRACTED AS NEW · ADDED TO COLLECTION',audT:'Capture card audio',audOn:'Listen',audOff:'Stop audio',audVol:'Volume',audRef:'Find inputs',audNo:'No audio access. Allow the microphone / audio input when Windows asks (the capture card shows up as an audio input).',audNone:'No audio input found.',audOk:'Playing',titulo:'Fortnite Elementals',conn:'Connecting…',wait:'Waiting for a new elemental',off:'Tracker off',
+en:{tabs:['Home','Collection','Settings','Help'],titulo:'Fortnite Elementals',conn:'Connecting…',wait:'Waiting for a new elemental',off:'Tracker off',
  hero:'Unlocked elementals',crow:'Crowns · X1 dominated',last:'Last elemental',pg:'Page (sync)',pgOn:'Connected',pgOff:'Waiting',ov:'In-game overlay',
  live:'Live',liveTx:'waiting for a new elemental (NEW — ADDED TO COLLECTION) or an X1 DOMINATED',offTx:'turn it on in Settings',
  bPag:'Open the Elementals page',bHide:'Hide the overlay',bShow:'Show the overlay',bUnl:'Unlock to move',bLock:'Lock the overlay',bProf:'Switch profile',bObs:'Copy the OBS address',
@@ -205,180 +186,16 @@ function inicio(){
  +'<h2 class="pirate">'+x.act+'</h2><div class="panel log">'+(s.registo.length?s.registo.slice().reverse().map(function(r){return '<div class="'+esc(r.tipo)+'">'+(r.tipo==='ok'?'✔ ':r.tipo==='erro'?'! ':'<span class="t">['+esc(r.h)+']</span> ')+esc(r.t)+'</div>'}).join(''):'<span class="t">'+x.nada+'</span>')+'</div>'
  +'<div class="foot"><span>'+(s.programa?x.footProg:x.footCon)+'</span><span class="row"><button class="btn danger" data-a="reset">'+x.reset+'</button><button class="btn danger" data-a="sair">'+x.quit+'</button></span></div>';
 }
-var capSig='',capFonte='',CAPS={pausa:false,d:null,tab:0,gal:null};
-var CU={pt:{orig:'Origem',capt:'Captura',livre:'GB livres',prefs:'Preferências',tDev:'Dispositivo',tImg:'Imagem',tRec:'Gravação',tAud:'Áudio',game:'Fortnite · Elementais',foto:'Tirar foto',rec:'Gravar',recStop:'Parar gravação',pausa:'Pausar pré-visualização',play:'Retomar pré-visualização',ouvir:'Ouvir o áudio da placa',vol:'Volume',
- dDev:'Dispositivo de captura',dQual:'Qualidade da placa',dEnt:'Entrada de vídeo',dEst:'Estado',dNota:'EDID, intervalo de cores HDMI e firmware da placa mudam-se na app da própria placa (4K Capture Utility, etc.). Só um programa de cada vez pode usar a placa: fecha esse se a imagem não aparecer aqui.',
- src0:'Ecrã do PC (sem pré-visualização)',srcN:'Placa de captura ',q0:'Automático (até 4K 60)',q1:'4K 60 fps',q2:'1080p 60 fps',q3:'1080p 30 fps',ok:'A receber imagem',semImg:'Sem imagem',
- iBri:'Brilho',iCon:'Contraste',iSat:'Saturação',iHue:'Matiz',iNota:'Só muda a pré-visualização aqui; o reconhecimento dos elementais usa a imagem original.',reset:'Redefinir padrões',
- gFot:'Localização das fotos',gVid:'Localização dos vídeos',gAbr:'Abrir',gFmt:'Formato do vídeo',gNota:'Grava a 30 fps (MP4 ou WebM) com o áudio da entrada escolhida em Áudio, com o ganho que definires. A foto é PNG no tamanho original da placa.',
- aEnt:'Entrada de áudio',aGan:'Ganho de entrada',aNiv:'Nível de entrada',aMono:'Downmix mono',aMon:'Monitorar áudio (ouvir)',aOn:'Ligar',aOff:'Desligar',aRef:'Procurar',
- full:'Ecrã inteiro (F)',vc:'Câmara virtual',vcOn:'Ligar câmara virtual',vcOff:'Desligar câmara virtual',vcNota:'Mostra a imagem da placa noutros programas (OBS, Discord, Zoom...) como a câmara "OBS Virtual Camera". Precisa do OBS Studio instalado (traz o driver) e da "Câmara Virtual" do próprio OBS desligada. Instala o pyvirtualcam sozinha na primeira vez.',vcInst:'A instalar o componente da câmara virtual...',vcAct:'Ligada: ',obsU:'Fonte de navegador (OBS)',obsN:'No OBS: Fontes → + → Navegador → cola este URL (1920×1080). Funciona sem driver, mas não leva áudio.',copiar:'Copiar',copiado:'URL copiado.',fotoOk:'Foto guardada: ',fotoNo:'Sem imagem da placa para tirar foto.',recNo:'Liga o rastreador com uma placa de captura para gravar.',escPlaca:'Escolher a placa de captura',dProc:'Procurar dispositivos',dAuto:'Placa detetada e escolhida: ',dBusca:'A procurar dispositivos...',motivo:'Motivo: ',rzEcra:'Fonte atual: Ecrã do PC. Escolhe "Placa de captura 1" (ou 2, 3, 4) em Preferências → Dispositivo.',rzOff:'O rastreador está desligado. Liga-o no separador Início.',rzSem:'A placa de captura não está a enviar imagem. Vê a Atividade (separador Início) para saber o motivo; fecha o OBS ou o 4K Capture Utility se estiverem abertos.',audDica:'Escolhe aqui a entrada da PLACA (por exemplo "Game Capture Neo"), não o microfone. Com o microfone ouves-te a ti, não o jogo.',recNo2:'Esta janela não consegue gravar vídeo. Abre o painel no navegador (Chrome ou Edge).',vidOk:'Vídeo guardado: ',recSemAud:'A gravar sem áudio (não consegui abrir a entrada de áudio).',close:'Fechar',ok2:'OK'},
- en:{orig:'Source',capt:'Capture',livre:'GB free',prefs:'Preferences',tDev:'Device',tImg:'Image',tRec:'Recording',tAud:'Audio',game:'Fortnite · Elementals',foto:'Take photo',rec:'Record',recStop:'Stop recording',pausa:'Pause preview',play:'Resume preview',ouvir:'Listen to the card audio',vol:'Volume',
- dDev:'Capture device',dQual:'Card quality',dEnt:'Video input',dEst:'Status',dNota:'EDID, HDMI colour range and card firmware are changed in the card\'s own app (4K Capture Utility, etc.). Only one program at a time can use the card: close that one if no image shows here.',
- src0:'PC screen (no preview)',srcN:'Capture card ',q0:'Automatic (up to 4K 60)',q1:'4K 60 fps',q2:'1080p 60 fps',q3:'1080p 30 fps',ok:'Receiving image',semImg:'No image',
- iBri:'Brightness',iCon:'Contrast',iSat:'Saturation',iHue:'Hue',iNota:'Only changes the preview here; elemental recognition uses the original image.',reset:'Reset defaults',
- gFot:'Photos folder',gVid:'Videos folder',gAbr:'Open',gFmt:'Video format',gNota:'Records at 30 fps (MP4 or WebM) with the audio input chosen in Audio, with your gain. Photos are PNG at the card\'s original size.',
- aEnt:'Audio input',aGan:'Input gain',aNiv:'Input level',aMono:'Mono downmix',aMon:'Monitor audio (listen)',aOn:'Turn on',aOff:'Turn off',aRef:'Refresh',
- full:'Full screen (F)',vc:'Virtual camera',vcOn:'Turn virtual camera on',vcOff:'Turn virtual camera off',vcNota:'Shows the card image in other programs (OBS, Discord, Zoom...) as the "OBS Virtual Camera". Needs OBS Studio installed (it brings the driver) and OBS\'s own Virtual Camera off. Installs pyvirtualcam by itself the first time.',vcInst:'Installing the virtual camera component...',vcAct:'On: ',obsU:'Browser source (OBS)',obsN:'In OBS: Sources → + → Browser → paste this URL (1920×1080). Works with no driver, but carries no audio.',copiar:'Copy',copiado:'URL copied.',fotoOk:'Photo saved: ',fotoNo:'No card image to take a photo of.',recNo:'Turn the tracker on with a capture card to record.',escPlaca:'Choose the capture card',dProc:'Find devices',dAuto:'Capture card detected and selected: ',dBusca:'Searching for devices...',motivo:'Reason: ',rzEcra:'Current source: PC screen. Choose "Capture card 1" (or 2, 3, 4) in Preferences → Device.',rzOff:'The tracker is off. Turn it on in the Home tab.',rzSem:'The capture card is not sending an image. See Activity (Home tab) for the reason; close OBS or 4K Capture Utility if they are open.',audDica:'Pick the CARD input here (for example "Game Capture Neo"), not the microphone. With the microphone you hear yourself, not the game.',recNo2:'This window cannot record video. Open the panel in a browser (Chrome or Edge).',vidOk:'Video saved: ',recSemAud:'Recording without audio (could not open the audio input).',close:'Close',ok2:'OK'}};
-function U(){return CU[S&&S.en?'en':'pt']}
-function lsG(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}
-function lsS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function captura(){var u=U(),x=T();capSig='';
- return '<div class="cu">'
- +'<div class="cu-top"><span>'+u.orig+': <b id="cuOrig">—</b></span><span class="sep"></span><span>'+u.capt+': <b id="cuCap">—</b></span><span class="sep"></span><span id="cuDisk">—</span><span class="gr"></span><button class="cu-ib" id="cuGear" type="button" title="'+u.prefs+'" aria-label="'+u.prefs+'">⚙</button></div>'
- +'<div class="cu-view"><canvas id="clive" hidden></canvas><div id="cno" class="cu-no"><b id="cnoR" style="display:block;margin-bottom:8px;color:#e7d24a;white-space:pre-line"></b>'+x.capNo+'<br><button class="btn main" id="cuOpenDev" type="button">'+u.escPlaca+'</button></div></div>'
- +'<div class="cu-bar"><span class="cu-game">'+u.game+'</span><span class="gr"></span>'
- +'<button class="cu-ib" id="cuPlay" type="button" title="'+u.pausa+'" aria-label="'+u.pausa+'">⏸</button>'
- +'<button class="cu-rec" id="cuRec" type="button" title="'+u.rec+'" aria-label="'+u.rec+'"><i></i></button><time id="cuT">00:00:00</time>'
- +'<span class="gr"></span>'
- +'<button class="cu-ib" id="cuFoto" type="button" title="'+u.foto+'" aria-label="'+u.foto+'">📷</button>'
- +'<button class="cu-ib" id="cuVcam" type="button" title="'+u.vcOn+'" aria-label="'+u.vc+'">📹</button>'
- +'<button class="cu-ib" id="cuFull" type="button" title="'+u.full+'" aria-label="'+u.full+'">⛶</button>'
- +'<button class="cu-ib" id="cuListen" type="button" title="'+u.ouvir+'" aria-label="'+u.ouvir+'">🔇</button><span class="cu-meter"><i id="cuM1"></i></span>'
- +'<input type="range" id="cuVol" min="0" max="100" value="80" aria-label="'+u.vol+'"></div>'
- +'<div id="cuMsg" class="cu-msg" role="status"></div>'
- +'<div class="cu-modal" id="cuPrefs" hidden><div class="cu-dlg" role="dialog" aria-label="'+u.prefs+'"><div class="cu-dh"><b>'+u.prefs+'</b><button class="cu-ib" id="cuClose" type="button" aria-label="'+u.close+'">✕</button></div>'
- +'<div class="cu-tabs"><button data-ct="0">'+u.tDev+'</button><button data-ct="1">'+u.tImg+'</button><button data-ct="2">'+u.tRec+'</button><button data-ct="3">'+u.tAud+'</button></div>'
- +'<div class="cu-pg" data-cp="0"><label>'+u.dDev+'<select id="cuSrc" class="sel"><option value="0">'+u.src0+'</option><option value="1">'+u.srcN+'1</option><option value="2">'+u.srcN+'2</option><option value="3">'+u.srcN+'3</option><option value="4">'+u.srcN+'4</option></select></label><div class="cu-ro"><span></span><button class="btn" id="cuProc" type="button">'+u.dProc+'</button></div>'
- +'<label>'+u.dQual+'<select id="cuModo" class="sel"><option value="0">'+u.q0+'</option><option value="1">'+u.q1+'</option><option value="2">'+u.q2+'</option><option value="3">'+u.q3+'</option></select></label>'
- +'<div class="cu-ro"><span>'+u.vc+'</span><span id="cuVst" class="cu-st">—</span><button class="btn" id="cuVbtn" type="button">'+u.vcOn+'</button></div><p class="cu-nt">'+u.vcNota+'</p>'
- +'<div class="cu-ro"><span>'+u.obsU+'</span><code id="cuObs">—</code><button class="btn" id="cuObsC" type="button">'+u.copiar+'</button></div><p class="cu-nt">'+u.obsN+'</p>'
- +'<div class="cu-ro"><span>'+u.dEnt+'</span><b id="cuEnt">—</b></div><div class="cu-ro"><span>'+u.dEst+'</span><b id="cuEst">—</b></div><p class="cu-nt">'+u.dNota+'</p></div>'
- +'<div class="cu-pg" data-cp="1" hidden>'+[['Bri',u.iBri],['Con',u.iCon],['Sat',u.iSat],['Hue',u.iHue]].map(function(a){return '<label>'+a[1]+'<input type="range" id="cuI'+a[0]+'" min="-100" max="100" value="0"><output id="cuO'+a[0]+'">0</output></label>'}).join('')+'<p class="cu-nt">'+u.iNota+'</p></div>'
- +'<div class="cu-pg" data-cp="2" hidden><div class="cu-ro"><span>'+u.gFot+'</span><code id="cuPF">—</code><button class="btn" data-cpasta="fotos" type="button">'+u.gAbr+'</button></div><div class="cu-ro"><span>'+u.gVid+'</span><code id="cuPV">—</code><button class="btn" data-cpasta="videos" type="button">'+u.gAbr+'</button></div>'
- +'<label>'+u.gFmt+'<select id="cuAlt" class="sel"><option value="1080">1080p · 30 fps</option><option value="720">720p · 30 fps</option></select></label><p class="cu-nt">'+u.gNota+'</p></div>'
- +'<div class="cu-pg" data-cp="3" hidden><p class="cu-nt" style="margin:0;color:#e7d24a">'+u.audDica+'</p><label>'+u.aEnt+'<select class="sel" id="aud" aria-label="'+u.aEnt+'"></select></label><div class="row"><button class="btn" id="audref" type="button">'+u.aRef+'</button><button class="btn main" id="audbtn" type="button">'+u.aOn+'</button></div>'
- +'<label>'+u.aGan+'<input type="range" id="cuGain" min="0" max="100" value="0"><output id="cuOGain">0</output></label>'
- +'<div class="cu-ro"><span>'+u.aNiv+'</span><span class="cu-meter wide"><i id="cuM2"></i></span></div>'
- +'<label class="chk"><input type="checkbox" id="cuMono"> '+u.aMono+'</label><label class="chk"><input type="checkbox" id="cuMon" checked> '+u.aMon+'</label><div id="audmsg" class="ds"></div></div>'
- +'<div class="cu-df"><button class="btn" id="cuReset" type="button">'+u.reset+'</button><span class="gr"></span><button class="btn main" id="cuOk" type="button">'+u.ok2+'</button></div></div></div>'
- +'</div>'
- +'<h2 class="pirate">'+x.capEx+'</h2><div id="cgal" class="cgal"></div>'}
-/* áudio da placa: entrada → ganho → medidor → volume → altifalantes (Web Audio) */
-var AUD={stream:null,ctx:null,gain:null,an:null,out:null,raf:0,devId:''};
-function audMsg(s){var m=$('audmsg');if(m)m.textContent=s||''}
-function audLista(){if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices){audMsg(T().audNo);return Promise.resolve()}
- return navigator.mediaDevices.enumerateDevices().then(function(d){var s=$('aud');if(!s)return;var a=d.filter(function(x){return x.kind==='audioinput'});
-  var sel=lsG('elementais-audio2','');if(sel&&!a.some(function(x){return x.deviceId===sel}))sel='';
-  if(!sel){var g=a.filter(function(x){return /game capture|captur|elgato|avermedia|cam ?link|hdmi|usb audio|digital audio|video/i.test(x.label)&&!/microfone|microphone|nvidia broadcast|webcam|headset|fone/i.test(x.label)})[0];if(g)sel=g.deviceId}
-  s.innerHTML=a.length?a.map(function(x,i){return '<option value="'+esc(x.deviceId)+'"'+(x.deviceId===sel?' selected':'')+'>'+esc(x.label||('Audio '+(i+1)))+'</option>'}).join(''):'<option value="">—</option>';
-  if(!a.length)audMsg(T().audNone);if(AUD.stream&&sel&&AUD.devId&&sel!==AUD.devId&&!lsG('elementais-audio2','')){s.value=sel;audLigar()}})}
-function audBtns(){var on=!!AUD.stream,u=U(),l=$('cuListen');if(l){l.textContent=on?'🔊':'🔇';l.classList.toggle('on',on)}var b=$('audbtn');if(b)b.textContent=on?u.aOff:u.aOn;if(!on){['cuM1','cuM2'].forEach(function(i){var m=$(i);if(m)m.style.width='0'})}}
-function audParar(){cancelAnimationFrame(AUD.raf);if(AUD.stream){AUD.stream.getTracks().forEach(function(t){t.stop()});AUD.stream=null}if(AUD.ctx){try{AUD.ctx.close()}catch(e){}AUD.ctx=null}audBtns();audMsg('')}
-function audGanho(){return 1+(+lsG('elementais-audgan',0))/100*3}
-function audMedir(){if(!AUD.an)return;var b=new Uint8Array(AUD.an.fftSize);AUD.an.getByteTimeDomainData(b);var s=0;for(var i=0;i<b.length;i++){var v=(b[i]-128)/128;s+=v*v}var p=Math.min(100,Math.sqrt(s/b.length)*320);['cuM1','cuM2'].forEach(function(i){var m=$(i);if(m)m.style.width=p+'%'});AUD.raf=requestAnimationFrame(audMedir)}
-function audLigar(){var s=$('aud');if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){audMsg(T().audNo);return Promise.resolve(false)}
- var id=(s&&s.value)||lsG('elementais-audio2','');audParar();
- var mono=lsG('elementais-audmono','0')==='1';
- return navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:mono?1:2,sampleRate:48000,sampleSize:16}}).then(function(st){
-  AUD.stream=st;AUD.devId=id;var C=window.AudioContext||window.webkitAudioContext,sr=(st.getAudioTracks()[0].getSettings()||{}).sampleRate||48000;try{AUD.ctx=new C({latencyHint:'playback',sampleRate:sr})}catch(e){AUD.ctx=new C()}var src=AUD.ctx.createMediaStreamSource(st);
-  AUD.gain=AUD.ctx.createGain();AUD.gain.gain.value=audGanho();AUD.an=AUD.ctx.createAnalyser();AUD.an.fftSize=1024;AUD.out=AUD.ctx.createGain();AUD.out.gain.value=(+lsG('elementais-audvol',80))/100;
-  AUD.dest=AUD.ctx.createMediaStreamDestination();AUD.gain.connect(AUD.dest);src.connect(AUD.gain);AUD.gain.connect(AUD.an);AUD.an.connect(AUD.out);if(lsG('elementais-audmon','1')==='1')AUD.out.connect(AUD.ctx.destination);
-  if(AUD.ctx.state==='suspended')AUD.ctx.resume();audBtns();audMsg(T().audOk);audMedir();audLista();return true}).catch(function(){audMsg(T().audNo);return false})}
-function audMon(){if(!AUD.out)return;try{AUD.out.disconnect()}catch(e){}if(lsG('elementais-audmon','1')==='1')AUD.out.connect(AUD.ctx.destination)}
-/* pré-visualização: vídeo MJPEG da placa; filtros de imagem só aqui */
-function capFiltro(){var lv=$('clive');if(!lv)return;var g=function(k){return +lsG('elementais-img'+k,0)};lv.style.filter='brightness('+(1+g('Bri')/100)+') contrast('+(1+g('Con')/100)+') saturate('+(1+g('Sat')/100)+') hue-rotate('+(g('Hue')*1.8)+'deg)'}
-function capInit(){var u=U(),v=$('cuVol');if(v)v.value=lsG('elementais-audvol',80);
- ['Bri','Con','Sat','Hue'].forEach(function(k){var e=$('cuI'+k);if(e){e.value=lsG('elementais-img'+k,0);$('cuO'+k).textContent=e.value}});
- var g=$('cuGain');if(g){g.value=lsG('elementais-audgan',0);$('cuOGain').textContent=g.value}
- var m=$('cuMono');if(m)m.checked=lsG('elementais-audmono','0')==='1';var mo=$('cuMon');if(mo)mo.checked=lsG('elementais-audmon','1')==='1';
- var a=$('cuAlt');if(a)a.value=lsG('elementais-grav','1080');
- capFiltro();audLista();audBtns();capAba(CAPS.tab)}
-function capAba(n){CAPS.tab=n;document.querySelectorAll('.cu-tabs button').forEach(function(b){b.classList.toggle('on',+b.dataset.ct===n)});document.querySelectorAll('.cu-pg').forEach(function(p){p.hidden=+p.dataset.cp!==n})}
-function capMsg(t){var m=$('cuMsg');if(m){m.textContent=t||'';if(t)setTimeout(function(){if(m.textContent===t)m.textContent=''},4000)}}
-function capTick(){if(tab!==2||!S)return;var cv=$('clive');if(!cv)return;
- var viva=!CAPS.pausa&&/^placa/.test(capFonte);
- if(!viva){cv.dataset.live='';if(!CAPS.pausa){cv.hidden=true;$('cno').hidden=false}return}
- if(cv.dataset.live)return;cv.dataset.live='1';var cx=cv.getContext('2d');
- (function passo(){if(tab!==2||CAPS.pausa||!document.body.contains(cv)||cv.dataset.live!=='1')return;
-  fetch('/painel/captura.jpg?'+(document.fullscreenElement?'hd=1&':'')+'t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){return createImageBitmap(bl)}).then(function(bm){
-   if(cv.width!==bm.width||cv.height!==bm.height){cv.width=bm.width;cv.height=bm.height}cx.drawImage(bm,0,0);if(bm.close)bm.close();cv.hidden=false;$('cno').hidden=true;passo()}).catch(function(){setTimeout(passo,300)})})()}
-function hms(s){function p(n){return (n<10?'0':'')+n}return p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60)}
-function capLista(){if(tab!==2||!S)return;fetch('/painel/capturas',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
- var x=T(),u=U();CAPS.d=d;capFonte=d.fonte||'';var res=d.res,fps=d.fps||0;
- var ori=res&&/^placa/.test(capFonte)?(res[1]+'p'+fps):'—';var q=function(i,v){var e=$(i);if(e)e.textContent=v};
- q('cuOrig',ori);q('cuCap',(lsG('elementais-grav','1080'))+'p30 · MP4');q('cuDisk',d.livre?(d.livre.toFixed(1)+' '+u.livre):'');q('cuEnt',ori==='—'?'—':(res[0]+'×'+res[1]+' @ '+fps+' fps'));
- q('cuEst',/^placa/.test(capFonte)?u.ok:u.semImg);q('cuObs',location.origin+'/painel/captura.mjpg?hd=1');capVcam(d);q('cnoR',!S.camara?u.rzEcra:!S.rastreio?u.rzOff:!/^placa/.test(capFonte)?(u.rzSem+(d.msg?'\n'+u.motivo+d.msg:'')):'');capDisp(d);q('cuPF',d.pasta_fotos||'');q('cuPV',d.pasta_videos||'');
- var sr=$('cuSrc');if(sr&&document.activeElement!==sr)sr.value=S.camara;var md=$('cuModo');if(md&&document.activeElement!==md)md.value=S.placa_modo;
- var rb=$('cuRec');if(rb){rb.classList.toggle('on',!!REC);rb.title=REC?u.recStop:u.rec}q('cuT',hms(REC?Math.floor((Date.now()-REC.t0)/1000):0));
- var f=$('cfonte');if(f)f.textContent=d.fonte||'—';var sig=d.lista.map(function(c){return c.f}).join('|');if(sig===capSig)return;capSig=sig;var g=$('cgal');if(!g)return;
- g.innerHTML=d.lista.length?d.lista.map(function(c){var dt=new Date(c.t*1000);return '<figure class="cap" data-f="'+esc(c.f)+'"><img loading="lazy" src="/painel/capturas/'+esc(c.f)+'" alt=""><figcaption><b>'+esc(c.n)+'</b>'+(c.x1?' <span class="x1">♛ '+x.capX1+'</span>':' <span class="novo">✔ '+x.capNovo+'</span>')+'<small>'+dt.toLocaleString(S.en?'en-GB':'pt-PT')+'</small></figcaption></figure>'}).join(''):'<div class="panel">'+x.capNada+'</div>'}).catch(function(e){var s=$('cuEst');if(s)s.textContent=(S&&S.en?'No connection to the program: ':'Sem ligação ao programa: ')+(e&&e.message||e)})}
-var capDsig='';
-function capDisp(d){var sr=$('cuSrc');if(!sr)return;var l=d.dispositivos;
- if(l===null||l===undefined){return}
- var sig=l.join('|')+'#'+S.camara;if(sig!==capDsig&&document.activeElement!==sr){capDsig=sig;var u=U();
-  sr.innerHTML='<option value="0">'+u.src0+'</option>'+l.map(function(n,i){return '<option value="'+(i+1)+'">'+(i+1)+' · '+esc(n)+'</option>'}).join('');sr.value=S.camara}
- if(!S.camara&&l.length&&!lsG('elementais-fonte','')){var k=-1;l.forEach(function(n,i){if(k<0&&/game capture|capture|elgato|avermedia|cam ?link|magewell|hdmi|neo|usb3|usb 3/i.test(n)&&!/webcam|obs virtual|nvidia|broadcast|virtual/i.test(n))k=i});
-  if(k>=0){lsS('elementais-fonte','auto');capPost({cfg:{camara:k+1}}).then(function(){capMsg(U().dAuto+l[k]);tick()})}}}
-function capVcam(d){var u=U(),on=!!d.vcam,b=$('cuVbtn'),i=$('cuVcam'),s=$('cuVst');if(b)b.textContent=on?u.vcOff:u.vcOn;if(i){i.classList.toggle('on',on);i.title=on?u.vcOff:u.vcOn}
- if(s){s.textContent=d.vcam_inst?u.vcInst:on?(u.vcAct+(d.vcam_nome||'')):(d.vcam_erro||'—');s.classList.toggle('err',!on&&!!d.vcam_erro)}}
-function capFull(){var c=document.querySelector('.cu');if(!c)return;if(document.fullscreenElement)document.exitFullscreen();else if(c.requestFullscreen)c.requestFullscreen().catch(function(){})}
-var REC=null;
-function recMime(){var c=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=h264,opus','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];if(!window.MediaRecorder)return '';for(var i=0;i<c.length;i++){if(MediaRecorder.isTypeSupported(c[i]))return c[i]}return ''}
-function recLimpar(){if(!REC)return;try{REC.wk.terminate()}catch(e){}try{REC.img.src='';REC.img.remove()}catch(e){}REC=null;var b=$('cuRec');if(b)b.classList.remove('on')}
-function recParar(){if(REC&&REC.mr.state!=='inactive')REC.mr.stop()}
-function recIniciar(){var u=U(),mime=recMime();if(!mime){capMsg(u.recNo2);return}
- if(!/^placa/.test(capFonte)){capMsg(u.recNo);return}
- (AUD.stream?Promise.resolve(true):audLigar()).then(function(temAud){
-  var h=+lsG('elementais-grav','1080'),w=h===720?1280:1920,d=new Date(),p=function(n){return (n<10?'0':'')+n};
-  var nome='video_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+(/mp4/.test(mime)?'mp4':'webm');
-  var img=new Image();img.style.cssText='position:fixed;left:-9999px;top:0;width:4px;height:4px;opacity:0';document.body.appendChild(img);
-  var cv=document.createElement('canvas');cv.width=w;cv.height=h;var cx=cv.getContext('2d');
-  var tr=cv.captureStream(30).getVideoTracks();if(AUD.dest&&AUD.stream)tr=tr.concat(AUD.dest.stream.getAudioTracks());else capMsg(u.recSemAud);
-  var mr;try{mr=new MediaRecorder(new MediaStream(tr),{mimeType:mime,videoBitsPerSecond:h===720?8e6:14e6,audioBitsPerSecond:192000})}catch(e){img.remove();capMsg(u.recNo2);return}
-  var seq=Promise.resolve();
-  mr.ondataavailable=function(e){if(e.data&&e.data.size){seq=seq.then(function(){return fetch('/painel/video/parte?f='+nome,{method:'POST',body:e.data})}).catch(function(){})}};
-  mr.onstop=function(){seq.then(function(){capMsg(u.vidOk+nome)});recLimpar()};
-  var wk=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(1)},33)'],{type:'text/javascript'})));
-  var ocup=false,temImg=false;
-  wk.onmessage=function(){if(ocup||!REC||REC.img!==img)return;ocup=true;
-   fetch('/painel/captura.jpg?hd=1&t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){return createImageBitmap(bl)}).then(function(bm){cx.drawImage(bm,0,0,w,h);bm.close&&bm.close();temImg=true;ocup=false}).catch(function(){ocup=false})};
-  REC={mr:mr,img:img,wk:wk,t0:Date.now(),nome:nome};mr.start(1000);
-  setTimeout(function(){if(REC&&REC.img===img&&!temImg){recParar();capMsg(u.recNo)}},5000);
-  var b=$('cuRec');if(b)b.classList.add('on')})}
-function capPost(o){return fetch('/painel/acao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
-document.addEventListener('click',function(e){var t=e.target,i=t.id,u=U();
- if(i==='audbtn'){AUD.stream?audParar():audLigar()}else if(i==='audref')audLista();
- else if(i==='cuListen'){AUD.stream?audParar():audLigar()}
- else if(i==='cuGear'){$('cuPrefs').hidden=false;capAba(CAPS.tab);audLista()}
- else if(i==='cuProc'){capDsig='';capPost({cap:'procurar'}).then(function(){capMsg(U().dBusca)})}
- else if(i==='cuOpenDev'){$('cuPrefs').hidden=false;capAba(0)}
- else if(i==='cuClose'||i==='cuOk'){$('cuPrefs').hidden=true}
- else if(i==='cuPlay'){CAPS.pausa=!CAPS.pausa;t.textContent=CAPS.pausa?'▶':'⏸';t.title=CAPS.pausa?u.play:u.pausa;capTick()}
- else if(i==='cuFoto'){capPost({cap:'foto'}).then(function(r){capMsg(r&&r.ok?u.fotoOk+r.ficheiro:u.fotoNo)})}
- else if(i==='cuRec'||(t.parentNode&&t.parentNode.id==='cuRec')){REC?recParar():recIniciar()}
- else if(i==='cuFull')capFull()
- else if(i==='cuVcam'||i==='cuVbtn'){var on=!(CAPS.d&&CAPS.d.vcam);capPost({cap:'vcam',on:on}).then(function(){capLista()})}
- else if(i==='cuObsC'){var o=$('cuObs').textContent;try{navigator.clipboard.writeText(o);capMsg(u.copiado)}catch(x){}}
- else if(i==='cuReset'){['Bri','Con','Sat','Hue'].forEach(function(k){lsS('elementais-img'+k,0)});lsS('elementais-audgan',0);capInit()}
- else if(t.dataset&&t.dataset.ct!==undefined&&t.closest('.cu-tabs')){capAba(+t.dataset.ct)}
- else if(t.dataset&&t.dataset.cpasta){capPost({cap:'pasta',qual:t.dataset.cpasta})}
- else if(t.id==='cuPrefs'){t.hidden=true}});
-document.addEventListener('input',function(e){var i=e.target.id;
- if(i==='cuVol'){lsS('elementais-audvol',e.target.value);if(AUD.out)AUD.out.gain.value=e.target.value/100}
- else if(/^cuI(Bri|Con|Sat|Hue)$/.test(i)){lsS('elementais-img'+i.slice(3),e.target.value);$('cuO'+i.slice(3)).textContent=e.target.value;capFiltro()}
- else if(i==='cuGain'){lsS('elementais-audgan',e.target.value);$('cuOGain').textContent=e.target.value;if(AUD.gain)AUD.gain.gain.value=audGanho()}});
-document.addEventListener('change',function(e){var i=e.target.id;
- if(i==='aud'){lsS('elementais-audio2',e.target.value);if(AUD.stream)audLigar()}
- else if(i==='cuMono'){lsS('elementais-audmono',e.target.checked?'1':'0');if(AUD.stream)audLigar()}
- else if(i==='cuMon'){lsS('elementais-audmon',e.target.checked?'1':'0');audMon()}
- else if(i==='cuAlt'){lsS('elementais-grav',e.target.value);capLista()}
- else if(i==='cuSrc'){lsS('elementais-fonte','user');capPost({cfg:{camara:+e.target.value}}).then(function(){tick()})}
- else if(i==='cuModo'){capPost({cfg:{placa_modo:+e.target.value}}).then(function(){tick()})}});
-document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('.cu-view'))capFull()});
-document.addEventListener('keydown',function(e){if((e.key==='f'||e.key==='F')&&tab===2&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')&&!e.ctrlKey&&!e.metaKey&&$('cuPrefs')&&$('cuPrefs').hidden)capFull();if(e.key==='Escape'&&$('cuPrefs')&&!$('cuPrefs').hidden)$('cuPrefs').hidden=true});
-setInterval(capTick,700);setInterval(capLista,1000);
-document.addEventListener('click',function(e){var f=e.target.closest('figure.cap');if(f)window.open('/painel/capturas/'+f.dataset.f,'_blank')});
+
 function colecao(){return S.pagina_existe?'<iframe id="pag" src="/pagina" title="Coleção"></iframe>':'<div class="panel">'+T().noPag+'</div>'}
 function defs(){var x=T();return '<div class="set">'+S.definicoes.map(function(d){var on=/^(ativado|ligado|enabled|on)$/.test(d.valor),off=/^(desativado|desligado|disabled|off)$/.test(d.valor);
  return '<div class="it"><div class="tx"><div class="nm">'+esc(d.rotulo)+'</div><div class="ds">'+esc(d.desc)+'</div></div><button class="btn val '+(on?'on':off?'off':'')+'" data-d="'+esc(d.chave)+'">'+esc(d.valor||x.run)+'</button></div>'}).join('')+'</div>'}
 function ajuda(){var h='';S.ajuda.forEach(function(l){if(!l.trim()){return}if(l.charAt(0)!==' '&&!/^\d\./.test(l)){h+='<h3>'+esc(l)+'</h3>'}else{h+='<p>'+esc(l.trim())+'</p>'}});return '<div class="hlp">'+h+'</div>'}
 function draw(){
- if(!S)return;var h=[inicio,colecao,captura,defs,ajuda][tab]();
+ if(!S)return;var h=[inicio,colecao,defs,ajuda][tab]();
  var chave=tab+'|'+(S.en?'en':'pt')+'|'+(tab===1?S.pagina_existe:h);if(ult.k===chave)return;ult.k=chave;
- var ov=$('clive');if(ov){ov.dataset.live=''}
  var m=$('main'),y=ult.t===tab?m.scrollTop:0;ult.t=tab;m.innerHTML=h;m.scrollTop=y;
- var f=$('pag');if(f)f.onload=enviaIdioma;if(tab===2)capInit();
+ var f=$('pag');if(f)f.onload=enviaIdioma;
  if(tab===1&&f){var tent=0,chk=setInterval(function(){if(tab!==1||!document.body.contains(f)){clearInterval(chk);return}var ok=true;try{ok=f.contentDocument&&f.contentDocument.body&&f.contentDocument.body.innerText.length>50}catch(e){ok=true}if(ok||++tent>3){clearInterval(chk);return}f.src='/pagina?r='+Date.now()},4000)}
 }
 function enviaIdioma(){var f=$('pag');if(f&&f.contentWindow&&S){try{f.contentWindow.postMessage({elementais:'idioma',v:S.en?'en':'pt'},'*')}catch(e){}}}

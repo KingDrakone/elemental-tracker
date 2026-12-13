@@ -289,7 +289,6 @@ class Assistente(tk.Tk):
                 self.erros.append("não consegui instalar todos os componentes (liga-te à internet e corre Instalar.bat outra vez)")
             self.passo(75, "A instalar a janela do programa...")
             pip("pywebview")
-            pip("pyvirtualcam")        # câmara virtual (opcional; se falhar, o programa tenta outra vez quando a ligares)
             self.passo(85, "A criar atalhos...")
             if os.name == "nt":
                 if self.op_desk.get() and not atalho("Desktop", dest):
