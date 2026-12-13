@@ -513,3 +513,9 @@ NOVIDADES DA v1.25.1
 - Corrigido o ERRO PRINCIPAL da aba Captura: quando a galeria de extraídos tinha várias fotos, o painel esmagava a
   caixa da imagem até ficar uma faixa preta fina (sem barras nem imagem). Agora a caixa mantém sempre o tamanho e
   ajusta-se à altura da janela, com a barra de baixo (gravar, foto, áudio) sempre visível.
+
+
+NOVIDADES DA v1.25.2
+- Imagem em direto da placa mais fluida e com menos atraso: o painel desenha cada imagem logo que chega (sem esperas),
+  o programa lê todas as imagens da placa enquanto estás a ver, e em ecrã inteiro usa a qualidade máxima.
+- O atraso que sobra vem da própria placa/driver (normalmente 50 a 100 ms).

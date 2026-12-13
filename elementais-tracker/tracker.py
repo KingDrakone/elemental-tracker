@@ -920,7 +920,7 @@ class Servidor(BaseHTTPRequestHandler):
                 fr = fn() if (fn and str(CAPTURA.get("fonte", "")).startswith("placa")) else None
                 hd = "hd=1" in self.path
                 ch = JPG_CACHE.setdefault(hd, [0.0, b""])
-                if fr is not None and time.time() - ch[0] > 0.05:      # no máximo ~20 codificações por segundo, mesmo com vários pedidos
+                if fr is not None and time.time() - ch[0] > 0.012:      # até ~60 imagens por segundo; se vários pedidos coincidirem, reaproveita a mesma
                     ch[1], ch[0] = _jpg(fr, 1920 if hd else 1280, 85 if hd else 72), time.time()
                 dados, tipo = (ch[1] if fr is not None else b""), "image/jpeg"
             elif p == "/painel/capturas":
@@ -1215,7 +1215,7 @@ class FonteImagem:
                 if not self._abrir_camara():
                     self._fim.wait(3.0)
                     continue
-            lim = 0.033 if time.time() - CAPTURA.get("ver", 0) < 3 else 0.08       # 30 fps com a imagem em direto aberta
+            lim = 0.0 if time.time() - CAPTURA.get("ver", 0) < 3 else 0.08       # com a imagem em direto aberta lê todas as imagens da placa (sem atraso)
             # grab() é barato (só tira a imagem da placa); só descodifica (retrieve) ~12 vezes por segundo, mesmo em 4K60
             ok = self.cap.grab()
             if ok:
