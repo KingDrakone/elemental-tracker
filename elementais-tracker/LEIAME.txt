@@ -468,3 +468,8 @@ NOVIDADES DA v1.24.2
   entrada que escolheres tu. Áudio a 48 kHz com buffer maior (sem estalidos).
 - Sem imagem em direto: botão "Escolher a placa de captura" abre as Preferências. A imagem só aparece com a fonte
   "Placa de captura N" (em Preferências > Dispositivo), não no modo "Ecrã do PC".
+
+
+NOVIDADES DA v1.24.3
+- Corrigido: a aba Coleção ficava em branco depois de abrir a aba Captura algumas vezes (as ligações de vídeo
+  ficavam abertas e bloqueavam a página). Agora cada vídeo novo fecha o anterior e o separador fecha-o ao sair.

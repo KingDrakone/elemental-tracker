@@ -467,6 +467,7 @@ def gravar(ligar, altura=1080):
     return True
 
 
+STREAMS = {}
 VCAM = {"on": False, "th": None, "parar": threading.Event(), "erro": "", "nome": "", "a_instalar": False}
 
 
@@ -818,8 +819,14 @@ class Servidor(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
+        kind = "ext"
+        if "k=" in self.path:
+            kind = self.path.split("k=")[1].split("&")[0][:8] or "ext"
+        chave = (self.client_address[0], kind)
+        STREAMS[chave] = STREAMS.get(chave, 0) + 1          # um stream novo do mesmo tipo fecha o antigo (evita encher as ligações do navegador)
+        meu = STREAMS[chave]
         try:
-            while True:
+            while STREAMS.get(chave) == meu:
                 CAPTURA["ver"] = time.time()
                 fn = CAPTURA.get("ler")
                 fr = fn() if fn else None

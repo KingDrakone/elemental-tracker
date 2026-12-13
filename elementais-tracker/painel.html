@@ -288,7 +288,7 @@ function capAba(n){CAPS.tab=n;document.querySelectorAll('.cu-tabs button').forEa
 function capMsg(t){var m=$('cuMsg');if(m){m.textContent=t||'';if(t)setTimeout(function(){if(m.textContent===t)m.textContent=''},4000)}}
 function capTick(){if(tab!==2||!S)return;var lv=$('clive');if(!lv)return;
  if(CAPS.pausa||!/^placa/.test(capFonte)){if(lv.dataset.live){lv.dataset.live='';lv.removeAttribute('src')}lv.hidden=!CAPS.pausa||!lv.src;if(!CAPS.pausa)$('cno').hidden=false;return}
- if(!lv.dataset.live){lv.dataset.live='1';lv.onerror=function(){lv.dataset.live='';lv.hidden=true;$('cno').hidden=false};lv.onload=function(){lv.hidden=false;$('cno').hidden=true};lv.src='/painel/captura.mjpg?'+Date.now()}}
+ if(!lv.dataset.live){lv.dataset.live='1';lv.onerror=function(){lv.dataset.live='';lv.hidden=true;$('cno').hidden=false};lv.onload=function(){lv.hidden=false;$('cno').hidden=true};lv.src='/painel/captura.mjpg?k=live&'+Date.now()}}
 function hms(s){function p(n){return (n<10?'0':'')+n}return p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60)}
 function capLista(){if(tab!==2||!S)return;fetch('/painel/capturas',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
  var x=T(),u=U();CAPS.d=d;capFonte=d.fonte||'';var res=d.res,fps=d.fps||0;
@@ -321,7 +321,7 @@ function recIniciar(){var u=U(),mime=recMime();if(!mime){capMsg(u.recNo2);return
   var wk=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(1)},33)'],{type:'text/javascript'})));
   wk.onmessage=function(){if(img.naturalWidth)cx.drawImage(img,0,0,w,h)};
   img.onerror=function(){recParar();capMsg(u.recNo)};
-  img.src='/painel/captura.mjpg?hd=1&'+Date.now();
+  img.src='/painel/captura.mjpg?hd=1&k=rec&'+Date.now();
   REC={mr:mr,img:img,wk:wk,t0:Date.now(),nome:nome};mr.start(1000);
   setTimeout(function(){if(REC&&REC.img===img&&!img.naturalWidth){recParar();capMsg(u.recNo)}},4000);
   var b=$('cuRec');if(b)b.classList.add('on')})}
@@ -364,6 +364,7 @@ function ajuda(){var h='';S.ajuda.forEach(function(l){if(!l.trim()){return}if(l.
 function draw(){
  if(!S)return;var h=[inicio,colecao,captura,defs,ajuda][tab]();
  var chave=tab+'|'+(S.en?'en':'pt')+'|'+(tab===1?S.pagina_existe:h);if(ult.k===chave)return;ult.k=chave;
+ var ov=$('clive');if(ov){ov.onerror=null;ov.removeAttribute('src');ov.dataset.live=''}
  var m=$('main'),y=m.scrollTop;m.innerHTML=h;m.scrollTop=y;
  var f=$('pag');if(f)f.onload=enviaIdioma;if(tab===2)capInit();
 }
