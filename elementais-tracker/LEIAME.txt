@@ -434,3 +434,14 @@ NOVIDADES DA v1.22.7
 - Jogo em inglês (ou outro idioma): o rastreador não reconhece o texto do aviso, por isso aceita só quando um único
   frame é muito certo (sem votação). Funciona, mas é mais exigente. Para ficar ao nível do português, envia uma
   captura do aviso em inglês ("NEW" + texto por baixo) e o texto é acrescentado.
+
+
+NOVIDADES DA v1.23.0
+- Separador Captura redesenhado ao estilo do 4K Capture Utility da Elgato:
+  barra de cima (Origem / Captura / espaço livre), imagem grande, barra de baixo com pausa, GRAVAR (cronómetro),
+  foto, áudio da placa (ligar/desligar) e volume.
+- Engrenagem ⚙ = Preferências: Dispositivo (fonte e qualidade da placa, entrada medida), Imagem (brilho, contraste,
+  saturação e matiz, só na pré-visualização), Gravação (pastas de fotos e vídeos, 1080p ou 720p) e Áudio (entrada,
+  ganho, nível, downmix mono, monitorar).
+- Fotos (PNG, tamanho original) em capturas/fotos e vídeos (MP4 30 fps, sem áudio) em capturas/videos.
+- EDID, intervalo de cores HDMI e firmware da placa continuam a mudar-se na app da própria placa.

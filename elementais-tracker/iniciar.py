@@ -35,7 +35,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.22.7"
+VERSAO = "1.23.0"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -288,7 +288,7 @@ class Controlo:
             "perfil": {"id": pf["id"], "nome": pf["nome"]},
             "perfis": [{"id": x["id"], "nome": x["nome"]} for x in perfis.lista()],
             "achados": len(a), "total": dados.TOTAL, "rar": rar, "coroas": len(tracker.ler_dominados()),
-            "ultimo": ultimo, "rastreio": bool(self.rastreio.ativo),
+            "ultimo": ultimo, "rastreio": bool(self.rastreio.ativo), "camara": self.cfg["camara"], "placa_modo": self.cfg["placa_modo"],
             "pagina": time.time() - tracker.ESTADO.get("pagina_visto", 0.0) < 6,
             "pagina_existe": os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pagina.html")),
             "overlay": ov, "visivel": bool(self.visivel), "bloqueado": bool(c["bloqueado"]),
@@ -322,6 +322,16 @@ class Controlo:
         elif d.get("perfil_nome"):                      # lápis do painel: muda o nome do perfil ativo
             perfis.definir(perfis.ativo()["id"], nome=str(d["perfil_nome"]).strip()[:24])
             self.log("Perfil renomeado para '%s'." % perfis.ativo()["nome"])
+        elif d.get("cap"):
+            return tracker.acao_captura(d)
+        elif isinstance(d.get("cfg"), dict):               # Preferências da aba Captura (fonte e qualidade da placa)
+            novo = {}
+            for k, lim in (("camara", 4), ("placa_modo", 3)):
+                if k in d["cfg"]:
+                    novo[k] = min(lim, max(0, int(d["cfg"][k])))
+            if novo:
+                self.cfg = config.guardar(**novo)
+                self.aplicar("placa_modo" if "placa_modo" in novo else "camara")
         elif d.get("acao") in [x[1] for x in ACOES]:
             pn.acao(d["acao"])
         return {"ok": True}

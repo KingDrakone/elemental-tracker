@@ -11,7 +11,7 @@ Uso:   python tracker.py                 (monitor principal)
        python tracker.py --imagem captura.png   (testa numa captura e sai)
 Para parar: Ctrl+C
 """
-import argparse, json, os, sys, threading, time
+import argparse, json, os, shutil, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import sys
@@ -393,6 +393,117 @@ def lista_capturas():
         return []
 
 
+PASTA_FOTOS = os.path.join(CAPT_DIR, "fotos")
+PASTA_VIDEOS = os.path.join(CAPT_DIR, "videos")
+GRAV = {"on": False, "t0": 0.0, "arq": "", "parar": threading.Event(), "th": None}
+
+
+def _escrever_ficheiro(caminho, dados):
+    os.makedirs(os.path.dirname(caminho), exist_ok=True)
+    with open(caminho, "wb") as f:
+        f.write(dados)
+
+
+def tirar_foto():
+    """Guarda a imagem atual da placa (PNG, tamanho original) em capturas/fotos. Devolve o nome do ficheiro ou None."""
+    fn = CAPTURA.get("ler")
+    fr = fn() if fn else None
+    if fr is None or not str(CAPTURA.get("fonte", "")).startswith("placa"):
+        return None
+    ok, buf = cv2.imencode(".png", fr)
+    if not ok:
+        return None
+    nome = "foto_" + time.strftime("%Y%m%d-%H%M%S") + ".png"
+    _escrever_ficheiro(os.path.join(PASTA_FOTOS, nome), buf.tobytes())
+    return nome
+
+
+def _gravar_loop(altura):
+    """Grava a imagem da placa em MP4 (sem áudio), em tempo real: repete o último frame se a placa atrasar."""
+    fn = CAPTURA.get("ler")
+    writer, escritos, t0 = None, 0, time.time()
+    caminho = os.path.join(PASTA_VIDEOS, GRAV["arq"])
+    try:
+        os.makedirs(PASTA_VIDEOS, exist_ok=True)
+        while not GRAV["parar"].is_set():
+            CAPTURA["ver"] = time.time()                 # pede à placa a velocidade máxima enquanto grava
+            fr = fn() if fn else None
+            if fr is not None:
+                h, w = fr.shape[:2]
+                nh = min(altura, h)
+                nw = int(w * nh / h) // 2 * 2
+                if (nw, nh) != (w, h):
+                    fr = cv2.resize(fr, (nw, nh), interpolation=cv2.INTER_AREA)
+                if writer is None:
+                    writer = cv2.VideoWriter(caminho, cv2.VideoWriter_fourcc(*"mp4v"), 30.0, (nw, nh))
+                    if not writer.isOpened():
+                        GRAV["on"] = False
+                        return
+                alvo = int((time.time() - t0) * 30)
+                while escritos < max(alvo, 1):
+                    writer.write(fr)
+                    escritos += 1
+            GRAV["parar"].wait(0.012)
+    finally:
+        if writer is not None:
+            writer.release()
+        GRAV["on"] = False
+
+
+def gravar(ligar, altura=1080):
+    if ligar and not GRAV["on"]:
+        if not str(CAPTURA.get("fonte", "")).startswith("placa"):
+            return False
+        GRAV.update(on=True, t0=time.time(), arq="video_" + time.strftime("%Y%m%d-%H%M%S") + ".mp4")
+        GRAV["parar"] = threading.Event()
+        GRAV["th"] = threading.Thread(target=_gravar_loop, args=(int(altura),), daemon=True)
+        GRAV["th"].start()
+        return True
+    if not ligar and GRAV["on"]:
+        GRAV["parar"].set()
+        if GRAV["th"] is not None:
+            GRAV["th"].join(timeout=5)
+        GRAV["on"] = False
+    return True
+
+
+def abrir_pasta_capt(qual):
+    pasta = PASTA_VIDEOS if qual == "videos" else PASTA_FOTOS
+    os.makedirs(pasta, exist_ok=True)
+    try:
+        if os.name == "nt":
+            os.startfile(pasta)
+        else:
+            subprocess.Popen(["xdg-open", pasta])
+    except Exception:
+        pass
+
+
+def acao_captura(d):
+    """Pedidos do separador Captura do painel: foto, gravar, abrir pasta."""
+    c = d.get("cap")
+    if c == "foto":
+        n = tirar_foto()
+        return {"ok": bool(n), "ficheiro": n}
+    if c == "gravar":
+        ok = gravar(bool(d.get("on")), 720 if int(d.get("alt", 1080)) == 720 else 1080)
+        return {"ok": ok, "gravando": GRAV["on"]}
+    if c == "pasta":
+        abrir_pasta_capt(d.get("qual"))
+        return {"ok": True}
+    return {"ok": False}
+
+
+def estado_captura():
+    try:
+        livre = shutil.disk_usage(os.path.dirname(CAPT_DIR)).free / 1e9
+    except Exception:
+        livre = 0
+    return {"res": CAPTURA.get("res"), "fps": CAPTURA.get("fps", 0), "grav": GRAV["on"],
+            "grav_s": int(time.time() - GRAV["t0"]) if GRAV["on"] else 0, "arq": GRAV["arq"] if GRAV["on"] else "",
+            "livre": round(livre, 1), "pasta_fotos": PASTA_FOTOS, "pasta_videos": PASTA_VIDEOS}
+
+
 PAINEL = None            # o painel (iniciar.py) regista-se aqui: estado_web() e acao_web()
 ESTADO = {"obs": True, "pagina_visto": 0.0, "fechar": False}      # a sobreposição OBS pode ser desligada (o resto do servidor continua)
 
@@ -648,7 +759,7 @@ class Servidor(BaseHTTPRequestHandler):
                 dados, tipo = CAPTURA["jpg"], "image/jpeg"
             elif p == "/painel/capturas":
                 dados, tipo = json.dumps({"lista": lista_capturas()[::-1], "fonte": CAPTURA["fonte"],
-                                          "viva": time.time() - CAPTURA["t"] < 5}).encode(), TIPOS[".json"]
+                                          "viva": time.time() - CAPTURA["t"] < 5, **estado_captura()}).encode(), TIPOS[".json"]
             else:
                 nome = os.path.basename(p)
                 try:
@@ -832,6 +943,7 @@ class FonteImagem:
         self._th = None
         self._reaberto = 0.0
         self._bom = None
+        self._n, self._n_t = 0, time.time()
 
     def __enter__(self):
         if self.camara:
@@ -936,12 +1048,18 @@ class FonteImagem:
             lim = 0.033 if time.time() - CAPTURA.get("ver", 0) < 3 else 0.08       # 30 fps com a imagem em direto aberta
             # grab() é barato (só tira a imagem da placa); só descodifica (retrieve) ~12 vezes por segundo, mesmo em 4K60
             ok = self.cap.grab()
+            if ok:
+                self._n += 1
+                if time.time() - self._n_t >= 1.0:
+                    CAPTURA["fps"] = round(self._n / (time.time() - self._n_t))
+                    self._n, self._n_t = 0, time.time()
             if ok and time.time() - self._ult_t < lim:
                 falhas = 0
                 continue
             fr = self.cap.retrieve()[1] if ok else None
             if ok and fr is not None:
                 falhas = 0
+                CAPTURA["res"] = [int(fr.shape[1]), int(fr.shape[0])]
                 if fr.shape[1] > 2560:              # 4K: o reconhecimento trabalha a 2560 de largura (igual, mas mais leve)
                     fr = cv2.resize(fr, (2560, int(fr.shape[0] * 2560 / fr.shape[1])), interpolation=cv2.INTER_AREA)
                 with self._lock:
