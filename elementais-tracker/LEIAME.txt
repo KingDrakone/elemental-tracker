@@ -389,3 +389,9 @@ NOVIDADES DA v1.21.1
 NOVIDADES DA v1.22.0
 - Placa de captura sem travar: a imagem da placa e lida por uma thread propria (pede MJPG 1080p30 a placa) e o painel/rastreador ja nao ficam a espera dela.
 - Audio da placa: separador Captura > Audio da placa de captura. Escolhe a entrada (a placa aparece como entrada de audio, por exemplo HDMI/USB), carrega em Ouvir e ajusta o volume. Na primeira vez o Windows pede permissao para o microfone/entrada de audio: permite. Se nao houver som, no Windows: Definicoes > Privacidade > Microfone e deixa as apps de ambiente de trabalho acederem.
+
+
+NOVIDADES DA v1.22.1
+- Reconhecimento do aviso "NOVO - FOI PARA A COLEÇÃO" melhorado em capturas pequenas
+  (ex.: 1456x819): o ícone só é procurado ao centro do aviso e são comparados mais candidatos.
+  Em capturas grandes (2560x1440) continua a reconhecer como antes.

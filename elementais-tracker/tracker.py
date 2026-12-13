@@ -137,7 +137,17 @@ def pontuar(zona, refs, escalas, angulos):
                 continue
             for a in angulos:
                 t, m = _modelo(i, img, msk, s, a)
-                v = cv2.matchTemplate(zona, t, cv2.TM_CCOEFF_NORMED, mask=m).max()
+                r = cv2.matchTemplate(zona, t, cv2.TM_CCOEFF_NORMED, mask=m)
+                # o ícone está sempre ao centro da zona: ignora ajustes noutros sítios (falsos positivos em capturas pequenas)
+                th, tw = t.shape[:2]
+                zh, zw = zona.shape[:2]
+                x0, x1 = max(0, int(.32 * zw - tw / 2)), int(.68 * zw - tw / 2) + 1
+                y0, y1 = max(0, int(.28 * zh - th / 2)), int(.72 * zh - th / 2) + 1
+                if x1 > x0 and y1 > y0:
+                    r = r[y0:y1, x0:x1]
+                if r.size == 0:
+                    continue
+                v = r.max()
                 if v > melhor:
                     melhor = float(v)
         pts[i] = melhor
@@ -157,7 +167,7 @@ def pontuacoes(frame, refs, forcar=False):
 
     def cadeia_base():
         p = pontuar(meia, base, [s0 * .5 * k for k in (0.8, 0.95, 1.1)], (-20, -10, 0, 10, 20))
-        top = sorted(p, key=lambda k: -p[k])[:3]
+        top = sorted(p, key=lambda k: -p[k])[:8]
         p.update(pontuar(zona, [r for r in refs if r[0] in top], [s0 * k for k in np.arange(0.72, 1.3, 0.08)], range(-20, 21, 5)))
         return p
 
