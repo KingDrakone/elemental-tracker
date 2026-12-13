@@ -413,3 +413,11 @@ NOVIDADES DA v1.22.4
 - Separador Captura com a placa: imagem em direto fluida (vídeo ~30 fps, até 1280 px) em vez de fotografias,
   tipo o 4K Capture Utility. O áudio da placa já estava no mesmo separador.
 - Só gasta recursos extra enquanto o separador Captura está aberto.
+
+
+NOVIDADES DA v1.22.5
+- Placa de captura de qualquer marca (Elgato, AVerMedia, genéricas USB...): o rastreador testa os drivers do Windows
+  (DirectShow, Media Foundation), os formatos (MJPG, YUY2, NV12 ou o da própria placa) e as resoluções (4K, 1080p, 720p),
+  e fica com o melhor modo que enviar imagem a sério. Lembra o que funcionou para reabrir depressa.
+- A Atividade diz qual modo ficou e, se falhar, porquê (sem sinal, ocupada por outro programa, não abre).
+- Se a imagem não aparecer: fecha o OBS / 4K Capture Utility (só um programa pode usar a placa) e liga a consola.

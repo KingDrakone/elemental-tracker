@@ -795,6 +795,7 @@ class FonteImagem:
         self._fim = threading.Event()
         self._th = None
         self._reaberto = 0.0
+        self._bom = None
 
     def __enter__(self):
         if self.camara:
@@ -816,46 +817,78 @@ class FonteImagem:
             self.sct.close()
 
     def _abrir_camara(self):
+        """Abre a placa de captura de qualquer marca: tenta vários drivers do Windows, formatos (MJPG, YUY2, NV12 ou o que a
+        placa escolher) e resoluções, e fica com o melhor que entregar imagem a sério. Lembra o que funcionou para reabrir depressa."""
         if self.cap is not None:
             self.cap.release()
             self.cap = None
         i = self.camara - 1
-        cap = cv2.VideoCapture(i, cv2.CAP_DSHOW) if sys.platform == "win32" else cv2.VideoCapture(i)
-        if not cap.isOpened():
-            self.aviso("Não consegui abrir a placa de captura %d (está ligada? outro programa, como o OBS, pode estar a usá-la)." % self.camara)
+        drivers = [cv2.CAP_DSHOW, getattr(cv2, "CAP_MSMF", 1400), cv2.CAP_ANY] if sys.platform == "win32" else [cv2.CAP_ANY]
+        res = {1: (3840, 2160, 60), 2: (1920, 1080, 60), 3: (1920, 1080, 30)}
+        modos = [(3840, 2160, 60), (3840, 2160, 30), (1920, 1080, 60), (1920, 1080, 30), (1280, 720, 60), (1280, 720, 30)]
+        if PLACA_MODO in res:
+            modos = [m for m in modos if m[0] <= res[PLACA_MODO][0]]
+            if res[PLACA_MODO] in modos:
+                modos.remove(res[PLACA_MODO])
+            modos.insert(0, res[PLACA_MODO])
+        combos = [(w, h, f, fm) for (w, h, f) in modos for fm in ("MJPG", "YUY2", "NV12", None)]
+        abriu = [False]
+
+        def imagem_ok(cap, largura):
+            for _ in range(10):
+                r, fr = cap.read()
+                if r and fr is not None and fr.size and fr.shape[1] >= largura * 0.9 and float(fr[::16, ::16].mean()) > 0.5:
+                    return True
             return False
-        try:
-            cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))      # MJPG: a placa envia comprimido, sem encher o USB
-            cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-            modos = [(3840, 2160, 60), (3840, 2160, 30), (1920, 1080, 60), (1920, 1080, 30)]
-            if PLACA_MODO in (1, 2, 3):
-                modos = [modos[{1: 0, 2: 2, 3: 3}[PLACA_MODO]]]
-            escolhido = None
-            for (w, h, fps) in modos:
-                cap.set(cv2.CAP_PROP_FRAME_WIDTH, w)
-                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, h)
-                cap.set(cv2.CAP_PROP_FPS, fps)
-                if len(modos) == 1:
-                    escolhido = (w, h, fps)
+
+        def tentar(drv, lista):
+            """Abre a placa uma só vez com este driver e experimenta os modos da lista (None = modo automático da placa)."""
+            try:
+                cap = cv2.VideoCapture(i, drv)
+            except Exception:
+                return None
+            if not cap.isOpened():
+                cap.release()
+                return None
+            abriu[0] = True
+            for c in lista:
+                if self._fim.is_set():
                     break
-                ok = False
-                for _ in range(8):                  # a placa só aceita o modo se entregar imagem nesse tamanho
-                    r, fr = cap.read()
-                    if r and fr is not None and fr.shape[1] >= w * 0.95:
-                        ok = True
-                        break
-                if ok:
-                    escolhido = (w, h, fps)
-                    break
-            if escolhido is None:
-                cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
-                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
-                cap.set(cv2.CAP_PROP_FPS, 30)
-            self.aviso("Placa de captura %d: %s." % (self.camara, ("%dx%d a %d fps (pedido)" % escolhido) if escolhido else "modo 1080p30"))
-        except Exception:
-            pass
-        self.cap = cap
-        return True
+                try:
+                    if c:
+                        w, h, fps, fm = c
+                        if fm:
+                            cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*fm))
+                        cap.set(cv2.CAP_PROP_FRAME_WIDTH, w)
+                        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, h)
+                        cap.set(cv2.CAP_PROP_FPS, fps)
+                    cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+                except Exception:
+                    pass
+                if imagem_ok(cap, c[0] if c else 320):
+                    self.cap = cap
+                    self._bom = (drv, c, PLACA_MODO)
+                    if c:
+                        self.aviso("Placa de captura %d: %dx%d a %d fps (%s)." % (self.camara, c[0], c[1], c[2], c[3] or "formato automático"))
+                    else:
+                        self.aviso("Placa de captura %d: modo automático da placa (%dx%d)." % (self.camara, int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))))
+                    return True
+            cap.release()
+            return False
+
+        if self._bom and self._bom[2] == PLACA_MODO and tentar(self._bom[0], [self._bom[1]]):       # reabrir depressa com o que já funcionou
+            return True
+        for drv in drivers:
+            r = tentar(drv, combos + [None])           # nada do que pedi funcionou? aceita o que a placa entregar sozinha
+            if r:
+                return True
+            if self._fim.is_set():
+                return False
+        if abriu[0]:
+            self.aviso("A placa de captura %d abre mas não envia imagem (consola desligada ou sem sinal, ou outro programa, como o OBS ou o 4K Capture Utility, está a usá-la)." % self.camara)
+        else:
+            self.aviso("Não consegui abrir a placa de captura %d (está ligada? Outro programa, como o OBS, pode estar a usá-la). Experimenta a placa 2, 3 ou 4 nas Definições." % self.camara)
+        return False
 
     def _leitor(self):
         falhas = 0
