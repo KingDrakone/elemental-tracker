@@ -454,3 +454,10 @@ NOVIDADES DA v1.24.0
   "Câmara Virtual" do próprio OBS desligada. O componente pyvirtualcam instala-se sozinho na primeira vez.
 - Alternativa sem driver para o OBS: Fontes > + > Navegador > URL mostrado em Preferências > Dispositivo
   (imagem 1920x1080, sem áudio). Assim a placa fica livre para o OBS e para o rastreador ao mesmo tempo.
+
+
+NOVIDADES DA v1.24.1
+- A gravação de vídeo (botão ●) agora grava também o ÁUDIO da entrada escolhida em Preferências > Áudio
+  (com o ganho que definires). Se o áudio não estiver ligado, liga-se sozinho ao começar a gravar.
+- Grava a 30 fps em MP4 (ou WebM, conforme a janela suportar) e continua mesmo que mudes de separador.
+  Os ficheiros ficam em capturas/videos. Não minimizes a janela do painel durante a gravação.

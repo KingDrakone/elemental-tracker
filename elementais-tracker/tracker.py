@@ -690,6 +690,30 @@ class Servidor(BaseHTTPRequestHandler):
         if self._remoto() and rota in ("/fechar", "/config", "/painel/acao"):
             self.send_error(403)         # o celular só troca as marcações; não mexe nas definições do PC
             return
+        if rota == "/painel/video/parte":
+            import re as _re
+            try:
+                nome = (self.path.split("f=")[1].split("&")[0]) if "f=" in self.path else ""
+                if not self._so_local() or not _re.match(r"^video_[0-9-]{15}\.(mp4|webm)$", nome):
+                    self._json({"erro": "recusado"}, 403)
+                    return
+                n = int(self.headers.get("Content-Length", 0))
+                if n <= 0 or n > 64 * 1024 * 1024:
+                    self._json({"erro": "tamanho"}, 400)
+                    return
+                os.makedirs(PASTA_VIDEOS, exist_ok=True)
+                resto = n
+                with open(os.path.join(PASTA_VIDEOS, nome), "ab") as f:
+                    while resto > 0:
+                        b = self.rfile.read(min(1 << 20, resto))
+                        if not b:
+                            break
+                        f.write(b)
+                        resto -= len(b)
+                self._json({"ok": True})
+            except Exception:
+                self._json({"erro": "falhou"}, 500)
+            return
         if rota == "/painel/acao":
             if not self._so_local() or PAINEL is None:
                 self._json({"erro": "recusado"}, 403)
