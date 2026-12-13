@@ -407,3 +407,9 @@ NOVIDADES DA v1.22.3
   desce sozinho (4K30, 1080p60, 1080p30). Só descodifica ~12 imagens por segundo, por isso não pesa.
 - Definições > "Qualidade da placa": Automático, 4K 60, 1080p 60 ou 1080p 30.
 - Nota: o 4K60 depende da placa e do cabo USB (muitas só fazem 4K em passagem, não no PC).
+
+
+NOVIDADES DA v1.22.4
+- Separador Captura com a placa: imagem em direto fluida (vídeo ~30 fps, até 1280 px) em vez de fotografias,
+  tipo o 4K Capture Utility. O áudio da placa já estava no mesmo separador.
+- Só gasta recursos extra enquanto o separador Captura está aberto.

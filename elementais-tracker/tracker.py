@@ -574,8 +574,36 @@ class Servidor(BaseHTTPRequestHandler):
         self.send_header("Content-Length", "0")
         self.end_headers()
 
+    def _stream_captura(self):
+        """Imagem em direto da placa como vídeo MJPEG (~30 fps) para o separador Captura."""
+        self.send_response(200)
+        self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        try:
+            while True:
+                CAPTURA["ver"] = time.time()
+                fn = CAPTURA.get("ler")
+                fr = fn() if fn else None
+                if fr is None or not str(CAPTURA.get("fonte", "")).startswith("placa"):
+                    time.sleep(0.3)
+                    if time.time() - CAPTURA["t"] > 10:
+                        return
+                    continue
+                jpg = _jpg(fr, 1280, 72)
+                self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
+                time.sleep(0.03)
+        except Exception:
+            return
+
     def do_GET(self):
         p = self.path.split("?")[0]
+        if p == "/painel/captura.mjpg":
+            if not self._so_local():
+                self.send_error(403)
+                return
+            self._stream_captura()
+            return
         if p in ("/painel/captura.jpg", "/painel/capturas") or p.startswith("/painel/capturas/"):
             if not self._so_local():
                 self.send_error(403)
@@ -836,9 +864,10 @@ class FonteImagem:
                 if not self._abrir_camara():
                     self._fim.wait(3.0)
                     continue
+            lim = 0.033 if time.time() - CAPTURA.get("ver", 0) < 3 else 0.08       # 30 fps com a imagem em direto aberta
             # grab() é barato (só tira a imagem da placa); só descodifica (retrieve) ~12 vezes por segundo, mesmo em 4K60
             ok = self.cap.grab()
-            if ok and time.time() - self._ult_t < 0.08:
+            if ok and time.time() - self._ult_t < lim:
                 falhas = 0
                 continue
             fr = self.cap.retrieve()[1] if ok else None
@@ -1006,6 +1035,7 @@ class Rastreio:
                                 self._parar.wait(1.0)
                                 continue
                             self._frame = frame
+                            CAPTURA["ler"] = sct.ler
                             if time.time() - CAPTURA["t"] > 0.6:
                                 CAPTURA["t"] = time.time()
                                 if self.camara:           # pré-visualização só da placa de captura; o ecrã inteiro mostraria outras janelas

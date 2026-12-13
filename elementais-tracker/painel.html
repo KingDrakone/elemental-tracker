@@ -150,7 +150,7 @@ en:{tabs:['Home','Collection','Capture','Settings','Help'],cap:'Capture',capLive
  act:'Activity',nada:'Nothing yet.',footProg:'Closing this window closes the program (and the tracker).',footCon:'Closing this window does not stop the tracker (it keeps running in the command window).',
  reset:'Reset elementals',quit:'Quit',cReset:'Delete all elementals of this profile?',cQuit:'Close the tracker?',run:'Run',
  noPag:'The page is not in this folder (pagina.html). Open it in the browser with the Home button.',closed:'Panel closed',closedTx:'The tracker was closed (or Fortnite closed). You can close this window now.',prof:'Profile',code:'CODE IN THE SHOP: '}};
-var tab=0,S=null,falhas=0,ult={};
+var capFonte='',tab=0,S=null,falhas=0,ult={};
 function T(){return TX[S&&S.en?'en':'pt']}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -212,9 +212,10 @@ document.addEventListener('click',function(e){var i=e.target.id;if(i==='audbtn')
 document.addEventListener('change',function(e){if(e.target.id==='aud'){try{localStorage.setItem('elementais-audio',e.target.value)}catch(x){}if(AUD.stream)audLigar()}});
 document.addEventListener('input',function(e){if(e.target.id==='audvol'){try{localStorage.setItem('elementais-audvol',e.target.value)}catch(x){}if(AUD.el)AUD.el.volume=e.target.value/100}});
 function capTick(){if(tab!==2||!S)return;
+ var lv=$('clive');if(lv&&/^placa/.test(capFonte)){if(!lv.dataset.live){lv.dataset.live='1';lv.onerror=function(){lv.dataset.live='';lv.hidden=true;$('cno').hidden=false};lv.onload=function(){lv.hidden=false;$('cno').hidden=true};lv.src='/painel/captura.mjpg?'+Date.now()}return}
  var im=new Image(),el=$('clive');im.onload=function(){var e=$('clive');if(e){e.src=im.src;e.hidden=false;$('cno').hidden=true}};im.onerror=function(){var e=$('clive');if(e&&!e.hidden&&!S.rastreio){e.hidden=true;$('cno').hidden=false}};im.src='/painel/captura.jpg?'+Date.now();}
 function capLista(){if(tab!==2||!S)return;fetch('/painel/capturas',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
- var x=T(),f=$('cfonte');if(f)f.textContent=d.fonte||'—';var sig=d.lista.map(function(c){return c.f}).join('|');if(sig===capSig)return;capSig=sig;var g=$('cgal');if(!g)return;
+ var x=T(),f=$('cfonte');capFonte=d.fonte||'';if(f)f.textContent=d.fonte||'—';var sig=d.lista.map(function(c){return c.f}).join('|');if(sig===capSig)return;capSig=sig;var g=$('cgal');if(!g)return;
  g.innerHTML=d.lista.length?d.lista.map(function(c){var dt=new Date(c.t*1000);return '<figure class="cap" data-f="'+esc(c.f)+'"><img loading="lazy" src="/painel/capturas/'+esc(c.f)+'" alt=""><figcaption><b>'+esc(c.n)+'</b>'+(c.x1?' <span class="x1">♛ '+x.capX1+'</span>':' <span class="novo">✔ '+x.capNovo+'</span>')+'<small>'+dt.toLocaleString(S.en?'en-GB':'pt-PT')+'</small></figcaption></figure>'}).join(''):'<div class="panel">'+x.capNada+'</div>'}).catch(function(){})}
 setInterval(capTick,800);setInterval(capLista,2500);
 document.addEventListener('click',function(e){var f=e.target.closest('figure.cap');if(f)window.open('/painel/capturas/'+f.dataset.f,'_blank')});
