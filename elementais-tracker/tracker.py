@@ -347,6 +347,8 @@ import config
 import dados
 import perfis
 CONFIG = config.CAMINHO
+ThreadingHTTPServer.request_queue_size = 128      # o padrão (5) faz o Windows atrasar pedidos quando há muitos seguidos
+ThreadingHTTPServER_daemon = True
 PORTA = 8765
 CAPT_DIR = os.path.join(AQUI, "capturas")
 PLACA_MODO = 0          # 0 automático (4K60 → 1080p30) | 1 4K60 | 2 1080p60 | 3 1080p30 (vem das definições)
@@ -468,6 +470,7 @@ def gravar(ligar, altura=1080):
 
 
 STREAMS = {}
+JPG_CACHE = {}
 VCAM = {"on": False, "th": None, "parar": threading.Event(), "erro": "", "nome": "", "a_instalar": False}
 
 
@@ -858,7 +861,10 @@ class Servidor(BaseHTTPRequestHandler):
                 fn = CAPTURA.get("ler")
                 fr = fn() if (fn and str(CAPTURA.get("fonte", "")).startswith("placa")) else None
                 hd = "hd=1" in self.path
-                dados, tipo = (_jpg(fr, 1920 if hd else 1280, 85 if hd else 72) if fr is not None else b""), "image/jpeg"
+                ch = JPG_CACHE.setdefault(hd, [0.0, b""])
+                if fr is not None and time.time() - ch[0] > 0.05:      # no máximo ~20 codificações por segundo, mesmo com vários pedidos
+                    ch[1], ch[0] = _jpg(fr, 1920 if hd else 1280, 85 if hd else 72), time.time()
+                dados, tipo = (ch[1] if fr is not None else b""), "image/jpeg"
             elif p == "/painel/capturas":
                 dados, tipo = json.dumps({"lista": lista_capturas()[::-1], "fonte": CAPTURA["fonte"],
                                           "viva": time.time() - CAPTURA["t"] < 5, **estado_captura()}).encode(), TIPOS[".json"]

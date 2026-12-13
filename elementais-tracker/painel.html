@@ -292,7 +292,7 @@ function capTick(){if(tab!==2||!S)return;var lv=$('clive');if(!lv)return;
  if(lv.dataset.live)return;lv.dataset.live='1';var el=lv,ant='';
  (function passo(){if(tab!==2||CAPS.pausa||!document.body.contains(el)||el.dataset.live!=='1'){if(ant)URL.revokeObjectURL(ant);return}
   fetch('/painel/captura.jpg?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){
-   var u=URL.createObjectURL(bl);el.onload=function(){el.hidden=false;$('cno').hidden=true;if(ant)URL.revokeObjectURL(ant);ant=u;setTimeout(passo,25)};el.onerror=function(){URL.revokeObjectURL(u);setTimeout(passo,300)};el.src=u}).catch(function(){setTimeout(passo,500)})})()}
+   var u=URL.createObjectURL(bl);el.onload=function(){el.hidden=false;$('cno').hidden=true;if(ant)URL.revokeObjectURL(ant);ant=u;setTimeout(passo,45)};el.onerror=function(){URL.revokeObjectURL(u);setTimeout(passo,300)};el.src=u}).catch(function(){setTimeout(passo,500)})})()}
 function hms(s){function p(n){return (n<10?'0':'')+n}return p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60)}
 function capLista(){if(tab!==2||!S)return;fetch('/painel/capturas',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
  var x=T(),u=U();CAPS.d=d;capFonte=d.fonte||'';var res=d.res,fps=d.fps||0;
@@ -371,6 +371,7 @@ function draw(){
  var ov=$('clive');if(ov){ov.onerror=null;ov.removeAttribute('src');ov.dataset.live=''}
  var m=$('main'),y=ult.t===tab?m.scrollTop:0;ult.t=tab;m.innerHTML=h;m.scrollTop=y;
  var f=$('pag');if(f)f.onload=enviaIdioma;if(tab===2)capInit();
+ if(tab===1&&f){var tent=0,chk=setInterval(function(){if(tab!==1||!document.body.contains(f)){clearInterval(chk);return}var ok=true;try{ok=f.contentDocument&&f.contentDocument.body&&f.contentDocument.body.innerText.length>50}catch(e){ok=true}if(ok||++tent>3){clearInterval(chk);return}f.src='/pagina?r='+Date.now()},4000)}
 }
 function enviaIdioma(){var f=$('pag');if(f&&f.contentWindow&&S){try{f.contentWindow.postMessage({elementais:'idioma',v:S.en?'en':'pt'},'*')}catch(e){}}}
 window.addEventListener('message',function(e){            /* a página (dentro da Coleção) mudou de idioma */

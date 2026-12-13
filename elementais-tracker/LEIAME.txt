@@ -487,3 +487,9 @@ NOVIDADES DA v1.24.5
   ligações do programa, por isso a Coleção e os valores da aba Captura deixam de ficar em branco.
 - Se o painel perder a ligação ao programa, a aba Captura mostra o erro no campo "Estado".
 - O URL para o OBS (Fonte de navegador) continua a funcionar como vídeo contínuo.
+
+
+NOVIDADES DA v1.24.6
+- Menos carga entre as abas Captura e Coleção: o programa aceita mais pedidos em fila (o Windows atrasava-os),
+  a pré-visualização pede ~15 imagens por segundo e a imagem é codificada no máximo ~20 vezes por segundo.
+- A aba Coleção recarrega-se sozinha (até 3 vezes) se a página não aparecer em 4 segundos.
