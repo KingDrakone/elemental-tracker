@@ -531,3 +531,7 @@ NOVIDADES DA v1.26.0
 - Removida a aba Captura e tudo o que lhe pertencia: pré-visualização, gravação de vídeo/áudio, fotos, câmara virtual e galeria.
 - O reconhecimento pela placa de captura continua: Definições > Fonte da imagem e Qualidade da placa.
 - A pasta "capturas" antiga já não é usada; podes apagá-la.
+
+
+NOVIDADES DA v1.26.1
+- Removidas das Definições as opções "Fonte da imagem" e "Qualidade da placa". O programa vigia sempre o ecrã do PC.

@@ -35,7 +35,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.26.0"
+VERSAO = "1.26.1"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -132,7 +132,7 @@ class Controlo:
         self.ultima_conta = None
         tracker.PLACA_MODO = self.cfg["placa_modo"]
         tracker.VERIFICAR_TEXTO = bool(self.cfg["verificar_texto"])
-        self.rastreio = tracker.Rastreio(self.cfg["monitor"], 0.4, self.log, self.cfg["camara"])
+        self.rastreio = tracker.Rastreio(self.cfg["monitor"], 0.4, self.log, 0)
         self.n_monitores = 1
         try:
             import mss
@@ -685,10 +685,6 @@ class Painel:
              "O painel abre sozinho quando o Fortnite abre e fecha quando o Fortnite fecha (fica ativo ao ligar o PC)."),
             ("Monitor a vigiar", "%d (de %d)" % (c["monitor"], self.ctl.n_monitores), "monitor",
              "O ecrã onde o Fortnite está."),
-            ("Fonte da imagem", ("Placa de captura %d" % c["camara"]) if c["camara"] else "Ecrã do PC", "camara",
-             "Consola ligada a uma placa de captura? Escolhe a placa 1 a 4 (aparece como câmara). Fecha o OBS ou outros programas que a usem."),
-            ("Qualidade da placa", ["Automático (até 4K 60)", "4K 60 fps", "1080p 60 fps", "1080p 30 fps"][c["placa_modo"]], "placa_modo",
-             "Automático tenta 4K60, depois 4K30, 1080p60 e 1080p30 (o que a tua placa suportar). Escolhe um modo fixo se a placa se portar mal."),
             ("Criar um perfil novo", "", "novo_perfil", "Uma coleção vazia para outra conta; fica ativa logo."),
             ("Diagnóstico da conta", "", "diagnostico", "Mostra na Atividade que contas o painel vê no log do Fortnite."),
             ("Abrir a pasta dos ficheiros", "", "pasta", "A pasta com o rastreador e o elementais.json."),
