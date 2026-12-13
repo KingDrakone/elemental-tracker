@@ -2,6 +2,7 @@
 """Assistente de instalação do Elementais do Fortnite (Windows).
 Páginas: Bem-vindo, Licença, Pasta, Opções, Instalação, Concluído."""
 import os
+import filecmp
 import shutil
 import subprocess
 import sys
@@ -49,7 +50,16 @@ def copiar(origem, destino, progresso=None):
         rel = os.path.relpath(f, origem)
         alvo = os.path.join(destino, rel)
         os.makedirs(os.path.dirname(alvo), exist_ok=True)
-        shutil.copy2(f, alvo)
+        try:
+            shutil.copy2(f, alvo)
+        except PermissionError:
+            # o próprio instalador (Instalar.bat / instalador.pyw) está a correr e fica bloqueado: se for igual ou for ele, não faz mal
+            try:
+                igual = filecmp.cmp(f, alvo, shallow=False)
+            except Exception:
+                igual = False
+            if not igual and os.path.basename(f).lower() not in ("instalar.bat", "instalador.pyw"):
+                raise
         if progresso:
             progresso(i + 1, len(ficheiros))
     return len(ficheiros)
