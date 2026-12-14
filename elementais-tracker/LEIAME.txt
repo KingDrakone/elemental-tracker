@@ -546,3 +546,8 @@ NOVIDADES DA v1.27.0
 - Contador da sessão no Início.
 - Tema do painel escolhido na aba Estatísticas (também existe na página).
 - Atualização automática: o botão "Atualizar agora" descarrega a versão nova do GitHub e instala-a sem apagar os teus dados. Depois fecha e abre o programa.
+
+
+NOVIDADES DA v1.28.0
+- Nova opção EXPERIMENTAL em Definições: "Ler o replay quando a partida acaba" (desligada por defeito). Quando uma partida termina, o programa lê o último .replay do Fortnite e mostra na Atividade as referências a elementais que encontrar. Guarda um relatório na pasta "replays".
+- Os replays do Fortnite são cifrados, por isso pode não encontrar nada. Esta opção NUNCA altera a coleção; o rastreador de ecrã continua a ser quem conta.
