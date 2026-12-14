@@ -535,3 +535,14 @@ NOVIDADES DA v1.26.0
 
 NOVIDADES DA v1.26.1
 - Removidas das Definições as opções "Fonte da imagem" e "Qualidade da placa". O programa vigia sempre o ecrã do PC.
+
+
+NOVIDADES DA v1.27.0
+- Nova aba ESTATÍSTICAS: elementais novos hoje, nos últimos 7 dias e nesta sessão, gráfico dos últimos 14 dias e lista do que ainda te falta (por raridade).
+- Desfazer o último: anula o último elemental (ou coroa) que o rastreador contou por engano.
+- Backup: "Exportar backup" guarda um ficheiro na pasta "exportar"; "Importar backup" repõe a coleção do perfil ativo (noutro PC, por exemplo).
+- Imagem para partilhar: cria um PNG com o teu progresso na pasta "partilhas".
+- Som quando é reconhecido um elemental novo ou X1 dominado (Windows; liga/desliga em Definições).
+- Contador da sessão no Início.
+- Tema do painel escolhido na aba Estatísticas (também existe na página).
+- Atualização automática: o botão "Atualizar agora" descarrega a versão nova do GitHub e instala-a sem apagar os teus dados. Depois fecha e abre o programa.

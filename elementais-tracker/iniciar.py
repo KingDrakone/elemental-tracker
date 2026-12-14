@@ -25,6 +25,7 @@ from collections import deque
 import arranque
 import config
 import dados
+import extras
 import perfis
 import tracker
 
@@ -35,7 +36,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.26.1"
+VERSAO = "1.27.0"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -127,6 +128,7 @@ class Controlo:
         self.ov = None
         self.raiz = None
         self.reset_armado = False
+        self.a_atualizar = False
         self.painel = None
         self.sem_consola = "--sem-consola" in sys.argv or sys.stdout is None
         self.ultima_conta = None
@@ -295,7 +297,9 @@ class Controlo:
             "overlay": ov, "visivel": bool(self.visivel), "bloqueado": bool(c["bloqueado"]),
             "obs": ENDERECO if c["obs"] else "desativado",
             "registo": registo, "definicoes": defs, "ajuda": ajuda,
-            "atualizacao": ATUALIZACAO.get("v", ""),
+            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar),
+            "stats": extras.estatisticas(a, en), "falta": extras.em_falta(a, en),
+            "temas": ["auto", "roxo", "claro", "pascoa", "azul", "verde", "anonovo", "natal", "vermelho", "escuro"],
         }
 
     def acao_web(self, d):
@@ -308,6 +312,33 @@ class Controlo:
                 self.alterar(str(d["definir"]))
         elif d.get("abrir_atualizacao"):
             webbrowser.open(URL_DOWNLOAD)
+        elif d.get("atualizar_agora"):
+            if not self.a_atualizar:
+                self.a_atualizar = True
+
+                def _upd():
+                    try:
+                        extras.atualizar(URL_DOWNLOAD, self.log)
+                    finally:
+                        self.a_atualizar = False
+                threading.Thread(target=_upd, daemon=True).start()
+        elif d.get("desfazer"):
+            t = extras.desfazer(tracker)
+            self.log("Desfeito: %s." % t if t else "Não há nada para desfazer.")
+        elif d.get("exportar"):
+            f = extras.exportar(tracker)
+            self.log("Backup guardado em: %s" % f)
+            extras.abrir_pasta(extras.PASTA_EXP)
+        elif d.get("importar"):
+            ok, n = extras.importar(tracker, d["importar"])
+            self.log("Backup importado (%d elementais) para o perfil '%s'." % (n, perfis.ativo()["nome"]) if ok else "Esse ficheiro não é um backup dos Elementais.", "ok" if ok else "erro")
+        elif d.get("partilha"):
+            try:
+                f = extras.guardar_imagem(d["partilha"])
+                self.log("Imagem guardada em: %s" % f)
+                extras.abrir_pasta(extras.PASTA_PART)
+            except Exception:
+                self.log("Não consegui guardar a imagem.", "erro")
         elif d.get("idioma") in ("pt", "en"):          # mudou o idioma (na página dentro do painel)
             if config.ler()["idioma"] != d["idioma"]:
                 self.cfg = config.guardar(idioma=d["idioma"])
@@ -387,7 +418,7 @@ class Controlo:
     def alterar(self, chave):
         """Muda uma definição (Enter): liga/desliga ou passa ao valor seguinte."""
         c = config.ler()
-        if chave in ("rastreio", "overlay_jogo", "obs", "celular", "notificar", "verificar_texto"):
+        if chave in ("rastreio", "overlay_jogo", "obs", "celular", "notificar", "verificar_texto", "som"):
             novo = {chave: not c[chave]}
         elif chave == "estilo":
             novo = {chave: "simples" if c[chave] == "completo" else "completo"}
@@ -559,6 +590,7 @@ DEF_EN = {
     "obs": ("OBS overlay", "Address: " + ENDERECO),
     "celular": ("Page on your phone (Wi-Fi)", "Turn on to open the page on your phone, live, connected to this PC (same Wi-Fi)."),
     "verificar_texto": ("Check the banner text (fewer false hits)", "Off: recognises the NEW banner as before. On: also requires the Portuguese text FOI PARA A COLEÇÃO, which avoids false hits but may miss some capture cards."),
+    "som": ("Sound (new sprite)", "Plays a short sound when the tracker recognises a new sprite or an X1 mastery."),
     "notificar": ("Windows notification (new sprite)", "Shows a Windows notification when the tracker recognises a new sprite or an X1 mastery."),
     "idioma": ("Language", "Language of the panel, the in-game overlay and OBS."),
     "auto_perfil": ("Detect the account automatically", "Switches collection by itself when you change account in Fortnite (best effort)."),
@@ -671,6 +703,8 @@ class Painel:
              if c["celular"] else "Liga para abrires a página no celular, em tempo real, ligada a este PC."),
             ("Verificar o texto do aviso (menos falsos)", ligado(c["verificar_texto"]), "verificar_texto",
              "Desligado: reconhece o aviso NOVO como antes. Ligado: exige também o texto FOI PARA A COLEÇÃO, evita falsos mas pode falhar com algumas placas."),
+            ("Som (elemental novo)", ligado(c["som"]), "som",
+             "Toca um som curto quando o rastreador reconhece um elemental novo ou X1 dominado."),
             ("Aviso do Windows (elemental novo)", ligado(c["notificar"]), "notificar",
              "Mostra uma notificação do Windows quando o rastreador reconhece um elemental novo ou X1 dominado."),
             ("Idioma (painel e overlays)", "Português" if c["idioma"] == "pt" else "English", "idioma",

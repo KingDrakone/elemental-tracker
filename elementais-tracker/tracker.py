@@ -365,8 +365,34 @@ def ler_config():
 TIPOS = {".html": "text/html; charset=utf-8", ".png": "image/png", ".json": "application/json"}
 
 
+def _hist(tipo, i):
+    try:
+        import extras
+        extras.registar(tipo, i)
+    except Exception:
+        pass
+
+
+def tocar_som(coroa=False):
+    """Som curto quando é reconhecido um elemental (só no Windows e se 'som' estiver ligado nas Definições)."""
+    if os.name != "nt":
+        return
+    try:
+        if not ler_config().get("som", True):
+            return
+        import winsound
+
+        def _t():
+            for f, d in (((660, 120), (880, 120), (1320, 220)) if not coroa else ((880, 150), (1100, 150), (1320, 150), (1760, 350))):
+                winsound.Beep(f, d)
+        threading.Thread(target=_t, daemon=True).start()
+    except Exception:
+        pass
+
+
 def notificar(titulo, texto):
     """Notificação do Windows (balão na área de notificações). Só no Windows e se estiver ligada nas Definições."""
+    tocar_som("X1" in str(titulo))
     if os.name != "nt":
         return
     try:
@@ -479,7 +505,7 @@ class Servidor(BaseHTTPRequestHandler):
                 return
             try:
                 n = int(self.headers.get("Content-Length", 0))
-                d = json.loads(self.rfile.read(min(n, 20000)).decode("utf-8"))
+                d = json.loads(self.rfile.read(min(n, 4000000)).decode("utf-8"))
                 self._json(PAINEL.acao_web(d) or {"ok": True})
             except Exception:
                 self._json({"erro": "pedido inválido"}, 400)
@@ -945,6 +971,7 @@ class Rastreio:
                     if i - 100 not in inf:
                         inf.append(i - 100)
                         guardar(ler_estado(), None, inf)
+                        _hist("n", 100 + (i - 100))
                         self.aviso("Novo elemental Infinito: n.º %02d (confiança %.2f)  total %d/%d" % (i - 100, c, len(inf), dados.TOTAL_INF))
                         notificar("Elemental novo!", "%s  (%d/%d)" % (dados.descricao_inf(i - 101), len(inf), dados.TOTAL_INF))
                     else:
@@ -954,6 +981,7 @@ class Rastreio:
                 if i not in ordem:
                     ordem.append(i)
                     guardar(ordem)
+                    _hist("n", i)
                     self.aviso("Novo elemental: n.º %02d (confiança %.2f)  total %d/%d"
                                % (i, c, len(ordem), TOTAL - len(IGNORAR)))
                     try:
@@ -975,6 +1003,7 @@ class Rastreio:
                     if i - 100 not in inf:
                         inf.append(i - 100)
                     guardar(ler_estado(), None, inf, idm)
+                    _hist("c", i)
                     self.aviso("X1 DOMINADO (Infinito): n.º %02d recebeu a coroa (confiança %.2f)" % (i - 100, c))
                     notificar("X1 dominado!", dados.descricao_inf(i - 101))
                     return
@@ -987,6 +1016,7 @@ class Rastreio:
                 if i not in ordem:
                     ordem.append(i)
                 guardar(ordem, dom)
+                _hist("c", i)
                 self.aviso("X1 DOMINADO: elemental n.º %02d recebeu a coroa (confiança %.2f)  coroas %d" % (i, c, len(dom)))
                 try:
                     notificar("X1 dominado!", dados.descricao(i - 1))
