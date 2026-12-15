@@ -566,3 +566,7 @@ NOVIDADES DA v1.29.1
 
 NOVIDADES DA v1.29.2
 - A imagem para partilhar mostra agora todos os 61 elementais da aba "Todos" (com as variantes), em vez de só os 21 do Elementário.
+
+
+NOVIDADES DA v1.29.3
+- A imagem para partilhar passa a vir SEPARADA como na aba Todos: por raridade (Raro, Épico, Lendário, Mítico) e, dentro de cada uma, um cartão por elemental (Água, Ar, Sabichinho...) com as suas variantes e a contagem (ex.: 3/7).
