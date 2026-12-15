@@ -570,3 +570,7 @@ NOVIDADES DA v1.29.2
 
 NOVIDADES DA v1.29.3
 - A imagem para partilhar passa a vir SEPARADA como na aba Todos: por raridade (Raro, Épico, Lendário, Mítico) e, dentro de cada uma, um cartão por elemental (Água, Ar, Sabichinho...) com as suas variantes e a contagem (ex.: 3/7).
+
+
+NOVIDADES DA v1.29.4
+- Partilhar: "Infinite" voltou a ser como antes (os 21 em grelha). Há um botão novo "Todos 61" com os 61 elementais separados por raridade e por elemental. Os dois levam o cartão "Elementais desbloqueados" no topo.
