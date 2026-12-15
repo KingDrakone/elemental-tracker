@@ -562,3 +562,7 @@ NOVIDADES DA v1.29.0
 
 NOVIDADES DA v1.29.1
 - A imagem para partilhar (Coleção > Mais ferramentas > Partilhar) passa a mostrar o cartão do início: "Elementais desbloqueados", a contagem grande (ex.: 7/61), a percentagem e a barra de progresso, por cima da grelha de elementais.
+
+
+NOVIDADES DA v1.29.2
+- A imagem para partilhar mostra agora todos os 61 elementais da aba "Todos" (com as variantes), em vez de só os 21 do Elementário.
