@@ -551,3 +551,10 @@ NOVIDADES DA v1.27.0
 NOVIDADES DA v1.28.0
 - Nova opção EXPERIMENTAL em Definições: "Ler o replay quando a partida acaba" (desligada por defeito). Quando uma partida termina, o programa lê o último .replay do Fortnite e mostra na Atividade as referências a elementais que encontrar. Guarda um relatório na pasta "replays".
 - Os replays do Fortnite são cifrados, por isso pode não encontrar nada. Esta opção NUNCA altera a coleção; o rastreador de ecrã continua a ser quem conta.
+
+
+NOVIDADES DA v1.29.0
+- Leitura do replay a sério (opção "Ler o replay quando a partida acaba", nas Definições). Precisa do ChestCounter.exe da pasta Contador-Fortnite (com o modo --elementais): copia-o, com os ficheiros que vêm ao lado, para uma pasta "replay" dentro da pasta do rastreador.
+- Quando a partida acaba, o programa lê o replay e mostra na aba ESTATÍSTICAS os elementais depositados na partida. Marca só os teus e carrega em "Adicionar os marcados". (O replay também mostra extrações de outros jogadores, por isso és tu a confirmar.)
+- Sem o ChestCounter.exe continua a funcionar a leitura simples da v1.28 (só escreve na Atividade).
+- Nomes já reconhecidos: Sabichinho, Médico, Mecânico, Piupiu, Durr, Cavaleiro, Nox, Guerrilheiro, Água, Fantasma, Peeky Peely, Ar (variantes Normal, Infinito, Dourado, Gelatinoso, Galáctico, Metalizado). Os outros aparecem como "desconhecido" e não se adicionam.

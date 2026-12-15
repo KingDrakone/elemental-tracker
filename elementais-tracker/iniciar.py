@@ -37,7 +37,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.28.0"
+VERSAO = "1.29.0"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -247,6 +247,14 @@ class Controlo:
         webbrowser.open(url)
         self.log("Painel aberto no navegador.")
 
+    def propostas(self):
+        try:
+            inf = set(tracker.ler_inf())
+            return [{"i": x["i"], "nome": x["nome"], "t": int(x["t"]), "tem": bool(x["i"] and x["i"] in inf)}
+                    for x in replay.ler_propostas().get("itens", [])]
+        except Exception:
+            return []
+
     def estado_web(self):
         """Tudo o que a janela do painel mostra (JSON)."""
         c = config.ler()
@@ -299,7 +307,7 @@ class Controlo:
             "overlay": ov, "visivel": bool(self.visivel), "bloqueado": bool(c["bloqueado"]),
             "obs": ENDERECO if c["obs"] else "desativado",
             "registo": registo, "definicoes": defs, "ajuda": ajuda,
-            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar),
+            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar), "replay_prop": self.propostas(),
             "stats": extras.estatisticas(a, en), "falta": extras.em_falta(a, en),
             "temas": ["auto", "roxo", "claro", "pascoa", "azul", "verde", "anonovo", "natal", "vermelho", "escuro"],
         }
@@ -324,6 +332,21 @@ class Controlo:
                     finally:
                         self.a_atualizar = False
                 threading.Thread(target=_upd, daemon=True).start()
+        elif d.get("replay_add") is not None:
+            novos = [int(x) for x in d["replay_add"] if isinstance(x, int) and 1 <= x <= dados.TOTAL_INF]
+            inf = tracker.ler_inf()
+            nomes = []
+            for n in novos:
+                if n not in inf:
+                    inf.append(n)
+                    tracker._hist("n", 100 + n)
+                    nomes.append(dados.descricao_inf(n - 1))
+            if nomes:
+                tracker.guardar(tracker.ler_estado(), None, inf)
+            replay.limpar_propostas()
+            self.log("Replay: adicionados à coleção: %s." % ", ".join(nomes) if nomes else "Replay: nada de novo para adicionar.")
+        elif d.get("replay_limpar"):
+            replay.limpar_propostas()
         elif d.get("desfazer"):
             t = extras.desfazer(tracker)
             self.log("Desfeito: %s." % t if t else "Não há nada para desfazer.")
