@@ -558,3 +558,7 @@ NOVIDADES DA v1.29.0
 - Quando a partida acaba, o programa lê o replay e mostra na aba ESTATÍSTICAS os elementais depositados na partida. Marca só os teus e carrega em "Adicionar os marcados". (O replay também mostra extrações de outros jogadores, por isso és tu a confirmar.)
 - Sem o ChestCounter.exe continua a funcionar a leitura simples da v1.28 (só escreve na Atividade).
 - Nomes já reconhecidos: Sabichinho, Médico, Mecânico, Piupiu, Durr, Cavaleiro, Nox, Guerrilheiro, Água, Fantasma, Peeky Peely, Ar (variantes Normal, Infinito, Dourado, Gelatinoso, Galáctico, Metalizado). Os outros aparecem como "desconhecido" e não se adicionam.
+
+
+NOVIDADES DA v1.29.1
+- A imagem para partilhar (Coleção > Mais ferramentas > Partilhar) passa a mostrar o cartão do início: "Elementais desbloqueados", a contagem grande (ex.: 7/61), a percentagem e a barra de progresso, por cima da grelha de elementais.
