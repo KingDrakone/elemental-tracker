@@ -667,7 +667,7 @@ class Servidor(BaseHTTPRequestHandler):
                 return
             try:
                 n = int(self.headers.get("Content-Length", 0))
-                d = json.loads(self.rfile.read(min(n, 4000000)).decode("utf-8"))
+                d = json.loads(self.rfile.read(min(n, 14000000)).decode("utf-8"))
                 self._json(PAINEL.acao_web(d) or {"ok": True})
             except Exception:
                 self._json({"erro": "pedido inválido"}, 400)

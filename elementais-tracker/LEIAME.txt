@@ -602,3 +602,7 @@ NOVIDADES DA v1.31.0
 
 NOVIDADES DA v1.31.1
 - Corrigido o gráfico "Elementais novos por dia" (Estatísticas), que aparecia sem barras. No tema Infinito as barras ficam em laranja e roxo.
+
+
+NOVIDADES DA v1.31.2
+- Partilhar > "Guardar PNG": a imagem fica na pasta "partilhas" do rastreador, a pasta abre sozinha e o caminho completo aparece escrito por baixo dos botões.

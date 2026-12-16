@@ -37,7 +37,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.31.1"
+VERSAO = "1.31.2"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -414,8 +414,10 @@ class Controlo:
                 f = extras.guardar_imagem(d["partilha"])
                 self.log("Imagem guardada em: %s" % f)
                 extras.abrir_pasta(extras.PASTA_PART)
+                return {"ok": True, "caminho": f}
             except Exception:
                 self.log("Não consegui guardar a imagem.", "erro")
+                return {"ok": False}
         elif d.get("idioma") in ("pt", "en"):          # mudou o idioma (na página dentro do painel)
             if config.ler()["idioma"] != d["idioma"]:
                 self.cfg = config.guardar(idioma=d["idioma"])

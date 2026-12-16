@@ -1361,7 +1361,7 @@ function E(){return L==='en'?{btn:'More tools',t:'Tools',tabs:['Missing','Histor
  hist:'Latest elementals found',nohist:'Nothing recorded yet. New finds from now on show up here.',clear:'Clear history',
  stats:'Progress by season',crowns:'X1 mastered (crown)',variants:'By variant',total:'Total',
  gen:'Create image',todos:'All 61',unl:'Unlocked elementals',save:'Save PNG',shareImg:'Share image',shareP:'Creates a picture of your collection with the sprites you have and the ones you are missing (dark), ready for Instagram, TikTok or YouTube.',have:'have',nothave:'missing (dark)',all:'All seasons',
- theme:'Page colours. Automatic = purple; Christmas theme from 20 to 29 December New Year theme from 30 December to 1 January, and Easter theme from the week before Easter Sunday to Easter Monday (changes each year).',close:'Close',of:'of',saved:'Image saved',locale:'en-GB',prog:'My Fortnite Elementals progress',code:'CODE IN THE SHOP',
+ theme:'Page colours. Automatic = purple; Christmas theme from 20 to 29 December New Year theme from 30 December to 1 January, and Easter theme from the week before Easter Sunday to Easter Monday (changes each year).',close:'Close',of:'of',saved:'Image saved',savedAt:'Saved to:',locale:'en-GB',prog:'My Fortnite Elementals progress',code:'CODE IN THE SHOP',
  goal:'Pick a season and a date. The page counts down and warns you when time is running out.',gsave:'Save goal',gclear:'Remove goal',gs:'Season',gd:'Date',gall:'All seasons',gnone:'No goal set.',
  th:{auto:'Automatic',natal:'Christmas 🎄',anonovo:'New Year 🎆',pascoa:'Easter 🐣',roxo:'Purple',claro:'Light',azul:'Blue',verde:'Green',vermelho:'Red',escuro:'Dark',futurista:'Futuristic 🚀',infinito:'Infinity ♾️'}}
  :{btn:'Mais ferramentas',t:'Ferramentas',tabs:['Falta','Histórico','Estatísticas','Partilhar','Tema'],
@@ -1369,7 +1369,7 @@ function E(){return L==='en'?{btn:'More tools',t:'Tools',tabs:['Missing','Histor
  hist:'Últimos elementais encontrados',nohist:'Ainda não há nada registado. Os próximos que encontrares aparecem aqui.',clear:'Limpar histórico',
  stats:'Progresso por temporada',crowns:'X1 dominado (coroa)',variants:'Por variante',total:'Total',
  gen:'Criar imagem',todos:'Todos 61',unl:'Elementais desbloqueados',save:'Guardar PNG',shareImg:'Partilhar imagem',shareP:'Cria uma imagem da tua coleção com os elementais que tens e os que faltam (escuros), pronta para o Instagram, TikTok ou YouTube.',have:'tenho',nothave:'faltam (escuros)',all:'Todas as temporadas',
- theme:'Cores da página. Automático = roxo; tema de Natal de 20 a 29 de dezembro tema de Ano Novo de 30 de dezembro a 1 de janeiro e tema de Páscoa desde a semana antes do domingo de Páscoa até à segunda-feira de Páscoa (muda a cada ano).',close:'Fechar',of:'de',saved:'Imagem guardada',locale:'pt-PT',prog:'O meu progresso nos Elementais do Fortnite',code:'CÓDIGO NA LOJA',
+ theme:'Cores da página. Automático = roxo; tema de Natal de 20 a 29 de dezembro tema de Ano Novo de 30 de dezembro a 1 de janeiro e tema de Páscoa desde a semana antes do domingo de Páscoa até à segunda-feira de Páscoa (muda a cada ano).',close:'Fechar',of:'de',saved:'Imagem guardada',savedAt:'Guardado em:',locale:'pt-PT',prog:'O meu progresso nos Elementais do Fortnite',code:'CÓDIGO NA LOJA',
  goal:'Escolhe uma temporada e uma data. A página faz a contagem decrescente e avisa quando o prazo está a acabar.',gsave:'Guardar meta',gclear:'Remover meta',gs:'Temporada',gd:'Data',gall:'Todas as temporadas',gnone:'Ainda não há meta.',
  th:{auto:'Automático',natal:'Natal 🎄',anonovo:'Ano Novo 🎆',pascoa:'Páscoa 🐣',roxo:'Roxo',claro:'Claro',azul:'Azul',verde:'Verde',vermelho:'Vermelho',escuro:'Escuro',futurista:'Futurista 🚀',infinito:'Infinito ♾️'}}}
 var PAL={pascoa:{bg:'#4a1f6e',bg2:'#d56fb5',surf:'#6a2f93',acc:'#ffe27a'},azul:{bg:'#04203a',bg2:'#0a4a7a',surf:'#0b3a63',acc:'#ffd166'},verde:{bg:'#04281a',bg2:'#0b5a3a',surf:'#0c4a31',acc:'#ffe066'},
@@ -1454,6 +1454,8 @@ function applyFont(n){/* cada tema com a sua letra: o título e o texto mudam de
   if(!lk){lk=document.createElement('link');lk.id='themeFL';lk.rel='stylesheet';document.head.appendChild(lk)}
   if(lk.getAttribute('href')!==href)lk.setAttribute('href',href);
   st.textContent=':root:root:root{--pirate:"'+d+'","Pirata One","Segoe UI",serif;--body:"'+b+'","Segoe UI",system-ui,-apple-system,sans-serif}'}
+function xlocal(bl,cb){try{var fr=new FileReader();fr.onload=function(){fetch('/painel/acao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({partilha:fr.result})}).then(function(r){return r.json()}).then(function(j){cb(j&&j.caminho)}).catch(function(){cb(null)})};fr.readAsDataURL(bl)}catch(e){cb(null)}}
+function xpath(p){var e=document.getElementById('xpath');if(!e){e=document.createElement('p');e.id='xpath';e.style.cssText='word-break:break-all;font-size:.9rem;margin:10px 0 0';var a=document.getElementById('xcvb');if(a&&a.parentNode)a.parentNode.insertBefore(e,a.nextSibling)}e.textContent=E().savedAt+' '+p}
 function applyTheme(n){applyFont(n);try{if(window.parent!==window)window.parent.postMessage({elementais:'tema',v:n},'*')}catch(e){}snowOn(n==='natal');fwOn(n==='anonovo');eggOn(n==='pascoa');var st=document.getElementById('themeX');if(!st){st=document.createElement('style');st.id='themeX';(document.body||document.head).appendChild(st)}
  if(n==='infinito'){st.textContent=INFINITO;var mi=document.querySelector('meta[name=theme-color]');if(mi)mi.content='#0a0524';return}
  if(n==='futurista'){st.textContent=FUTURA;var mf=document.querySelector('meta[name=theme-color]');if(mf)mf.content='#050818';return}
@@ -1591,8 +1593,8 @@ box.addEventListener('click',function(e){var T=e.target;
  if(T.id==='xmshare')navigator.share({text:missText()}).catch(function(){});
  if(T.id==='xhclear'){ls('elementais-hist','[]');render2()}
  if(T.id==='xgen')draw();
- if(T.id==='xsave')getBlob(function(bl){var fb=function(){var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='elementais-progresso.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast(E().saved)};
-   try{if(window.claude&&claude.use){claude.use('downloads').then(function(d){if(!d){fb();return}bl.arrayBuffer().then(function(ab){d.save({filename:'elementais-progresso.png',data:new Uint8Array(ab)}).then(function(){toast(E().saved)},function(){})},fb)},fb);return}}catch(x){}fb()});
+ if(T.id==='xsave')getBlob(function(bl){var rest=function(){var fb=function(){var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='elementais-progresso.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast(E().saved)};
+   try{if(window.claude&&claude.use){claude.use('downloads').then(function(d){if(!d){fb();return}bl.arrayBuffer().then(function(ab){d.save({filename:'elementais-progresso.png',data:new Uint8Array(ab)}).then(function(){toast(E().saved)},function(){})},fb)},fb);return}}catch(x){}fb()};if(SAMEO)xlocal(bl,function(p){if(p){xpath(p);toast(E().saved)}else rest()});else rest()});
  if(T.id==='xsimg')getBlob(function(bl){var f=new File([bl],'elementais-progresso.png',{type:'image/png'});if(navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){})});
  if(T.dataset&&T.dataset.sh){SH=T.dataset.sh;ls('elementais-shsel',SH);render2();return}
  if(T.dataset&&T.dataset.p){ls('elementais-tema',T.dataset.p);applyTheme(T.dataset.p);render2()}});

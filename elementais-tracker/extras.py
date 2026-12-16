@@ -162,7 +162,7 @@ def guardar_imagem(url_dados):
     if not isinstance(url_dados, str) or not url_dados.startswith("data:image/png;base64,"):
         raise ValueError("imagem inválida")
     raw = base64.b64decode(url_dados.split(",", 1)[1], validate=False)
-    if len(raw) > 3_000_000 or raw[:8] != b"\x89PNG\r\n\x1a\n":
+    if len(raw) > 10_000_000 or raw[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError("imagem inválida")
     os.makedirs(PASTA_PART, exist_ok=True)
     f = os.path.join(PASTA_PART, "colecao %s.png" % time.strftime("%Y-%m-%d %H%M%S"))
