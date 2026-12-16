@@ -145,7 +145,7 @@ pt:{tabs:['Início','Coleção','Estatísticas','Definições','Ajuda'],titulo:'
  act:'Atividade',nada:'Ainda nada.',footProg:'Fechar esta janela fecha o programa (e o rastreador).',footCon:'Fechar esta janela não pára o rastreador (continua na janela de comandos).',
  reset:'Redefinir elementais',quit:'Sair',cReset:'Apagar todos os elementais deste perfil?',cQuit:'Fechar o tracker?',run:'Executar',
  noPag:'A página não está nesta pasta (pagina.html). Abre-a no navegador pelo botão do Início.',closed:'Painel fechado',closedTx:'O tracker foi fechado (ou o Fortnite fechou). Já podes fechar esta janela.',prof:'Perfil',code:'CÓDIGO NA LOJA: ',
- sHoje:'Hoje',sSem:'Últimos 7 dias',sSes:'Nesta sessão',sCor:'coroas',sMin:'min',sDias:'Elementais novos por dia (14 dias)',sFalta:'Em falta',sFaltaNada:'Tens todos! 🎉',pdT:'Por confirmar',pdD:'Não tive a certeza de qual era. Toca no certo (ou ignora):',pdNo:'Ignorar',rpT:'Elementais do último replay',rpD:'Foram depositados na partida (por qualquer jogador). Marca só os teus.',rpAdd:'Adicionar os marcados',rpNo:'Descartar',rpTem:'já tens',
+ sHoje:'Hoje',sSem:'Últimos 7 dias',sSes:'Nesta sessão',sCor:'coroas',sMin:'min',sDias:'Elementais novos por dia (14 dias)',sFalta:'Em falta',sFaltaNada:'Tens todos! 🎉',nvT:'O que mudou na versão',nvOk:'Entendi',nvAll:'Novidades das versões',pdT:'Por confirmar',pdD:'Não tive a certeza de qual era. Toca no certo (ou ignora):',pdNo:'Ignorar',rpT:'Elementais do último replay',rpD:'Foram depositados na partida (por qualquer jogador). Marca só os teus.',rpAdd:'Adicionar os marcados',rpNo:'Descartar',rpTem:'já tens',
  bUndo:'Desfazer o último',bExp:'Exportar backup',bImp:'Importar backup',bShare:'Criar imagem para partilhar',bTema:'Tema',bUpd:'Atualizar agora',bUpdIng:'A atualizar…',bf:'Backup e partilha',
  impOk:'Importar este backup vai substituir a coleção deste perfil. Continuar?',tAuto:'Automático (por época)',tema:{auto:'Automático',roxo:'Roxo',claro:'Claro',pascoa:'Páscoa',azul:'Azul',verde:'Verde',anonovo:'Ano Novo',natal:'Natal',vermelho:'Vermelho',escuro:'Escuro'}},
 en:{tabs:['Home','Collection','Statistics','Settings','Help'],titulo:'Fortnite Elementals',conn:'Connecting…',wait:'Waiting for a new elemental',off:'Tracker off',
@@ -155,7 +155,7 @@ en:{tabs:['Home','Collection','Statistics','Settings','Help'],titulo:'Fortnite E
  act:'Activity',nada:'Nothing yet.',footProg:'Closing this window closes the program (and the tracker).',footCon:'Closing this window does not stop the tracker (it keeps running in the command window).',
  reset:'Reset elementals',quit:'Quit',cReset:'Delete all elementals of this profile?',cQuit:'Close the tracker?',run:'Run',
  noPag:'The page is not in this folder (pagina.html). Open it in the browser with the Home button.',closed:'Panel closed',closedTx:'The tracker was closed (or Fortnite closed). You can close this window now.',prof:'Profile',code:'CODE IN THE SHOP: ',
- sHoje:'Today',sSem:'Last 7 days',sSes:'This session',sCor:'crowns',sMin:'min',sDias:'New elementals per day (14 days)',sFalta:'Missing',sFaltaNada:'You have them all! 🎉',pdT:'To confirm',pdD:'I was not sure which one it was. Tap the right one (or dismiss):',pdNo:'Dismiss',rpT:'Sprites from the last replay',rpD:'These were deposited in the match (by any player). Tick only yours.',rpAdd:'Add the ticked ones',rpNo:'Dismiss',rpTem:'already owned',
+ sHoje:'Today',sSem:'Last 7 days',sSes:'This session',sCor:'crowns',sMin:'min',sDias:'New elementals per day (14 days)',sFalta:'Missing',sFaltaNada:'You have them all! 🎉',nvT:'What changed in version',nvOk:'Got it',nvAll:'Release notes',pdT:'To confirm',pdD:'I was not sure which one it was. Tap the right one (or dismiss):',pdNo:'Dismiss',rpT:'Sprites from the last replay',rpD:'These were deposited in the match (by any player). Tick only yours.',rpAdd:'Add the ticked ones',rpNo:'Dismiss',rpTem:'already owned',
  bUndo:'Undo the last one',bExp:'Export backup',bImp:'Import backup',bShare:'Create a picture to share',bTema:'Theme',bUpd:'Update now',bUpdIng:'Updating…',bf:'Backup & sharing',
  impOk:'Importing this backup will replace this profile\'s collection. Continue?',tAuto:'Automatic (by season)',tema:{auto:'Automatic',roxo:'Purple',claro:'Light',pascoa:'Easter',azul:'Blue',verde:'Green',anonovo:'New Year',natal:'Christmas',vermelho:'Red',escuro:'Dark'}}};
 var tab=0,S=null,falhas=0,ult={};
@@ -182,7 +182,9 @@ function soc(){return '<div class="row">'+SOC.map(function(s){return '<button cl
 function inicio(){
  var s=S,x=T(),pc=s.total?Math.round(100*s.achados/s.total):0;
  var rar=s.rar.map(function(r){return esc(r.nome)+' '+r.n+'/'+r.t}).join(' · ');
- return '<div class="grid">'
+ var nv=(S.novidades||[]).filter(function(n){return n.v===S.versao})[0];
+ var nvH=(nv&&S.versao_vista!==S.versao)?'<div class="panel falta"><h3>'+x.nvT+' '+esc(nv.v)+'</h3>'+nv.linhas.map(function(l){return '<p>• '+esc(l)+'</p>'}).join('')+'<div class="row"><button class="btn" data-x="nvok">'+x.nvOk+'</button></div></div>':'';
+ return nvH+'<div class="grid">'
  +'<div class="stat hero"><span class="l">'+x.hero+'</span><span class="n">'+s.achados+'/'+s.total+'</span><div class="bar"><i style="width:'+pc+'%"></i></div><span class="l">'+pc+'% · '+rar+'</span></div>'
  +'<div class="stat"><span class="n sm">+'+s.stats.sessao_n+' · ♛ '+s.stats.sessao_c+'</span><span class="l">'+x.sSes+'</span></div>'
  +'<div class="stat"><span class="n">♛ '+s.coroas+'</span><span class="l">'+x.crow+'</span></div>'
@@ -236,7 +238,7 @@ function partilha(){
 function colecao(){return S.pagina_existe?'<iframe id="pag" src="/pagina" title="Coleção"></iframe>':'<div class="panel">'+T().noPag+'</div>'}
 function defs(){var x=T();return '<div class="set">'+S.definicoes.map(function(d){var on=/^(ativado|ligado|enabled|on)$/.test(d.valor),off=/^(desativado|desligado|disabled|off)$/.test(d.valor);
  return '<div class="it"><div class="tx"><div class="nm">'+esc(d.rotulo)+'</div><div class="ds">'+esc(d.desc)+'</div></div><button class="btn val '+(on?'on':off?'off':'')+'" data-d="'+esc(d.chave)+'">'+esc(d.valor||x.run)+'</button></div>'}).join('')+'</div>'}
-function ajuda(){var h='';S.ajuda.forEach(function(l){if(!l.trim()){return}if(l.charAt(0)!==' '&&!/^\d\./.test(l)){h+='<h3>'+esc(l)+'</h3>'}else{h+='<p>'+esc(l.trim())+'</p>'}});return '<div class="hlp">'+h+'</div>'}
+function ajuda(){var h='';S.ajuda.forEach(function(l){if(!l.trim()){return}if(l.charAt(0)!==' '&&!/^\d\./.test(l)){h+='<h3>'+esc(l)+'</h3>'}else{h+='<p>'+esc(l.trim())+'</p>'}});var nl=(S.novidades||[]).map(function(n){return '<h3>v'+esc(n.v)+'</h3>'+n.linhas.map(function(l){return '<p>• '+esc(l)+'</p>'}).join('')}).join('');return '<div class="hlp">'+h+(nl?'<h3>'+T().nvAll+'</h3>'+nl:'')+'</div>'}
 function draw(){
  if(!S)return;var h=[inicio,colecao,estat,defs,ajuda][tab]();
  var chave=tab+'|'+(S.en?'en':'pt')+'|'+(tab===1?S.pagina_existe:h);if(ult.k===chave)return;ult.k=chave;
@@ -254,6 +256,7 @@ $('main').onclick=function(e){
  if(b.dataset.x){var k=b.dataset.x;
   if(k==='rpadd'){var ids=[].map.call(document.querySelectorAll('.rpc:checked'),function(c){return +c.dataset.i}).filter(Boolean);post({replay_add:ids});return}
   if(k==='rpno'){post({replay_limpar:1});return}
+  if(k==='nvok'){post({novidades_ok:1});return}
   if(k==='pdok'){post({pend_ok:+b.dataset.t,i:+b.dataset.i});return}
   if(k==='pdno'){post({pend_no:+b.dataset.t});return}
   if(k==='desfazer')post({desfazer:1});else if(k==='exportar')post({exportar:1});else if(k==='partilha')partilha();else if(k==='importar')$('impf').click();return}

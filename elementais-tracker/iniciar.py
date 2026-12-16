@@ -37,7 +37,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.30.2"
+VERSAO = "1.30.3"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -255,6 +255,20 @@ class Controlo:
         except Exception:
             return []
 
+    def novidades(self):
+        """[{v, linhas}] das secções 'NOVIDADES DA vX' do LEIAME.txt (a mais recente primeiro)."""
+        try:
+            import re as _re
+            with open(os.path.join(tracker.AQUI, "LEIAME.txt"), encoding="utf-8") as f:
+                t = f.read()
+            out = []
+            for m in _re.finditer(r"NOVIDADES DA v([\d.]+)\s*\n(.*?)(?=\n\s*NOVIDADES DA v|\Z)", t, _re.S):
+                linhas = [l.strip()[2:].strip() if l.strip().startswith("- ") else l.strip() for l in m.group(2).splitlines() if l.strip()]
+                out.append({"v": m.group(1), "linhas": linhas[:8]})
+            return list(reversed(out))[:10]
+        except Exception:
+            return []
+
     def pendentes(self):
         try:
             return [{"t": p["t"], "o": p.get("o", ""), "c": [{"i": i, "nome": tracker.nome_id(i), "p": sc} for i, sc in p["c"]]}
@@ -323,7 +337,7 @@ class Controlo:
             "overlay": ov, "visivel": bool(self.visivel), "bloqueado": bool(c["bloqueado"]),
             "obs": ENDERECO if c["obs"] else "desativado",
             "registo": registo, "definicoes": defs, "ajuda": ajuda,
-            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar), "replay_prop": self.propostas(), "pendentes": self.pendentes(),
+            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar), "replay_prop": self.propostas(), "pendentes": self.pendentes(), "novidades": self.novidades(), "versao_vista": c.get("versao_vista", ""),
             "stats": extras.estatisticas(a, en), "falta": extras.em_falta(a, en),
             "temas": ["auto", "roxo", "claro", "pascoa", "azul", "verde", "anonovo", "natal", "vermelho", "escuro"],
         }
@@ -361,6 +375,8 @@ class Controlo:
                 tracker.guardar(tracker.ler_estado(), None, inf)
             replay.limpar_propostas()
             self.log("Replay: adicionados à coleção: %s." % ", ".join(nomes) if nomes else "Replay: nada de novo para adicionar.")
+        elif d.get("novidades_ok"):
+            self.cfg = config.guardar(versao_vista=VERSAO)
         elif d.get("pend_ok") is not None:
             i, t = d.get("i"), d.get("pend_ok")
             if isinstance(i, int) and 1 <= i < 1000:
