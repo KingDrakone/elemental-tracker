@@ -578,3 +578,7 @@ NOVIDADES DA v1.29.4
 
 NOVIDADES DA v1.29.5
 - Atualização da app do telemóvel (Partilhar: Infinite como antes + Todos 61).
+
+
+NOVIDADES DA v1.30.0
+- Reconhece o aviso "EXTRAIU COM SUCESSO" sempre que extrais, com 1 ou vários elementais ao mesmo tempo (ex.: 3 de uma vez). Todos são registados na coleção e aparecem na Atividade.

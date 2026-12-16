@@ -145,6 +145,110 @@ def x1_dominado(frame):
     return False
 
 
+_EXT = {}
+PASSO_ICONE = 70 / 2560.0        # distância entre ícones no aviso "EXTRAIU COM SUCESSO" (fração da largura)
+ESCALA_EXTRAIU = 0.55            # tamanho do ícone nesse aviso (mais grande do que no "NOVO - FOI PARA A COLEÇÃO")
+
+
+def extraiu_visivel(frame):
+    """True se aparece 'EXTRAIU COM SUCESSO' (texto branco, ao centro) por baixo dos ícones dos elementais extraídos."""
+    h, w = frame.shape[:2]
+    if "t" not in _EXT:
+        _EXT["t"] = cv2.imread(os.path.join(REFS, "extraiu_texto.png"), cv2.IMREAD_GRAYSCALE)
+    t0 = _EXT["t"]
+    if t0 is None:
+        return False
+    y0, y1, x0, x1 = int(.14 * h), int(.20 * h), int(.38 * w), int(.62 * w)
+    r = frame[y0:y1, x0:x1]
+    m = ((r[:, :, 0] > 205) & (r[:, :, 1] > 205) & (r[:, :, 2] > 205)).astype(np.float32)
+    if m.sum() < 200:
+        return False
+    for f in (1.0, 0.94, 1.06, 0.88, 1.12):
+        k = w / 2560.0 * f
+        tt = cv2.resize(t0, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if abs(k - 1) > 0.01 else t0
+        t = (tt > 127).astype(np.float32)
+        n = float(t.sum())
+        if n < 100 or t.shape[0] >= m.shape[0] or t.shape[1] >= m.shape[1]:
+            continue
+        inter = cv2.matchTemplate(m, t, cv2.TM_CCORR)
+        tot = cv2.boxFilter(m, -1, (t.shape[1], t.shape[0]), normalize=False)
+        tot = tot[t.shape[0] // 2:t.shape[0] // 2 + inter.shape[0], t.shape[1] // 2:t.shape[1] // 2 + inter.shape[1]]
+        if float((((inter / n) > 0.6) & ((inter / np.maximum(tot, 1.0)) > 0.6)).any()):
+            return True
+    return False
+
+
+def _pontuar_slot(frame, cx, refs, k):
+    """{id: pontuação} do ícone centrado em cx (pixéis) no aviso de extração. 1.ª passagem rápida a meia resolução, 2.ª fina nos 6 melhores."""
+    h, w = frame.shape[:2]
+    zx0, zx1 = max(0, int(cx - 90 * k)), min(w, int(cx + 90 * k))
+    zy0, zy1 = int(.085 * h), int(.175 * h)
+    zona = frame[zy0:zy1, zx0:zx1]
+    if zona.shape[0] < 20 or zona.shape[1] < 20:
+        return {}
+    meia = cv2.resize(zona, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
+
+    def melhor(z, i, img, msk, escalas, angulos, f):
+        b = 0.0
+        for s in escalas:
+            for a in angulos:
+                t, m = _modelo(i, img, msk, s, a)
+                if t.shape[0] >= z.shape[0] or t.shape[1] >= z.shape[1]:
+                    continue
+                r = cv2.matchTemplate(z, t, cv2.TM_CCOEFF_NORMED, mask=m)
+                th, tw = t.shape[:2]
+                xa, xb = max(0, int((cx - zx0) * f - 26 * k * f - tw / 2)), int((cx - zx0) * f + 26 * k * f - tw / 2) + 1
+                ya, yb = max(0, int((.118 * h - zy0) * f - th / 2)), int((.150 * h - zy0) * f - th / 2) + 1
+                if xb > xa and yb > ya:
+                    r = r[ya:yb, xa:xb]
+                if r.size:
+                    b = max(b, float(r.max()))
+        return b
+
+    s0 = ESCALA_EXTRAIU * k
+    grosso = {i: melhor(meia, i, img, msk, [s0 * .5], (0,), .5) for i, img, msk in refs}
+    top = set(sorted(grosso, key=lambda q: -grosso[q])[:6])
+    pts = dict(grosso)
+    for i, img, msk in refs:
+        if i in top:
+            pts[i] = melhor(zona, i, img, msk, [s0 * q for q in (0.9, 1.0, 1.1)], (-10, 0, 10), 1.0)
+    return pts
+
+
+def ler_extracao(frame, refs, minimo=0.62, margem=0.08):
+    """Lê os ícones do aviso 'EXTRAIU COM SUCESSO' (1 ou vários, lado a lado, centrados). Devolve [(id, confiança)] da esquerda para a direita."""
+    h, w = frame.shape[:2]
+    k = w / 2560.0
+    passo = PASSO_ICONE * w
+    cache = {}
+
+    def ler(j):                                           # j = posição em passos a partir do centro (pode ser meio passo)
+        if j not in cache:
+            p = _pontuar_slot(frame, w / 2 + j * passo, refs, k)
+            o = sorted(p, key=lambda q: -p[q])
+            r = None
+            if len(o) > 1 and p[o[0]] >= minimo and p[o[0]] - p[o[1]] >= margem:
+                r = (o[0], p[o[0]])
+            cache[j] = r
+        return cache[j]
+
+    if ler(0):
+        achados, inicio = {0: cache[0]}, 1
+    elif ler(-0.5) and ler(0.5):
+        achados, inicio = {-0.5: cache[-0.5], 0.5: cache[0.5]}, 1.5
+    else:
+        return []
+    for lado in (-1, 1):
+        j = lado * inicio
+        while abs(j) <= 4.5:
+            r = ler(j)
+            if not r:
+                break
+            achados[j] = r
+            j += lado
+    return [achados[j] for j in sorted(achados)]
+
+
 _CACHE = {}      # modelos já redimensionados/rodados (a resolução não muda durante o jogo)
 
 
@@ -935,6 +1039,7 @@ class Rastreio:
             visto = 0.0
             votos, melhor_frame, sem_aviso = [], None, 0
             vx1, x1_visto, x1_sem, x1_aviso, x1_frame = [], 0.0, 0, 0.0, None
+            ext_feito, ext_ult, ext_tent = False, None, 0        # aviso 'EXTRAIU COM SUCESSO' (1 ou vários elementais)
             if self.camara:
                 self.aviso("Rastreador ligado (placa de captura %d). Quando aparecer 'NOVO - FOI PARA A COLEÇÃO' "
                            "o elemental é guardado." % self.camara)
@@ -1023,6 +1128,23 @@ class Rastreio:
                 except Exception:
                     pass
 
+            def nome_de(i):
+                try:
+                    if i >= 2000:
+                        return "Runners n.º %d" % (i - 1999)
+                    if i >= 1000:
+                        return "Override n.º %d" % (i - 999)
+                    return dados.descricao_inf(i - 101) if i > 100 else dados.descricao(i - 1)
+                except Exception:
+                    return "n.º %d" % i
+
+            def extraidos(lidos):
+                """Aviso 'EXTRAIU COM SUCESSO': regista todos os elementais extraídos de uma vez."""
+                self.aviso("Extraiu %s: %s" % ("1 elemental" if len(lidos) == 1 else "%d elementais" % len(lidos),
+                                              ", ".join(nome_de(i) for i, c in lidos)))
+                for i, c in lidos:
+                    aceitar(i, c)
+
             falhas_seguidas, ult_erro = 0, 0.0
             while not self._parar.is_set():
                 try:
@@ -1065,6 +1187,22 @@ class Rastreio:
                                         vx1 = []
                                 self._parar.wait(espera)
                                 continue
+                            if extraiu_visivel(frame):
+                                espera = min(espera, 0.15)
+                                if not ext_feito and ext_tent < 8:
+                                    ext_tent += 1
+                                    lidos = ler_extracao(frame, self._refs)
+                                    if lidos:
+                                        chave = tuple(i for i, c in lidos)
+                                        if chave == ext_ult or min(c for i, c in lidos) >= 0.66:
+                                            ext_feito = True
+                                            extraidos(lidos)
+                                        ext_ult = chave
+                                    elif ext_tent == 8:
+                                        self.aviso("Vi o aviso 'EXTRAIU COM SUCESSO' mas não reconheci os elementais. Marca-os à mão em Coleção.")
+                                self._parar.wait(espera)
+                                continue
+                            ext_feito, ext_ult, ext_tent = False, None, 0
                             if vx1:
                                 x1_sem += 1
                                 if x1_sem >= 4:
