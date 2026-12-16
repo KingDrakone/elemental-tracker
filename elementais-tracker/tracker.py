@@ -360,6 +360,20 @@ def guardar_falha(frame, pts):
         return None
 
 
+def guardar_novo(frame):
+    """Guarda a captura de um aviso de extração não reconhecido (pasta novos/): serve para ensinar elementais novos."""
+    try:
+        pasta = os.path.join(AQUI, "novos")
+        os.makedirs(pasta, exist_ok=True)
+        nome = "%s.png" % time.strftime("%Y%m%d-%H%M%S")
+        cv2.imwrite(os.path.join(pasta, nome), frame)
+        for f in sorted(os.listdir(pasta))[:-20]:
+            os.remove(os.path.join(pasta, f))
+        return nome
+    except Exception:
+        return None
+
+
 def _json_saida():
     """Lê o elementais.json com algumas tentativas (pode estar a ser escrito); None se não existir/for ilegível."""
     for _ in range(4):
@@ -1199,7 +1213,10 @@ class Rastreio:
                                             extraidos(lidos)
                                         ext_ult = chave
                                     elif ext_tent == 8:
-                                        self.aviso("Vi o aviso 'EXTRAIU COM SUCESSO' mas não reconheci os elementais. Marca-os à mão em Coleção.")
+                                        nome = guardar_novo(frame)
+                                        self.aviso("Vi o aviso 'EXTRAIU COM SUCESSO' mas não reconheci o elemental (talvez seja novo no jogo). "
+                                                   "Marca-o à mão em Coleção%s e envia essa captura para eu o aprender."
+                                                   % (" (captura em novos/%s)" % nome if nome else ""))
                                 self._parar.wait(espera)
                                 continue
                             ext_feito, ext_ult, ext_tent = False, None, 0
