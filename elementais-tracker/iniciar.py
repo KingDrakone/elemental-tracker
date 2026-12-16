@@ -37,7 +37,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.30.1"
+VERSAO = "1.30.2"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -255,6 +255,22 @@ class Controlo:
         except Exception:
             return []
 
+    def pendentes(self):
+        try:
+            return [{"t": p["t"], "o": p.get("o", ""), "c": [{"i": i, "nome": tracker.nome_id(i), "p": sc} for i, sc in p["c"]]}
+                    for p in tracker.ler_pendentes()]
+        except Exception:
+            return []
+
+    def _tirar_pendente(self, t):
+        try:
+            import json as _j
+            lista = [p for p in tracker.ler_pendentes() if p.get("t") != t]
+            with open(tracker.PEND, "w", encoding="utf-8") as f:
+                _j.dump(lista, f)
+        except Exception:
+            pass
+
     def estado_web(self):
         """Tudo o que a janela do painel mostra (JSON)."""
         c = config.ler()
@@ -307,7 +323,7 @@ class Controlo:
             "overlay": ov, "visivel": bool(self.visivel), "bloqueado": bool(c["bloqueado"]),
             "obs": ENDERECO if c["obs"] else "desativado",
             "registo": registo, "definicoes": defs, "ajuda": ajuda,
-            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar), "replay_prop": self.propostas(),
+            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar), "replay_prop": self.propostas(), "pendentes": self.pendentes(),
             "stats": extras.estatisticas(a, en), "falta": extras.em_falta(a, en),
             "temas": ["auto", "roxo", "claro", "pascoa", "azul", "verde", "anonovo", "natal", "vermelho", "escuro"],
         }
@@ -345,6 +361,26 @@ class Controlo:
                 tracker.guardar(tracker.ler_estado(), None, inf)
             replay.limpar_propostas()
             self.log("Replay: adicionados à coleção: %s." % ", ".join(nomes) if nomes else "Replay: nada de novo para adicionar.")
+        elif d.get("pend_ok") is not None:
+            i, t = d.get("i"), d.get("pend_ok")
+            if isinstance(i, int) and 1 <= i < 1000:
+                if i > 100:
+                    inf = tracker.ler_inf()
+                    if i - 100 not in inf:
+                        inf.append(i - 100)
+                        tracker.guardar(tracker.ler_estado(), None, inf)
+                        tracker._hist("n", i)
+                elif i not in tracker.ler_estado():
+                    o = tracker.ler_estado()
+                    o.append(i)
+                    tracker.guardar(o)
+                    tracker._hist("n", i)
+                self.log("Confirmado à mão: %s." % tracker.nome_id(i))
+            elif isinstance(i, int):
+                self.log("Confirmado: %s (marca-o à mão em Coleção)." % tracker.nome_id(i))
+            self._tirar_pendente(t)
+        elif d.get("pend_no") is not None:
+            self._tirar_pendente(d.get("pend_no"))
         elif d.get("replay_limpar"):
             replay.limpar_propostas()
         elif d.get("desfazer"):

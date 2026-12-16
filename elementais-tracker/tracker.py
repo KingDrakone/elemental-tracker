@@ -220,11 +220,12 @@ def ler_extracao(frame, refs, minimo=0.62, margem=0.08):
     h, w = frame.shape[:2]
     k = w / 2560.0
     passo = PASSO_ICONE * w
-    cache = {}
+    cache, pts_slot = {}, {}
 
     def ler(j):                                           # j = posição em passos a partir do centro (pode ser meio passo)
         if j not in cache:
             p = _pontuar_slot(frame, w / 2 + j * passo, refs, k)
+            pts_slot[j] = p
             o = sorted(p, key=lambda q: -p[q])
             r = None
             if len(o) > 1 and p[o[0]] >= minimo and p[o[0]] - p[o[1]] >= margem:
@@ -232,11 +233,13 @@ def ler_extracao(frame, refs, minimo=0.62, margem=0.08):
             cache[j] = r
         return cache[j]
 
+    DUVIDA["p"] = None
     if ler(0):
         achados, inicio = {0: cache[0]}, 1
     elif ler(-0.5) and ler(0.5):
         achados, inicio = {-0.5: cache[-0.5], 0.5: cache[0.5]}, 1.5
     else:
+        DUVIDA["p"] = pts_slot.get(0)
         return []
     for lado in (-1, 1):
         j = lado * inicio
@@ -372,6 +375,47 @@ def guardar_novo(frame):
         return nome
     except Exception:
         return None
+
+
+PEND = os.path.join(AQUI, "pendentes.json")
+DUVIDA = {"p": None}
+
+
+def nome_id(i):
+    try:
+        if i >= 2000:
+            return "Runners n.º %d" % (i - 1999)
+        if i >= 1000:
+            return "Override n.º %d" % (i - 999)
+        return dados.descricao_inf(i - 101) if i > 100 else dados.descricao(i - 1)
+    except Exception:
+        return "n.º %d" % i
+
+
+def ler_pendentes():
+    try:
+        with open(PEND, encoding="utf-8") as f:
+            v = json.load(f)
+        return v if isinstance(v, list) else []
+    except Exception:
+        return []
+
+
+def guardar_pendente(pts, origem):
+    """Em caso de dúvida não adivinha: guarda os 3 candidatos mais parecidos para o utilizador confirmar no painel."""
+    try:
+        if not pts:
+            return False
+        top = sorted(pts, key=lambda k: -pts[k])[:3]
+        if pts[top[0]] < 0.45:
+            return False
+        lista = ler_pendentes()[-7:]
+        lista.append({"t": int(time.time()), "o": origem, "c": [[int(k), round(float(pts[k]), 2)] for k in top]})
+        with open(PEND, "w", encoding="utf-8") as f:
+            json.dump(lista, f)
+        return True
+    except Exception:
+        return False
 
 
 def _json_saida():
@@ -1142,20 +1186,10 @@ class Rastreio:
                 except Exception:
                     pass
 
-            def nome_de(i):
-                try:
-                    if i >= 2000:
-                        return "Runners n.º %d" % (i - 1999)
-                    if i >= 1000:
-                        return "Override n.º %d" % (i - 999)
-                    return dados.descricao_inf(i - 101) if i > 100 else dados.descricao(i - 1)
-                except Exception:
-                    return "n.º %d" % i
-
             def extraidos(lidos):
                 """Aviso 'EXTRAIU COM SUCESSO': regista todos os elementais extraídos de uma vez."""
                 self.aviso("Extraiu %s: %s" % ("1 elemental" if len(lidos) == 1 else "%d elementais" % len(lidos),
-                                              ", ".join(nome_de(i) for i, c in lidos)))
+                                              ", ".join(nome_id(i) for i, c in lidos)))
                 for i, c in lidos:
                     aceitar(i, c)
 
@@ -1214,9 +1248,11 @@ class Rastreio:
                                         ext_ult = chave
                                     elif ext_tent == 8:
                                         nome = guardar_novo(frame)
-                                        self.aviso("Vi o aviso 'EXTRAIU COM SUCESSO' mas não reconheci o elemental (talvez seja novo no jogo). "
-                                                   "Marca-o à mão em Coleção%s e envia essa captura para eu o aprender."
-                                                   % (" (captura em novos/%s)" % nome if nome else ""))
+                                        dup = guardar_pendente(DUVIDA["p"], "extraiu")
+                                        self.aviso("Vi o aviso 'EXTRAIU COM SUCESSO' mas não tenho a certeza qual é o elemental (talvez seja novo no jogo). "
+                                                   "%s%s Se for novo, envia essa captura para eu o aprender."
+                                                   % ("Confirma-o no painel (Estatísticas, 'Por confirmar')." if dup else "Marca-o à mão em Coleção.",
+                                                      " (captura em novos/%s)" % nome if nome else ""))
                                 self._parar.wait(espera)
                                 continue
                             ext_feito, ext_ult, ext_tent = False, None, 0
@@ -1252,7 +1288,7 @@ class Rastreio:
                                     sc = [v[1] for v in votos if v[0] == lider]
                                     mg = [v[2] for v in votos if v[0] == lider]
                                     if (len(sc) >= 3 and ids.count(lider) >= 0.7 * len(ids)
-                                            and sum(sc) / len(sc) >= 0.60 and sum(mg) / len(mg) >= 0.04):
+                                            and sum(sc) / len(sc) >= 0.65 and sum(mg) / len(mg) >= 0.06):
                                         visto = time.time()
                                         aceitar(lider, max(sc))
                                         votos, melhor_frame = [], None
@@ -1260,8 +1296,10 @@ class Rastreio:
                                 sem_aviso += 1
                                 if sem_aviso >= 4:                  # o aviso desapareceu sem ser reconhecido
                                     nome = guardar_falha(*melhor_frame) if melhor_frame else None
-                                    self.aviso("Vi o aviso de novo elemental mas não o reconheci. Marca-o à mão em Coleção%s."
-                                               % (" (captura em falhas/%s)" % nome if nome else ""))
+                                    dup = guardar_pendente(melhor_frame[1], "novo") if melhor_frame else False
+                                    self.aviso("Vi o aviso de novo elemental mas não tenho a certeza qual é. %s%s"
+                                               % ("Confirma-o no painel (Estatísticas, 'Por confirmar')." if dup else "Marca-o à mão em Coleção.",
+                                                  " (captura em falhas/%s)" % nome if nome else ""))
                                     votos, melhor_frame = [], None
                             self._parar.wait(espera)
                     break                                  # só chega aqui quando o utilizador desliga

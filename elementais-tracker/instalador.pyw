@@ -15,7 +15,7 @@ NOME = "Elementais do Fortnite"
 DEST_PADRAO = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "Elementais")
 SEM_JANELA = 0x08000000 if os.name == "nt" else 0
 IGNORAR_PASTAS = {"pwa", "__pycache__", "perfis", "falhas", "novos", "copias", "capturas", "exportar", "partilhas", "replays"}
-IGNORAR_FICHEIROS = {"config.json", "elementais.json", "perfis.json", "historico.json", "vigia.log", "elementais.log"}
+IGNORAR_FICHEIROS = {"config.json", "elementais.json", "perfis.json", "historico.json", "pendentes.json", "vigia.log", "elementais.log"}
 ROXO = "#2d0070"
 
 

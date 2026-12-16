@@ -10,7 +10,7 @@ PASTA_PART = os.path.join(AQUI, "partilhas")
 SESSAO = {"inicio": time.time(), "n": 0, "c": 0}
 _L = threading.Lock()
 # ficheiros do utilizador que a atualização nunca toca
-DADOS_UTILIZADOR = {"config.json", "elementais.json", "perfis.json", "historico.json"}
+DADOS_UTILIZADOR = {"config.json", "elementais.json", "perfis.json", "historico.json", "pendentes.json"}
 PASTAS_UTILIZADOR = {"perfis", "copias", "falhas", "novos", "exportar", "partilhas", "capturas", "__pycache__", ".git"}
 
 
