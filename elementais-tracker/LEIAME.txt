@@ -598,3 +598,7 @@ NOVIDADES DA v1.30.3
 
 NOVIDADES DA v1.31.0
 - Novo tema "Infinito": fundo de nebulosa roxa e o símbolo do infinito a brilhar no topo. Escolhes em Estatísticas > Tema (painel) ou nas definições da página.
+
+
+NOVIDADES DA v1.31.1
+- Corrigido o gráfico "Elementais novos por dia" (Estatísticas), que aparecia sem barras. No tema Infinito as barras ficam em laranja e roxo.

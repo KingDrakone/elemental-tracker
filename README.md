@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/img/banner.jpg" alt="Elementals Tracker" width="100%"></p>
+
 # Elementals Tracker – Fortnite Elementals Collection Tracker
 
 The **Elementals Tracker** is a tool designed to help Fortnite players track, organize, and complete their Elementals collection automatically and efficiently.
@@ -5,6 +7,8 @@ The **Elementals Tracker** is a tool designed to help Fortnite players track, or
 The program runs in the background while you play, monitoring your Fortnite screen to detect newly discovered Elementals. Using image recognition technology, it identifies new Elementals and automatically updates your collection.
 
 In addition to the PC version, Elementals Tracker also features a **mobile app**, allowing you to view, organize, and track your collection directly from your smartphone.
+
+<p align="center"><img src="docs/img/collection.jpg" alt="Collection page" width="80%"></p>
 
 ## 1. Automatic Recognition
 
@@ -14,7 +18,15 @@ Using image recognition technology, it compares the displayed Elemental with the
 
 When an Elemental is successfully identified, it is automatically added to your collection without requiring manual registration.
 
+It also reads the **"EXTRACTED SUCCESSFULLY"** message every time you extract, including when **several Elementals are extracted at once** (for example 3 together), and registers all of them.
+
+If the tracker is not sure which Elemental it is, it never guesses: it shows the 3 closest matches in **Statistics → To confirm** so you can tap the right one.
+
+<p align="center"><img src="docs/img/panel-home.jpg" alt="Tracker panel" width="80%"></p>
+
 ## 2. Mobile App
+
+<p align="center"><img src="docs/img/mobile.jpg" alt="Mobile app" width="30%"> <img src="docs/img/mobile-grid.jpg" alt="Mobile collection" width="30%"></p>
 
 Elementals Tracker also includes a mobile app, allowing you to track your Elementals collection directly from your smartphone.
 
@@ -42,6 +54,8 @@ The app also displays your PC connection status, allowing you to see whether the
 This makes it easy to check and organize your collection through a mobile-friendly interface.
 
 ## 3. Organized Collection
+
+<p align="center"><img src="docs/img/collection-grid.jpg" alt="Collection by rarity and variant" width="80%"></p>
 
 All detected Elementals are displayed in a visual interface, organized by rarity:
 
@@ -168,14 +182,14 @@ And with the mobile app, you can also check your progress, explore seasons, orga
 <img width="988" height="2204" alt="Screenshot_20261208_020535_Chrome" src="https://github.com/user-attachments/assets/d7f55896-9db7-496d-a370-5b705a7e6a03" />
 <img width="891" height="1988" alt="Screenshot_20261208_020612_Chrome" src="https://github.com/user-attachments/assets/aa3cbab7-275e-4098-8648-e8b87ad974c1" />
 
+## 5. Statistics and Backup
 
+The panel has a **Statistics** tab: elementals per day (last 14 days), today / last 7 days / this session, a list of what is still missing by rarity, undo the last one, export / import a backup and a picture to share your progress.
 
+<p align="center"><img src="docs/img/panel-stats.jpg" alt="Statistics" width="80%"></p>
 
+## 6. Themes
 
+Several themes for the panel and the page, including the new **Infinity** theme (nebula background and glowing infinity symbol), plus Purple, Light, Christmas, New Year, Easter and more.
 
-
-
-
-
-
-
+<p align="center"><img src="docs/img/themes.jpg" alt="Themes" width="85%"></p>
