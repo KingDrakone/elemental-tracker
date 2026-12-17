@@ -611,3 +611,7 @@ NOVIDADES DA v1.31.2
 NOVIDADES DA v1.31.3
 - Novo: contador de pessoas online (cartão "Pessoas online agora" no Início do painel e "N online" no topo da página/app do telemóvel). É anónimo: só envia um código aleatório, sem nome, perfil nem coleção. Desligas em Definições ("Contador de pessoas online") ou na página em Mais ferramentas > Tema.
 - Corrigido: o tema Infinito podia estragar as imagens dos elementais Infinite na página.
+
+NOVIDADES DA v1.32.0
+- Entrar com Google: na página, em "Sincronizar (nuvem)", a tua coleção fica guardada na tua conta e igual no PC e no telemóvel.
+- Só são guardadas as tuas marcações (não o teu nome nem foto).
