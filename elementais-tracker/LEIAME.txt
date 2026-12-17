@@ -619,3 +619,6 @@ NOVIDADES DA v1.32.0
 NOVIDADES DA v1.32.1
 - 4 elementais novos no Infinito: Pepp, Chiri, Snowbud e Glitch (Normal + Infinito): agora são 69.
 - O rastreador também os reconhece (referências tiradas de uma imagem pequena; se alguma falhar, vai para "Por confirmar").
+
+NOVIDADES DA v1.32.2
+- Login com Google mais fiável: usa o login direto do Google (já não depende dos cookies de terceiros do Chrome).

@@ -1297,9 +1297,28 @@ setInterval(function(){
   if(FB.dirty||Date.now()-FB.last>10000)fbSync();
 },4000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&FB.user)fbSync()});
+var GCID="925663811162-tbqd4jjlcv4cpljijfcfjv0l2evckb5i.apps.googleusercontent.com",GIS=null;
+function gisLoad(){if(!GIS)GIS=fbScript('https://accounts.google.com/gsi/client').catch(function(){GIS=null});return GIS}
+function fbDone(){try{localStorage.setItem('elementais-g','1')}catch(e){}FB.msg='';fbUi()}
+function fbFail(e,t){var m=(e&&e.code&&/auth\//.test(e.code)?t.bad:t.fail)+String(e&&e.message||e&&e.type||e)+t.hint;FB.msg=m;fbUi();toast(m)}
+function fbPopup(t){return fbLoad().then(function(){return FB.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}).then(fbDone).catch(function(e){fbFail(e,t)})}
+function fbPre(){fbLoad().catch(function(){});gisLoad()}
+document.getElementById('cloudbtn').addEventListener('click',fbPre);
 document.getElementById('clgoogle').onclick=function(){
   var t=fbT();FB.msg=t.wait;fbUi();
-  fbLoad().then(function(){var pr=new firebase.auth.GoogleAuthProvider();return FB.auth.signInWithPopup(pr)}).then(function(){try{localStorage.setItem('elementais-g','1')}catch(e){}FB.msg='';fbUi()}).catch(function(e){FB.msg=(e&&e.code&&/auth\//.test(e.code)?t.bad:t.fail)+String(e&&e.message||e)+t.hint;fbUi();toast(FB.msg)});
+  /* login direto do Google (não depende de cookies de terceiros); se não der, usa a janela do Firebase */
+  if(window.google&&google.accounts&&google.accounts.oauth2&&FB.auth){
+    try{
+      google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'openid email profile',
+        callback:function(r){
+          if(!r||!r.access_token){fbPopup(t);return}
+          FB.auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(null,r.access_token)).then(fbDone).catch(function(e){fbFail(e,t)});
+        },
+        error_callback:function(e){if(e&&(e.type==='popup_closed'))FB.msg='',fbUi();else fbPopup(t)}
+      }).requestAccessToken({prompt:'select_account'});return;
+    }catch(e){}
+  }
+  fbPopup(t);
 };
 document.getElementById('fbout').onclick=function(){try{localStorage.removeItem('elementais-g')}catch(e){}if(FB.auth)FB.auth.signOut();FB.user=null;FB.msg='';fbUi()};
 (function(){var on=false;try{on=localStorage.getItem('elementais-g')==='1'}catch(e){}if(on)setTimeout(function(){fbLoad().catch(function(){})},1500)})();
