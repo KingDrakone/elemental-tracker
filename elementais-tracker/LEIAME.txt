@@ -622,3 +622,6 @@ NOVIDADES DA v1.32.1
 
 NOVIDADES DA v1.32.2
 - Login com Google mais fiável: usa o login direto do Google (já não depende dos cookies de terceiros do Chrome).
+
+NOVIDADES DA v1.32.3
+- A sobreposição (overlay) do Infinito já mostra os 8 elementais novos (Pepp, Chiri, Snowbud e Glitch): agora aparecem todos os 69.
