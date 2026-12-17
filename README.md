@@ -122,6 +122,8 @@ On the mobile interface, you can also select and manage different profiles, as w
 
 The system also allows you to import and export collection progress, making it easier to transfer and preserve your data.
 
+**Sign in with Google (optional):** open *Cloud sync* on the collection page and choose *Sign in with Google*. Your marks are then saved to your account and stay the same on your PC and phone. Only the marks are stored (no name or photo), and you can sign out at any time.
+
 ## 8. Manual Controls
 
 If necessary, you can manually mark Elementals, change the status of their variants, and track your collection progress directly through the interface.
