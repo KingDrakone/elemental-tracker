@@ -11,7 +11,7 @@ Uso:   python tracker.py                 (monitor principal)
        python tracker.py --imagem captura.png   (testa numa captura e sai)
 Para parar: Ctrl+C
 """
-import argparse, json, os, shutil, subprocess, sys, threading, time
+import argparse, json, os, re, shutil, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import sys
@@ -516,6 +516,7 @@ PORTA = 8765
 PLACA_MODO = 0          # 0 automático (4K60 → 1080p30) | 1 4K60 | 2 1080p60 | 3 1080p30 (vem das definições)
 
 
+GTOKENS = {}             # código da janela -> (token do login Google, hora); dura 3 minutos
 PAINEL = None            # o painel (iniciar.py) regista-se aqui: estado_web() e acao_web()
 ESTADO = {"obs": True, "pagina_visto": 0.0, "fechar": False}      # a sobreposição OBS pode ser desligada (o resto do servidor continua)
 
@@ -658,6 +659,24 @@ class Servidor(BaseHTTPRequestHandler):
 
     def do_POST(self):
         rota = self.path.split("?")[0]
+        if rota == "/gtoken":                                 # entrega do login Google entre janelas (só com o código secreto da janela que espera)
+            try:
+                if self._remoto():
+                    self.send_error(403)
+                    return
+                n = int(self.headers.get("Content-Length", 0))
+                d = json.loads(self.rfile.read(min(n, 4000)).decode("utf-8"))
+                c, t = str(d.get("n", "")), str(d.get("t", ""))
+                if re.fullmatch(r"[a-z0-9]{16,64}", c) and 20 <= len(t) <= 3000:
+                    agora = time.time()
+                    for k in [k for k, v in GTOKENS.items() if agora - v[1] > 180]:
+                        GTOKENS.pop(k, None)
+                    if len(GTOKENS) < 20:
+                        GTOKENS[c] = (t, agora)
+                self._json({"ok": True})
+            except Exception:
+                self._json({"ok": False}, 400)
+            return
         if self._remoto() and rota in ("/fechar", "/config", "/painel/acao"):
             self.send_error(403)         # o celular só troca as marcações; não mexe nas definições do PC
             return
@@ -761,6 +780,15 @@ class Servidor(BaseHTTPRequestHandler):
 
     def do_GET(self):
         p = self.path.split("?")[0]
+        if p == "/gtoken":
+            if self._remoto():
+                self.send_error(403)
+                return
+            q = self.path.split("?", 1)[1] if "?" in self.path else ""
+            c = q[2:] if q.startswith("n=") else ""
+            v = GTOKENS.pop(c, None) if re.fullmatch(r"[a-z0-9]{16,64}", c) else None
+            self._json({"t": v[0]} if v and time.time() - v[1] < 180 else {"t": None})
+            return
         if p in ("/painel", "/painel/estado"):
             if not self._so_local() or PAINEL is None:
                 self.send_error(403)

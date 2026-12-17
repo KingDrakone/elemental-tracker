@@ -631,3 +631,6 @@ NOVIDADES DA v1.32.4
 
 NOVIDADES DA v1.32.5
 - Login Google: deixa de abrir a janela em branco do Firebase; se o Google recusar, mostra o motivo.
+
+NOVIDADES DA v1.32.6
+- Login Google refeito: abre uma página normal no navegador (já não usa janelas pequenas) e passa o resultado de volta ao app.

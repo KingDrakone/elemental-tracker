@@ -1305,22 +1305,37 @@ function fbFail(e,t){var m=(e&&e.code&&/auth\//.test(e.code)?t.bad:t.fail)+Strin
 function fbPopup(t){return fbLoad().then(function(){return FB.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}).then(fbDone).catch(function(e){fbFail(e,t)})}
 function fbPre(){fbLoad().catch(function(){});gisLoad()}
 document.getElementById('cloudbtn').addEventListener('click',fbPre);
+var GHP='https://kingdrakone.github.io/elemental-tracker/';
+function gRed(n){var st=n||clRand();try{sessionStorage.setItem('elementais-gst',st)}catch(e){}
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(GCID)+'&redirect_uri='+encodeURIComponent(location.origin+location.pathname)+'&response_type=token&scope='+encodeURIComponent('openid email profile')+'&prompt=select_account&state='+st}
+function gTok(tok){var t=fbT();FB.msg=t.wait;fbUi();
+  return fbLoad().then(function(){return FB.auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(null,tok))}).then(fbDone).catch(function(e){fbFail(e,t)})}
+function gPoll(n){var t0=Date.now(),L2=L==='en';
+  (function go(){if(FB.user||Date.now()-t0>180000){return}
+    fetch(BASE+'/gtoken?n='+n,{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(o&&o.t)gTok(o.t);else setTimeout(go,2000)}).catch(function(){setTimeout(go,2500)})})()}
 document.getElementById('clgoogle').onclick=function(){
-  var t=fbT();FB.msg=t.wait;fbUi();
-  /* login direto do Google (não depende de cookies de terceiros); se não der, usa a janela do Firebase */
-  if(window.google&&google.accounts&&google.accounts.oauth2&&FB.auth){
-    try{
-      google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'openid email profile',
-        callback:function(r){
-          if(!r||!r.access_token){FB.msg=(L==='en'?'Google login failed: ':'Falhou o login do Google: ')+(r&&r.error||'?')+(r&&r.error_description?' - '+r.error_description:'');fbUi();toast(FB.msg);return}
-          FB.auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(null,r.access_token)).then(fbDone).catch(function(e){fbFail(e,t)});
-        },
-        error_callback:function(e){if(e&&e.type==='popup_closed'){FB.msg='';fbUi()}else{FB.msg=(L==='en'?'Google refused the login (':'O Google recusou o login (')+(e&&e.type||'?')+(L==='en'?'). Check the authorized origins in Google Cloud.':'). Confirma as origens autorizadas no Google Cloud.');fbUi();toast(FB.msg)}}
-      }).requestAccessToken({prompt:'select_account'});return;
-    }catch(e){}
-  }
-  fbPre();FB.msg=(L==='en'?'Loading Google login… click again in a few seconds.':'A carregar o login do Google… clica outra vez dentro de uns segundos.');fbUi();
+  var framed=false;try{framed=window.top!==window}catch(e){framed=true}
+  var okHost=SAMEO||location.hostname==='kingdrakone.github.io';
+  if(!framed&&okHost){gRed();return}
+  /* dentro do Claude/painel o Google não consegue voltar: abre uma página normal e recebe o resultado por aqui */
+  var n=clRand(),url=(SAMEO?location.origin+'/pagina':GHP)+'#entrar='+n;
+  var w=null;try{w=window.open(url,'_blank')}catch(e){}
+  FB.msg=w?(L==='en'?'A new tab opened: sign in there, this page continues by itself.':'Abriu-se um separador novo: entra lá com o Google e esta página continua sozinha.'):(L==='en'?'Open this address in your browser and sign in: ':'Abre este endereço no navegador e entra com o Google: ')+url;
+  fbUi();gPoll(n);
 };
+(function(){
+  var h=location.hash||'';if(!h)return;
+  var q={};h.replace(/^#/,'').split('&').forEach(function(p){var k=p.split('=');q[k[0]]=decodeURIComponent(k.slice(1).join('='))});
+  if(q.entrar){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setTimeout(function(){gRed(/^[a-z0-9]{16,64}$/.test(q.entrar)?q.entrar:null)},300);return}
+  if(q.access_token||q.error){
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+    var st='';try{st=sessionStorage.getItem('elementais-gst')||''}catch(e){}
+    document.getElementById('cloud').hidden=false;
+    if(q.error||!q.state||q.state!==st){FB.msg=(L==='en'?'Google login did not complete: ':'O login do Google não terminou: ')+(q.error||'?');fbUi();return}
+    try{fetch(BASE+'/gtoken',{method:'POST',body:JSON.stringify({n:st,t:q.access_token})}).catch(function(){})}catch(e){}
+    setTimeout(function(){gTok(q.access_token)},100);
+  }
+})();
 document.getElementById('fbout').onclick=function(){try{localStorage.removeItem('elementais-g')}catch(e){}if(FB.auth)FB.auth.signOut();FB.user=null;FB.msg='';fbUi()};
 setTimeout(fbPre,2500);(function(){var on=false;try{on=localStorage.getItem('elementais-g')==='1'}catch(e){}if(on)setTimeout(function(){fbLoad().catch(function(){})},1500)})();
 fbUi();
