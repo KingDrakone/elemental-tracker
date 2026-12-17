@@ -47,7 +47,8 @@ INF_ORDEM += [("Água", k) for k in (0, 3, 4, 5, 6, 7, 8)] + [("Fantasma", k) fo
 INF_ORDEM += [("Ar", k) for k in (0, 3, 4, 5, 6)]
 INF_ORDEM += [("Seven", k) for k in (0, 3, 4, 5, 6)]
 INF_ORDEM += [("Aura", k) for k in (0, 3, 4, 5, 8)]
-INF_ORDEM += [("Ponto Zero", k) for k in (0, 3, 4, 5, 6, 7, 8, 9)]      # posição 38..60 = inf_39..61 (Ar, Seven, Aura, Ponto Zero: chegaram a 12 dez)
+INF_ORDEM += [("Ponto Zero", k) for k in (0, 3, 4, 5, 6, 7, 8, 9)]
+INF_ORDEM += [(n, k) for n in ("Pepp", "Chiri", "Snowbud", "Glitch") for k in (0, 1)]   # posição 61..68 = inf_62..69 (17 dez)      # posição 38..60 = inf_39..61 (Ar, Seven, Aura, Ponto Zero: chegaram a 12 dez)
 TOTAL_INF = len(INF_ORDEM)
 
 

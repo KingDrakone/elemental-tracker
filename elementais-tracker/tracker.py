@@ -38,7 +38,7 @@ def carregar_refs():
         if img is None or msk is None:
             sys.exit("Faltam ficheiros em refs/ (%02d)" % i)
         refs.append((i, img, msk))
-    for i in range(1, 62):                       # temporada Infinito: ids 101..161
+    for i in range(1, 70):                       # temporada Infinito: ids 101..169
         img = cv2.imread(os.path.join(REFS, "inf_%02d.png" % i), cv2.IMREAD_COLOR)
         msk = cv2.imread(os.path.join(REFS, "mask_inf_%02d.png" % i), cv2.IMREAD_GRAYSCALE)
         if img is not None and msk is not None:
@@ -448,7 +448,7 @@ def ler_dominados():
 
 
 def ler_inf():
-    """Elementais da temporada Infinito (1..61), marcados na página."""
+    """Elementais da temporada Infinito (1..69), marcados na página."""
     d = _json_saida() or {}
     try:
         return [int(x) for x in d.get("inf", [])]
@@ -457,7 +457,7 @@ def ler_inf():
 
 
 def ler_infdom():
-    """Elementais do Infinito dominados em X1 (coroa), 1..61."""
+    """Elementais do Infinito dominados em X1 (coroa), 1..69."""
     d = _json_saida() or {}
     try:
         return [int(x) for x in d.get("infdom", [])]
@@ -741,14 +741,14 @@ class Servidor(BaseHTTPRequestHandler):
                 inf = []
                 for x in d.get("inf", []):
                     x = int(x)
-                    if 1 <= x <= 61 and x not in inf:
+                    if 1 <= x <= 69 and x not in inf:
                         inf.append(x)
             infdom = None
             if "infdom" in d:
                 infdom = []
                 for x in d.get("infdom", []):
                     x = int(x)
-                    if 1 <= x <= 61 and x not in infdom:
+                    if 1 <= x <= 69 and x not in infdom:
                         infdom.append(x)
             extra = _extra_valido(d.get("extra")) if "extra" in d else None
             guardar(lista, dom, inf, infdom, extra)

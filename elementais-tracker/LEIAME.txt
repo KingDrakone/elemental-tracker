@@ -615,3 +615,7 @@ NOVIDADES DA v1.31.3
 NOVIDADES DA v1.32.0
 - Entrar com Google: na página, em "Sincronizar (nuvem)", a tua coleção fica guardada na tua conta e igual no PC e no telemóvel.
 - Só são guardadas as tuas marcações (não o teu nome nem foto).
+
+NOVIDADES DA v1.32.1
+- 4 elementais novos no Infinito: Pepp, Chiri, Snowbud e Glitch (Normal + Infinito): agora são 69.
+- O rastreador também os reconhece (referências tiradas de uma imagem pequena; se alguma falhar, vai para "Por confirmar").
