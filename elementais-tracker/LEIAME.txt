@@ -628,3 +628,6 @@ NOVIDADES DA v1.32.3
 
 NOVIDADES DA v1.32.4
 - Calendário atualizado: dia 17 com Glitch, Snowbud, Chiri e Pepp; 8 de janeiro separado do dia 9 (CT4); saídas de 4 de março e outras datas na ordem do jogo.
+
+NOVIDADES DA v1.32.5
+- Login Google: deixa de abrir a janela em branco do Firebase; se o Google recusar, mostra o motivo.

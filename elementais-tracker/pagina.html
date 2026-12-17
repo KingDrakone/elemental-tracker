@@ -1312,17 +1312,17 @@ document.getElementById('clgoogle').onclick=function(){
     try{
       google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'openid email profile',
         callback:function(r){
-          if(!r||!r.access_token){fbPopup(t);return}
+          if(!r||!r.access_token){FB.msg=(L==='en'?'Google login failed: ':'Falhou o login do Google: ')+(r&&r.error||'?')+(r&&r.error_description?' - '+r.error_description:'');fbUi();toast(FB.msg);return}
           FB.auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(null,r.access_token)).then(fbDone).catch(function(e){fbFail(e,t)});
         },
-        error_callback:function(e){if(e&&(e.type==='popup_closed'))FB.msg='',fbUi();else fbPopup(t)}
+        error_callback:function(e){if(e&&e.type==='popup_closed'){FB.msg='';fbUi()}else{FB.msg=(L==='en'?'Google refused the login (':'O Google recusou o login (')+(e&&e.type||'?')+(L==='en'?'). Check the authorized origins in Google Cloud.':'). Confirma as origens autorizadas no Google Cloud.');fbUi();toast(FB.msg)}}
       }).requestAccessToken({prompt:'select_account'});return;
     }catch(e){}
   }
-  fbPopup(t);
+  fbPre();FB.msg=(L==='en'?'Loading Google login… click again in a few seconds.':'A carregar o login do Google… clica outra vez dentro de uns segundos.');fbUi();
 };
 document.getElementById('fbout').onclick=function(){try{localStorage.removeItem('elementais-g')}catch(e){}if(FB.auth)FB.auth.signOut();FB.user=null;FB.msg='';fbUi()};
-(function(){var on=false;try{on=localStorage.getItem('elementais-g')==='1'}catch(e){}if(on)setTimeout(function(){fbLoad().catch(function(){})},1500)})();
+setTimeout(fbPre,2500);(function(){var on=false;try{on=localStorage.getItem('elementais-g')==='1'}catch(e){}if(on)setTimeout(function(){fbLoad().catch(function(){})},1500)})();
 fbUi();
 function toast(t){
   var el=document.getElementById('toast');el.textContent=t;el.classList.add('on');
