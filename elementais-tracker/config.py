@@ -10,6 +10,8 @@ PADRAO = {
     "temporada": "infinito",  # infinito (21, marcados na página) | tesouro (59, reconhecidos no ecrã)
     "celular": False,        # True: a página fica acessível no celular pelo Wi-Fi de casa (http://IP-do-PC:8765/pagina)
     "replay": False,         # EXPERIMENTAL: ler o .replay quando a partida acaba
+    "online": True,          # contador anónimo de pessoas online (envia um código aleatório, sem dados teus)
+    "online_id": "",         # código aleatório deste aparelho
     "versao_vista": "",      # última versão cujas novidades já foste mostradas
     "som": True,             # som curto quando é reconhecido um elemental novo (Windows)
     "notificar": True,       # aviso do Windows quando é reconhecido um elemental novo
@@ -39,7 +41,7 @@ def _limpa(c):
     c["camara"] = min(9, max(0, int(c["camara"])))
     c["placa_modo"] = min(3, max(0, int(c["placa_modo"])))
     c["x"], c["y"] = int(c["x"]), int(c["y"])
-    for k in ("overlay_jogo", "rastreio", "obs", "bloqueado", "auto_perfil", "abrir_pagina", "abrir_painel", "celular", "notificar", "som", "replay"):
+    for k in ("overlay_jogo", "rastreio", "obs", "bloqueado", "auto_perfil", "abrir_pagina", "abrir_painel", "celular", "notificar", "som", "replay", "online"):
         c[k] = bool(c[k])
     return c
 

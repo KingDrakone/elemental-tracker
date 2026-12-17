@@ -26,6 +26,7 @@ import arranque
 import config
 import dados
 import extras
+import online
 import perfis
 import replay
 import tracker
@@ -37,7 +38,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.31.2"
+VERSAO = "1.31.3"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -166,6 +167,7 @@ class Controlo:
         threading.Thread(target=vigiar_atualizacoes, args=(self.log,), daemon=True).start()
         threading.Thread(target=replay.vigiar, args=(self.log, lambda: bool(config.ler()["replay"])), daemon=True).start()
         threading.Thread(target=tracker.vigiar_copias, args=(self.log,), daemon=True).start()
+        online.vigiar(config.ler, lambda **k: config.guardar(**k), self.sair, self.log)
         if self.cfg.get("abrir_painel"):
             self.abrir_painel()
         if self.cfg.get("abrir_pagina"):
@@ -337,7 +339,7 @@ class Controlo:
             "overlay": ov, "visivel": bool(self.visivel), "bloqueado": bool(c["bloqueado"]),
             "obs": ENDERECO if c["obs"] else "desativado",
             "registo": registo, "definicoes": defs, "ajuda": ajuda,
-            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar), "replay_prop": self.propostas(), "pendentes": self.pendentes(), "novidades": self.novidades(), "versao_vista": c.get("versao_vista", ""),
+            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar), "replay_prop": self.propostas(), "online": (online.ESTADO["n"] if c.get("online", True) else None), "online_on": bool(c.get("online", True)), "pendentes": self.pendentes(), "novidades": self.novidades(), "versao_vista": c.get("versao_vista", ""),
             "stats": extras.estatisticas(a, en), "falta": extras.em_falta(a, en),
             "temas": ["auto", "roxo", "claro", "pascoa", "azul", "verde", "anonovo", "natal", "vermelho", "escuro", "infinito"],
         }
@@ -497,7 +499,7 @@ class Controlo:
     def alterar(self, chave):
         """Muda uma definição (Enter): liga/desliga ou passa ao valor seguinte."""
         c = config.ler()
-        if chave in ("rastreio", "overlay_jogo", "obs", "celular", "notificar", "verificar_texto", "som", "replay"):
+        if chave in ("rastreio", "overlay_jogo", "obs", "celular", "notificar", "verificar_texto", "som", "replay", "online"):
             novo = {chave: not c[chave]}
         elif chave == "estilo":
             novo = {chave: "simples" if c[chave] == "completo" else "completo"}
@@ -670,6 +672,7 @@ DEF_EN = {
     "celular": ("Page on your phone (Wi-Fi)", "Turn on to open the page on your phone, live, connected to this PC (same Wi-Fi)."),
     "verificar_texto": ("Check the banner text (fewer false hits)", "Off: recognises the NEW banner as before. On: also requires the Portuguese text FOI PARA A COLEÇÃO, which avoids false hits but may miss some capture cards."),
     "replay": ("Read the replay when a match ends (experimental)", "When a match ends, looks inside the Fortnite .replay file for elementals and logs what it finds. Replays are encrypted, so it may find nothing. It never changes your collection."),
+    "online": ("Online people counter", "Shows how many people have the app open now. It only sends a random code (no name, profile or collection) to a public channel (ntfy.sh)."),
     "som": ("Sound (new sprite)", "Plays a short sound when the tracker recognises a new sprite or an X1 mastery."),
     "notificar": ("Windows notification (new sprite)", "Shows a Windows notification when the tracker recognises a new sprite or an X1 mastery."),
     "idioma": ("Language", "Language of the panel, the in-game overlay and OBS."),
@@ -785,6 +788,8 @@ class Painel:
              "Desligado: reconhece o aviso NOVO como antes. Ligado: exige também o texto FOI PARA A COLEÇÃO, evita falsos mas pode falhar com algumas placas."),
             ("Ler o replay quando a partida acaba (experimental)", ligado(c["replay"]), "replay",
              "Quando a partida acaba, procura elementais no ficheiro .replay do Fortnite e mostra o que encontra na Atividade. Os replays são cifrados, por isso pode não achar nada. Nunca altera a tua coleção."),
+            ("Contador de pessoas online", ligado(c["online"]), "online",
+             "Mostra quantas pessoas têm a app aberta agora. Envia só um código aleatório (sem nome, perfil nem coleção) a um canal público (ntfy.sh)."),
             ("Som (elemental novo)", ligado(c["som"]), "som",
              "Toca um som curto quando o rastreador reconhece um elemental novo ou X1 dominado."),
             ("Aviso do Windows (elemental novo)", ligado(c["notificar"]), "notificar",
