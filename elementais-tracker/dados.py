@@ -53,10 +53,11 @@ TOTAL_INF = len(INF_ORDEM)
 
 
 INF_PT = {"Stitchup": "Médico", "Specks": "Sabichinho", "Fixem": "Mecânico", "Burdie": "Piupiu", "Durrry": "Durr",
-          "Maddival": "Cavaleiro", "Cammo": "Guerrilheiro", "Dirk": "Sombrio"}
+          "Maddival": "Cavaleiro", "Cammo": "Guerrilheiro", "Dirk": "Sombrio",
+          "Pepp": "Pimento", "Chiri": "Pompom", "Snowbud": "Nevuxo", "Glitch": "Bugado"}
 
 
-NUM_INF = {'Specks': 71, 'Stitchup': 72, 'Fixem': 73, 'Burdie': 74, 'Durrry': 76, 'Maddival': 75, 'Nox': 70, 'Cammo': 77, 'Dirk': 78, 'Fin': 79, 'Água': 1, 'Fantasma': 5, 'Peeky Peely': 24, 'Ar': 17, 'Seven': 18, 'Aura': 14, 'Ponto Zero': 11}          # número oficial no jogo (igual em todas as temporadas)
+NUM_INF = {'Specks': 71, 'Stitchup': 72, 'Fixem': 73, 'Burdie': 74, 'Durrry': 76, 'Maddival': 75, 'Nox': 70, 'Cammo': 77, 'Dirk': 78, 'Fin': 79, 'Pepp': 80, 'Chiri': 81, 'Snowbud': 82, 'Glitch': 83, 'Água': 1, 'Fantasma': 5, 'Peeky Peely': 24, 'Ar': 17, 'Seven': 18, 'Aura': 14, 'Ponto Zero': 11}          # número oficial no jogo (igual em todas as temporadas)
 
 
 def descricao_inf(i, en=False):

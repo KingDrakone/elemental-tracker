@@ -634,3 +634,7 @@ NOVIDADES DA v1.32.5
 
 NOVIDADES DA v1.32.6
 - Login Google refeito: abre uma página normal no navegador (já não usa janelas pequenas) e passa o resultado de volta ao app.
+
+NOVIDADES DA v1.32.7
+- Nomes e números dos 4 novos: #80 Pimento (Pepp), #81 Pompom (Chiri), #82 Nevuxo (Snowbud), #83 Bugado (Glitch).
+- A sobreposição mostra agora os nomes em português.
