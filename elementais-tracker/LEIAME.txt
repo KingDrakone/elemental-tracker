@@ -625,3 +625,6 @@ NOVIDADES DA v1.32.2
 
 NOVIDADES DA v1.32.3
 - A sobreposição (overlay) do Infinito já mostra os 8 elementais novos (Pepp, Chiri, Snowbud e Glitch): agora aparecem todos os 69.
+
+NOVIDADES DA v1.32.4
+- Calendário atualizado: dia 17 com Glitch, Snowbud, Chiri e Pepp; 8 de janeiro separado do dia 9 (CT4); saídas de 4 de março e outras datas na ordem do jogo.
