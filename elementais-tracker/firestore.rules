@@ -1,0 +1,139 @@
+rules_version = '2';
+// REGRAS DO FIRESTORE - Elementais (sincronizacao Google + Mercado de Elementais)
+// Cola tudo isto em: Firebase > Firestore Database > Regras > Publicar.
+// Antes de publicar, troca o e-mail do administrador na funcao admin().
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signed() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function D() { return request.resource.data; }
+    function admin() {
+      return signed() && request.auth.token.email_verified == true
+        && request.auth.token.email in ['COLOCA-AQUI-O-TEU-EMAIL@gmail.com'];
+    }
+    function banned() {
+      return exists(/databases/$(db)/documents/bans/$(uid()))
+        && get(/databases/$(db)/documents/bans/$(uid())).data.until > request.time;
+    }
+    // tempo de espera entre acoes: o lote tem de escrever limits/{uid}.f = agora, e a acao anterior tem de ser mais antiga que s segundos
+    function lim(f, s) {
+      let p = /databases/$(db)/documents/limits/$(uid());
+      return getAfter(p).data[f] == request.time
+        && (!exists(p) || !(f in get(p).data) || request.time > get(p).data[f] + duration.value(s, 's'));
+    }
+    function nameOk(n) {
+      return n is string && n.size() >= 2 && n.size() <= 24
+        && !(n.lower() in ['admin', 'administrador', 'king drakone', 'kingdrakone', 'king drakone yt', 'moderador', 'epic games', 'fortnite']);
+    }
+    function typeOk(k) { return k in ['n', 'p', 't', 'c', 'a']; }
+
+    // ---- sincronizacao da colecao pessoal (ja existia) ----
+    match /users/{u} {
+      allow read: if signed() && uid() == u;
+      allow write: if signed() && uid() == u
+        && request.resource.data.keys().hasOnly(['d', 't'])
+        && request.resource.data.d.size() < 200000;
+    }
+
+    // ---- Mercado ----
+    match /posts/{pid} {
+      function likePath() { return /databases/$(db)/documents/posts/$(pid)/likes/$(uid()); }
+      function postOk(d) {
+        return d.keys().hasOnly(['a', 'n', 't', 'k', 'ts', 'lk', 'cm', 'img', 'st', 'ed'])
+          && nameOk(d.n) && d.t is string && d.t.size() <= 2000 && (d.t.size() >= 1 || d.img == true)
+          && typeOk(d.k) && d.img is bool;
+      }
+      allow read: if true;
+      allow create: if signed() && !banned() && D().a == uid() && postOk(D())
+        && D().ts == request.time && D().lk == 0 && D().cm == 0 && D().st == 'ok'
+        && (D().img == false || existsAfter(/databases/$(db)/documents/images/$(pid)))
+        && lim('p', 30);
+      allow update: if signed() && !banned() && (
+        // dono edita o proprio texto
+        (resource.data.a == uid() && postOk(D())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'k', 'n', 'ed'])
+          && D().ed == request.time)
+        // gosto: so mexe no contador e com o documento do gosto no mesmo lote
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lk'])
+            && ((D().lk == resource.data.lk + 1 && !exists(likePath()) && existsAfter(likePath()))
+                || (D().lk == resource.data.lk - 1 && exists(likePath()) && !existsAfter(likePath()))))
+        // comentario: contador +1 (com espera entre comentarios) ou -1
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cm'])
+            && ((D().cm == resource.data.cm + 1 && lim('c', 15))
+                || (D().cm == resource.data.cm - 1 && D().cm >= 0)))
+      ) || admin();
+      allow delete: if signed() && (resource.data.a == uid() || admin());
+
+      match /likes/{l} {
+        allow read: if true;
+        allow create: if signed() && !banned() && uid() == l && request.resource.data.keys().hasOnly(['ts']);
+        allow delete: if signed() && (uid() == l || admin());
+      }
+      match /comments/{c} {
+        allow read: if true;
+        allow create: if signed() && !banned() && D().a == uid()
+          && D().keys().hasOnly(['a', 'n', 't', 'ts', 'p'])
+          && nameOk(D().n) && D().t is string && D().t.size() >= 1 && D().t.size() <= 800
+          && D().ts == request.time && (D().p == null || D().p is string)
+          && lim('c', 15);
+        allow delete: if signed() && (resource.data.a == uid() || admin());
+      }
+    }
+
+    match /images/{pid} {
+      allow read: if true;
+      allow create, update: if signed() && !banned() && D().a == uid()
+        && D().keys().hasOnly(['a', 'd']) && D().d is string && D().d.size() < 420000
+        && D().d.matches('data:image/(png|jpeg|webp);base64,.*');
+      allow delete: if signed() && (resource.data.a == uid() || admin());
+    }
+
+    // colecao publica (para comparar trocas): h = tenho, w = procuro (numeros dos elementais)
+    match /cols/{u} {
+      allow read: if true;
+      allow create, update: if signed() && uid() == u && !banned()
+        && D().keys().hasOnly(['n', 'h', 'w', 'ts'])
+        && nameOk(D().n) && D().h is list && D().h.size() <= 200 && D().w is list && D().w.size() <= 200
+        && D().ts == request.time;
+      allow delete: if signed() && (uid() == u || admin());
+    }
+
+    // perfil: c = contador de atividade (so sobe 1 de cada vez), v = verificado e rv = em analise (so o admin)
+    match /prof/{u} {
+      allow read: if true;
+      allow create: if (signed() && uid() == u && D().keys().hasOnly(['n', 'c']) && D().c == 1 && nameOk(D().n)) || admin();
+      allow update: if (signed() && uid() == u
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'c'])
+          && nameOk(D().n) && D().c >= resource.data.c && D().c <= resource.data.c + 1) || admin();
+    }
+
+    match /reports/{r} {
+      allow create: if signed() && !banned()
+        && D().keys().hasOnly(['tg', 'pid', 'cid', 'by', 'r', 'x', 'ts', 's'])
+        && D().tg in ['post', 'comment', 'user'] && D().by == uid()
+        && D().r in ['falsa', 'spam', 'imagem', 'burla', 'abuso', 'ofensivo']
+        && D().x is string && D().x.size() <= 300 && D().s == 'open' && D().ts == request.time
+        && lim('r', 20);
+      allow read, update, delete: if admin();
+    }
+
+    match /bans/{u} {
+      allow read: if admin() || (signed() && uid() == u);
+      allow write: if admin();
+    }
+    match /logs/{l} {
+      allow read, write: if admin();
+    }
+    match /limits/{u} {
+      function fOk(f) {
+        return !(f in request.resource.data) || request.resource.data[f] == request.time
+          || (resource != null && f in resource.data && request.resource.data[f] == resource.data[f]);
+      }
+      allow read: if signed() && uid() == u;
+      allow create, update: if signed() && uid() == u
+        && request.resource.data.keys().hasOnly(['p', 'c', 'r'])
+        && fOk('p') && fOk('c') && fOk('r');
+    }
+  }
+}

@@ -124,6 +124,9 @@ The system also allows you to import and export collection progress, making it e
 
 **Sign in with Google (optional):** open *Cloud sync* on the collection page and choose *Sign in with Google*. Your marks are then saved to your account and stay the same on your PC and phone. Only the marks are stored (no name or photo), and you can sign out at any time.
 
+
+**Elementals Market (tab "Mercado").** A public community feed inside the page: posts (looking for / to trade / help), images, comments, likes, share links, reports, search and filters, a trade collection that can be rendered as an image, collection comparison and an admin panel. It runs on Firebase (anonymous sign-in + Firestore). To enable it: turn on Anonymous sign-in in Firebase Authentication, paste `elementais-tracker/firestore.rules` into the Firestore rules (set the admin e-mail first) and publish.
+
 ## 8. Manual Controls
 
 If necessary, you can manually mark Elementals, change the status of their variants, and track your collection progress directly through the interface.

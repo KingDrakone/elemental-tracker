@@ -668,3 +668,8 @@ NOVIDADES DA v1.33.3
 
 NOVIDADES DA v1.33.4
 - O aviso "NOVO / FOI PARA A COLEÇÃO / X1 DOMINADO" (elemental novo que já vem com a coroa) passa a ser identificado melhor: o rastreador ignora acertos em tamanhos demasiado pequenos e dá preferência aos elementais da temporada atual.
+
+NOVIDADES DA v1.34.0
+- Nova aba "Mercado de Elementais" na página: feed público, publicações (5 tipos), imagens, comentários e respostas, gostos, partilha por link, denúncias, pesquisa e filtros, coleção para trocas com imagem gerada, comparação de coleções e painel de administração.
+- Para ligar o Mercado tens de fazer 3 passos no Firebase (uma vez): 1) Authentication > Método de login > ativar "Anónimo"; 2) Firestore Database > Regras: colar o ficheiro firestore.rules (trocar antes o e-mail do administrador) e Publicar; 3) opcional: chave do Cloudflare Turnstile na variável MK_TS do pagina.html.
+- Limite conhecido: o Turnstile só é verificado no navegador (para validar o token seria preciso um servidor/Cloud Function). Os limites de frequência (30 s para publicar, 15 s para comentar), os bloqueios e a validação de textos e imagens são feitos pelas regras do Firestore, no servidor.
