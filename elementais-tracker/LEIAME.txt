@@ -658,3 +658,7 @@ NOVIDADES DA v1.32.12
 
 NOVIDADES DA v1.33.0
 - Removida a sincronização por código. A nuvem é agora só "Entrar com Google": a coleção fica guardada na tua conta.
+
+NOVIDADES DA v1.33.1
+- Coroas: colocar ou tirar uma coroa agora vale em todos os aparelhos (a alteração mais recente ganha) e já não volta sozinha ao reabrir.
+- Login Google: mantém-se ao atualizar o app; se a sessão se perder, tenta voltar a entrar sozinho.

@@ -1235,22 +1235,32 @@ function fbLoad(){
   FB.loading=(window.firebase&&firebase.auth?Promise.resolve():fbScript(B+'firebase-app-compat.min.js').then(function(){return fbScript(B+'firebase-auth-compat.min.js')}).then(function(){return fbScript(B+'firebase-firestore-compat.min.js')})).then(function(){
     var app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(FBC);
     FB.auth=firebase.auth(app);FB.db=firebase.firestore(app);
-    FB.auth.onAuthStateChanged(function(u){FB.user=u||null;if(u){FB.rts=0;FB.dirty=true;FB.busy=false;fbSync()}fbUi()});
-  }).catch(function(e){FB.loading=null;throw e});
+    try{FB.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
+    FB.auth.onAuthStateChanged(function(u){FB.user=u||null;FB.ready=true;
+      if(u){var st=fbMem(u.uid);FB.rts=st.rts;FB.first=!st.rts;FB.busy=false;FB.hash=st.hash;FB.dirty=(!st.rts)||JSON.stringify(xBundle())!==st.hash;FB.edit=Date.now();fbSync()}
+      else{/* sessão perdida (ex.: dados do navegador limpos): tenta voltar a entrar sozinho, sem janelas */
+        var want=false,tried=false;try{want=localStorage.getItem('elementais-g')==='1';tried=sessionStorage.getItem('elementais-g-try')==='1'}catch(e){}
+        var fr=false;try{fr=window.top!==window}catch(e){fr=true}
+        if(want&&!tried&&!fr&&(SAMEO||location.hostname==='kingdrakone.github.io')){try{sessionStorage.setItem('elementais-g-try','1')}catch(e){}setTimeout(function(){gRed(null,'none')},400)}}
+      fbUi()});  }).catch(function(e){FB.loading=null;throw e});
   return FB.loading;
 }
+function fbMem(uid){try{var o=JSON.parse(localStorage.getItem('elementais-g-mem')||'{}');return o.u===uid?{rts:+o.rts||0,hash:o.hash||''}:{rts:0,hash:''}}catch(e){return{rts:0,hash:''}}}
+function fbMemSave(){try{localStorage.setItem('elementais-g-mem',JSON.stringify({u:FB.user&&FB.user.uid,rts:FB.rts,hash:FB.hash}))}catch(e){}}
 function fbSync(){
   if(!FB.user||FB.busy)return;FB.busy=true;FB.last=Date.now();
-  var h=JSON.stringify(xBundle());if(h!==FB.hash){FB.hash=h;FB.dirty=true}
+  var h=JSON.stringify(xBundle());if(h!==FB.hash){FB.hash=h;FB.dirty=true;FB.edit=Date.now()}
   var ref=FB.db.collection('users').doc(FB.user.uid);
-  var up=function(){var ts=Date.now();return ref.set({d:JSON.stringify(xBundle()),t:ts}).then(function(){FB.rts=ts;FB.dirty=false;FB.hash=JSON.stringify(xBundle())})};
+  var up=function(){var ts=Date.now();return ref.set({d:JSON.stringify(xBundle()),t:ts}).then(function(){FB.rts=ts;FB.dirty=false;FB.first=false;FB.hash=JSON.stringify(xBundle());fbMemSave()})};
   ref.get().then(function(sn){
     var R=null;if(sn.exists){var o=sn.data();try{R={t:+o.t||0,d:JSON.parse(o.d)}}catch(e){}}
     if(R&&R.d&&R.t>(FB.rts||0)){
-      if(FB.dirty){xApply(xMergeU(xBundle(),R.d));return up()}
-      xApply(xCrownKeep(R.d));FB.hash=JSON.stringify(xBundle());FB.rts=R.t;return;
+      if(FB.first){xApply(xMergeU(xBundle(),R.d));return up()}          /* primeiro login neste aparelho: junta tudo */
+      if(FB.dirty&&FB.edit>R.t)return up();                              /* a tua alteração é mais recente: vale ela (inclui tirar coroas) */
+      xApply(R.d);FB.hash=JSON.stringify(xBundle());FB.rts=R.t;FB.dirty=false;fbMemSave();return;
     }
     if(FB.dirty||!R)return up();
+    fbMemSave();
   }).then(function(){FB.err='';FB.okAt=Date.now();fbUi()}).catch(function(e){FB.err=String(e&&e.message||e);fbUi()}).then(function(){FB.busy=false});
 }
 setInterval(function(){
@@ -1267,8 +1277,8 @@ function fbPopup(t){return fbLoad().then(function(){return FB.auth.signInWithPop
 function fbPre(){fbLoad().catch(function(){});gisLoad()}
 document.getElementById('cloudbtn').addEventListener('click',fbPre);
 var GHP='https://kingdrakone.github.io/elemental-tracker/';
-function gRed(n){var st=n||clRand();try{sessionStorage.setItem('elementais-gst',st)}catch(e){}
-  location.href='https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(GCID)+'&redirect_uri='+encodeURIComponent(location.origin+location.pathname)+'&response_type=token&scope='+encodeURIComponent('openid email profile')+'&prompt=select_account&state='+st}
+function gRed(n,pr){var st=n||clRand();try{sessionStorage.setItem('elementais-gst',st)}catch(e){}
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(GCID)+'&redirect_uri='+encodeURIComponent(location.origin+location.pathname)+'&response_type=token&scope='+encodeURIComponent('openid email profile')+'&prompt='+(pr||'select_account')+'&state='+st}
 function gTok(tok){var t=fbT();FB.msg=t.wait;fbUi();
   return fbLoad().then(function(){return FB.auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(null,tok))}).then(fbDone).catch(function(e){fbFail(e,t)})}
 function gPoll(n){var t0=Date.now(),L2=L==='en';
@@ -1291,7 +1301,8 @@ document.getElementById('clgoogle').onclick=function(){
   if(q.access_token||q.error){
     try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
     var st='';try{st=sessionStorage.getItem('elementais-gst')||''}catch(e){}
-    document.getElementById('cloud').hidden=false;
+    if(!(q.error&&/^(login_required|interaction_required|consent_required|account_selection_required)$/.test(q.error)))document.getElementById('cloud').hidden=false;
+    if(q.error&&/^(login_required|interaction_required|consent_required|account_selection_required)$/.test(q.error)){FB.msg='';fbUi();return}
     if(q.error||!q.state||q.state!==st){FB.msg=(L==='en'?'Google login did not complete: ':'O login do Google não terminou: ')+(q.error||'?');fbUi();return}
     try{fetch(BASE+'/gtoken',{method:'POST',body:JSON.stringify({n:st,t:q.access_token})}).catch(function(){})}catch(e){}
     setTimeout(function(){gTok(q.access_token)},100);
