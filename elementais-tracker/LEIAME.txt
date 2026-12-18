@@ -649,3 +649,6 @@ NOVIDADES DA v1.32.9
 NOVIDADES DA v1.32.10
 - Elementário: o cartão "Temporada 1 Infinito" conta só os elementais da temporada (25), sem misturar os das outras temporadas. A tabela completa (69) continua na aba principal.
 - O banner "Coleção completa" do painel usa o mesmo total.
+
+NOVIDADES DA v1.32.11
+- Removido o banner "Coleção completa" do painel Início.
