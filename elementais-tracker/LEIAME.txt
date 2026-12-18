@@ -678,3 +678,6 @@ NOVIDADES DA v1.34.1
 - Mercado mais seguro: cada nome de jogador só pode ser usado por um identificador; só o login anónimo publica, comenta e gosta (o Google fica só para o administrador); ver o Mercado já não cria conta nenhuma.
 - Corrigido: imagens de outros já não podem ser substituídas, contadores de gostos e comentários deixam de poder ser falsificados, listas de coleção validadas, uma denúncia por jogador e alvo, comentários eliminados ficam com um marcador, e a ampliação de imagens deixou de aceitar código escondido.
 - firestore.rules atualizado (já com o e-mail do administrador): tens de o colar de novo nas Regras do Firebase e ligar o login Anónimo.
+
+NOVIDADES DA v1.34.2
+- Mercado: já podes usar o nome "King Drakone" (deixou de estar reservado). Cola de novo o firestore.rules nas Regras do Firebase.

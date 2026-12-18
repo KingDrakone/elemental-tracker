@@ -30,7 +30,7 @@ service cloud.firestore {
     function nameFmt(n) {
       return n is string && n.size() >= 2 && n.size() <= 24
         && n.matches('[A-Za-z0-9À-ÖØ-öø-ÿ]([A-Za-z0-9À-ÖØ-öø-ÿ _.-]*[A-Za-z0-9À-ÖØ-öø-ÿ])?')
-        && !n.lower().matches('.*(admin|moderador|staff|suporte|kingdrakone|king *drakone|epic *games|fortnite).*');
+        && !n.lower().matches('.*(admin|moderador|staff|suporte|epic *games|fortnite).*');
     }
     function nameOwned(n) {
       return getAfter(/databases/$(db)/documents/names/$(n.lower())).data.u == uid();

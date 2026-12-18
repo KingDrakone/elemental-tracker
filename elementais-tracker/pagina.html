@@ -1729,7 +1729,7 @@ var REASONS=[['falsa','Publicação falsa','Fake post'],['spam','Spam','Spam'],[
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 var IMGRE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
 var LT='A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF';
-var NRE=new RegExp('^['+LT+']([' +LT+' _.\\-]*['+LT+'])?$'),NRES=/(admin|moderador|staff|suporte|kingdrakone|king *drakone|epic *games|fortnite)/i;
+var NRE=new RegExp('^['+LT+']([' +LT+' _.\\-]*['+LT+'])?$'),NRES=/(admin|moderador|staff|suporte|epic *games|fortnite)/i;
 function ue(m){var e=new Error(m);e.mk=1;return e}
 function nameBad(n){if(n.length<2||n.length>24||!NRE.test(n))return M('Nome inválido: usa 2 a 24 letras, números, espaço, ponto, _ ou -.','Invalid name: 2–24 letters, digits, space, dot, _ or -.');if(NRES.test(n))return M('Esse nome está reservado.','That name is reserved.');return ''}
 function M(pt,en){return L==='en'?en:pt}
