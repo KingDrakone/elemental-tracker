@@ -102,6 +102,18 @@ iframe{background:transparent;border:0;border-radius:0}
 .off-msg{background:rgba(42,0,104,.95)}.off-msg h2{color:#fff}
 button:focus-visible,.tab:focus-visible,.sel:focus-visible,a:focus-visible{outline-color:#25e2f5}
 #upd{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:8;background:#25e2f5;color:#2a0068;border-radius:12px;padding:9px 12px 9px 16px;font-weight:700;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.45);max-width:94vw}
+#rst{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px}
+#rst.on{display:flex}
+#rst .bx{background:#1a1230;color:#f4eeff;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px 20px;width:min(440px,100%);box-shadow:0 18px 60px rgba(0,0,0,.6)}
+#rst .hd{display:flex;gap:12px;align-items:center}
+#rst .ic{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:20px;flex:none}
+#rst h2{margin:0;font-size:20px;line-height:1.2}
+#rst .sv{font-size:13px;opacity:.7}
+#rst .x{margin-left:auto;background:transparent;border:0;color:inherit;font-size:20px;cursor:pointer;opacity:.7}
+#rst p{margin:14px 0 16px;font-size:14px;line-height:1.45}
+#rst .bt{display:flex;justify-content:flex-end;gap:8px}
+#rst .bt button{font:700 14px inherit;font-family:inherit;border-radius:8px;padding:9px 16px;cursor:pointer;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit}
+#rst .bt button.go{background:linear-gradient(90deg,#8a4dff,#ffa94d);color:#12072f;border-color:transparent}
 #upd.on{display:flex}#upd button{background:#2a0068;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;font-family:inherit}
 #splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(900px 600px at 50% 35%,#5a14c8 0%,#2a0068 55%,#14003a 100%);color:#fff;pointer-events:none;animation:spOut .5s ease 1.7s forwards}
 #splash .ic{position:relative;width:132px;height:132px;animation:spIn .8s cubic-bezier(.2,1.5,.4,1) both}
@@ -135,6 +147,7 @@ button:focus-visible,.tab:focus-visible,.sel:focus-visible,a:focus-visible{outli
 <nav class="tabs" id="tabs"></nav>
 <main id="main"></main>
 <div id="upd" role="status"><span id="updt"></span><button type="button" id="updb"></button></div>
+<div id="rst" role="dialog" aria-modal="true" aria-labelledby="rstt"><div class="bx"><div class="hd"><span class="ic">&#10227;</span><div><h2 id="rstt"></h2><div class="sv" id="rstv"></div></div><button type="button" class="x" id="rstx" aria-label="Fechar">&times;</button></div><p id="rstp"></p><div class="bt"><button type="button" id="rstl"></button><button type="button" class="go" id="rstg"></button></div></div></div>
 <div class="off-msg" id="off"><div><h2>Painel fechado</h2><p>O tracker foi fechado (ou o Fortnite fechou). Já podes fechar esta janela.</p></div></div>
 <script>
 var TX={
@@ -272,12 +285,25 @@ document.addEventListener('change',function(e){
  if(e.target.id==='temasel'){var v=e.target.value;try{localStorage.setItem('elementais-tema',v)}catch(x){}temaTick(v==='auto'?null:v)}
  if(e.target.id==='impf'){var f=e.target.files[0];if(!f)return;if(!confirm(T().impOk)){e.target.value='';return}var r=new FileReader();r.onload=function(){try{post({importar:JSON.parse(r.result)})}catch(x){post({importar:{}})}e.target.value=''};r.readAsText(f)}
 });
-document.addEventListener('click',function(e){if(e.target.id==='updb'&&!S.atualizando)post({atualizar_agora:1})});
+document.addEventListener('click',function(e){if(e.target.id==='updb'){if(S.reiniciar)rstGo();else if(!S.atualizando)post({atualizar_agora:1})}});
+var rstAdiado=false,rstFoi=false;
+function rstGo(){if(rstFoi)return;rstFoi=true;$('rst').classList.remove('on');post({reiniciar_agora:1});$('upd').classList.add('on');$('updt').textContent=S.en?'Restarting…':'A reiniciar…';$('updb').style.display='none'}
+function rstUi(d){
+  var en=!!d.en,m=$('rst'),u=$('upd');
+  if(!d.reiniciar||rstFoi){if(!d.reiniciar)m.classList.remove('on');return false}
+  $('rstt').textContent=en?'Restart to finish':'Reiniciar para concluir';$('rstv').textContent='Elementais '+d.reiniciar;
+  var prog=d.programa;
+  $('rstp').textContent=prog?(en?'The update was installed. Restart to use the new version.':'A atualização foi instalada. Reinicie para usar a nova versão.'):(en?'The update was installed. Close and open the program to use the new version.':'A atualização foi instalada. Feche e abra o programa para usar a nova versão.');
+  $('rstl').textContent=prog?(en?'Later':'Depois'):'OK';$('rstg').textContent=en?'Restart now':'Reiniciar agora';$('rstg').style.display=prog?'':'none';
+  if(!rstAdiado)m.classList.add('on');else m.classList.remove('on');
+  if(prog&&rstAdiado){$('updt').textContent=en?'Update installed: restart to finish':'Atualização instalada: reinicie para concluir';$('updb').textContent=en?'Restart now':'Reiniciar agora';$('updb').style.display='';u.classList.add('on')}
+  return true}
+$('rstg').onclick=rstGo;$('rstl').onclick=$('rstx').onclick=function(){rstAdiado=true;$('rst').classList.remove('on')};
 function tick(){
  fetch('/painel/estado',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
   falhas=0;$('off').classList.remove('on');S=d;var x=T(),l=d.en?'en':'pt';
   if(l!==langAnt){langAnt=l;document.documentElement.lang=l;tabsRender();document.querySelector('h1.app').textContent=x.titulo;$('perfil').setAttribute('aria-label',x.prof);$('off').innerHTML='<div><h2>'+x.closed+'</h2><p>'+x.closedTx+'</p></div>';enviaIdioma()}
-  var u=$('upd');if(d.atualizacao){$('updt').textContent=(d.en?'New version available: v':'Há uma versão nova: v')+d.atualizacao;$('updb').textContent=d.atualizando?T().bUpdIng:T().bUpd;u.classList.add('on')}else u.classList.remove('on');
+  var u=$('upd');if(rstUi(d)){}else if(d.atualizacao){$('updt').textContent=(d.en?'New version available: v':'Há uma versão nova: v')+d.atualizacao;$('updb').textContent=d.atualizando?T().bUpdIng:T().bUpd;u.classList.add('on')}else if(!rstFoi)u.classList.remove('on');
   $('ver').textContent='v'+d.versao;$('codigo').innerHTML=x.code+'<b class="hd2">DRAKONE</b>';
   var sel=$('perfil'),k=d.perfis.map(function(p){return p.id+p.nome}).join('|')+d.perfil.id;
   if(sel.dataset.k!==k){sel.dataset.k=k;sel.innerHTML=d.perfis.map(function(p){return '<option value="'+esc(p.id)+'"'+(p.id===d.perfil.id?' selected':'')+'>'+esc(p.nome)+'</option>'}).join('')}

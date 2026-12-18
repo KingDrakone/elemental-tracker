@@ -38,11 +38,12 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.34.3"
+VERSAO = "1.35.0"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
 ATUALIZACAO = {}                 # preenchido quando há uma versão nova no GitHub
+INSTALADA = {"v": ""}           # versão já copiada para a pasta (falta só reiniciar)
 
 
 def _vtuple(v):
@@ -57,7 +58,7 @@ def vigiar_atualizacoes(log=None):
         try:
             with urllib.request.urlopen(URL_VERSAO + "?t=%d" % time.time(), timeout=8) as r:
                 nova = r.read(64).decode("utf-8", "ignore").strip()
-            if nova and _vtuple(nova) > _vtuple(VERSAO):
+            if nova and _vtuple(nova) > _vtuple(VERSAO) and nova != INSTALADA.get("v"):
                 if ATUALIZACAO.get("v") != nova:
                     if log:
                         log("Há uma atualização nova: v%s (tens a v%s)." % (nova, VERSAO))
@@ -131,6 +132,7 @@ class Controlo:
         self.raiz = None
         self.reset_armado = False
         self.a_atualizar = False
+        self.atualizado = ""
         self.painel = None
         self.sem_consola = "--sem-consola" in sys.argv or sys.stdout is None
         self.ultima_conta = None
@@ -348,7 +350,7 @@ class Controlo:
             "overlay": ov, "visivel": bool(self.visivel), "bloqueado": bool(c["bloqueado"]),
             "obs": ENDERECO if c["obs"] else "desativado",
             "registo": registo, "definicoes": defs, "ajuda": ajuda,
-            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar), "replay_prop": self.propostas(), "online": (online.ESTADO["n"] if c.get("online", True) else None), "online_on": bool(c.get("online", True)), "pendentes": self.pendentes(), "novidades": self.novidades(), "versao_vista": c.get("versao_vista", ""),
+            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar), "reiniciar": self.atualizado, "replay_prop": self.propostas(), "online": (online.ESTADO["n"] if c.get("online", True) else None), "online_on": bool(c.get("online", True)), "pendentes": self.pendentes(), "novidades": self.novidades(), "versao_vista": c.get("versao_vista", ""),
             "stats": extras.estatisticas(a, en), "falta": extras.em_falta(a, en),
             "temas": ["auto", "roxo", "claro", "pascoa", "azul", "verde", "anonovo", "natal", "vermelho", "escuro", "infinito"],
         }
@@ -369,10 +371,15 @@ class Controlo:
 
                 def _upd():
                     try:
-                        extras.atualizar(URL_DOWNLOAD, self.log)
+                        if extras.atualizar(URL_DOWNLOAD, self.log):
+                            self.atualizado = ATUALIZACAO.get("v", "") or "?"
+                            INSTALADA["v"] = self.atualizado
+                            ATUALIZACAO.clear()
                     finally:
                         self.a_atualizar = False
                 threading.Thread(target=_upd, daemon=True).start()
+        elif d.get("reiniciar_agora"):
+            self.reiniciar()
         elif d.get("replay_add") is not None:
             novos = [int(x) for x in d["replay_add"] if isinstance(x, int) and 1 <= x <= dados.TOTAL_INF]
             inf = tracker.ler_inf()
@@ -602,6 +609,25 @@ class Controlo:
     def fechar_tudo(self):
         self.rastreio.parar()
         self.sair.set()
+
+    def reiniciar(self):
+        """Fecha o programa e abre-o de novo (depois de uma atualização): um ajudante separado espera que este feche."""
+        aqui = os.path.dirname(os.path.abspath(__file__))
+        try:
+            py = sys.executable or "python"
+            if os.name == "nt" and py.lower().endswith("python.exe") and os.path.isfile(py[:-10] + "pythonw.exe"):
+                py = py[:-10] + "pythonw.exe"
+            args = [py, os.path.join(aqui, "iniciar.py")] + [a for a in sys.argv[1:] if a != "--reiniciado"]
+            codigo = ("import subprocess,time;time.sleep(4);"
+                      "subprocess.Popen(%r,cwd=%r,creationflags=%d,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)"
+                      % (args, aqui, 0x08000008 if os.name == "nt" else 0))
+            subprocess.Popen([py, "-c", codigo], cwd=aqui, creationflags=0x08000008 if os.name == "nt" else 0,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self.log("A reiniciar para usar a versão nova…")
+        except Exception as e:
+            self.log("Não consegui reiniciar sozinho (%s). Fecha e abre o programa." % e, "erro")
+            return
+        self.fechar_tudo()
 
     # -- corre na thread do Tk (a única que pode mexer nas janelas)
     def tratar_fila(self):
