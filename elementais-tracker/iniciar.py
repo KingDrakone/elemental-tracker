@@ -38,7 +38,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.32.8"
+VERSAO = "1.32.9"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -287,6 +287,15 @@ class Controlo:
         except Exception:
             pass
 
+    def completa(self, a):
+        """Coleção completa (como no jogo): Caçadores de Tesouro + Infinito + Override + Runners."""
+        try:
+            ex = tracker.ler_extra() or {}
+            n = len(a) + len({i for i in tracker.ler_inf() if 1 <= i <= dados.TOTAL_INF}) + len(ex.get("ov", [])) + len(ex.get("run", []))
+        except Exception:
+            n = len(a)
+        return {"n": n, "t": dados.TOTAL + dados.TOTAL_INF + 162 + 117}
+
     def estado_web(self):
         """Tudo o que a janela do painel mostra (JSON)."""
         c = config.ler()
@@ -332,7 +341,7 @@ class Controlo:
             "versao": VERSAO, "en": c["idioma"] == "en", "programa": bool(self.sem_consola),
             "perfil": {"id": pf["id"], "nome": pf["nome"]},
             "perfis": [{"id": x["id"], "nome": x["nome"]} for x in perfis.lista()],
-            "achados": len(a), "total": dados.TOTAL, "rar": rar, "coroas": len(tracker.ler_dominados()),
+            "completa": self.completa(a), "achados": len(a), "total": dados.TOTAL, "rar": rar, "coroas": len(tracker.ler_dominados()),
             "ultimo": ultimo, "rastreio": bool(self.rastreio.ativo), "camara": self.cfg["camara"], "placa_modo": self.cfg["placa_modo"],
             "pagina": time.time() - tracker.ESTADO.get("pagina_visto", 0.0) < 6,
             "pagina_existe": os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pagina.html")),

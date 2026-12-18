@@ -641,3 +641,7 @@ NOVIDADES DA v1.32.7
 
 NOVIDADES DA v1.32.8
 - Corrigido o número do cartão "Temporada 1 Infinito" (mostrava 53/21): agora mostra 53/69 e abre a tabela completa.
+
+NOVIDADES DA v1.32.9
+- Painel Início: novo banner "Coleção completa" com o total de todas as temporadas (Caçadores de Tesouro, Infinito, Override e Runners), como no jogo.
+- Números corrigidos: o Infinito passou a ter 69 (o overlay antigo mostrava 50/61 — atualiza para ver 69).
