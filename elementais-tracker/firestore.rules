@@ -5,7 +5,8 @@ service cloud.firestore {
   match /databases/{db}/documents {
 
     function signed() { return request.auth != null; }
-    function anon()   { return signed() && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+    // quem escreve no Mercado: conta anónima ou conta Google (esta mantém o nome e as publicações em todos os aparelhos)
+    function member() { return signed() && request.auth.token.firebase.sign_in_provider in ['anonymous', 'google.com']; }
     function uid()    { return request.auth.uid; }
     function D()      { return request.resource.data; }
     function admin() {
@@ -56,21 +57,21 @@ service cloud.firestore {
     // ---- nomes: um nome so pode ser usado por um identificador ----
     match /names/{n} {
       allow read: if true;
-      allow create: if anon() && !banned() && D().keys().hasOnly(['u']) && D().u == uid()
+      allow create: if member() && !banned() && D().keys().hasOnly(['u']) && D().u == uid()
         && n == n.lower() && nameFmt(n)
         && getAfter(/databases/$(db)/documents/prof/$(uid())).data.n.lower() == n
         && (!exists(/databases/$(db)/documents/prof/$(uid()))
             || get(/databases/$(db)/documents/prof/$(uid())).data.n.lower() == n
             || !existsAfter(/databases/$(db)/documents/names/$(get(/databases/$(db)/documents/prof/$(uid())).data.n.lower())));
-      allow delete: if (anon() && resource.data.u == uid()) || admin();
+      allow delete: if (member() && resource.data.u == uid()) || admin();
     }
 
     // ---- perfil: c = atividade, v = verificado e rv = em analise (so o admin) ----
     match /prof/{u} {
       allow read: if true;
-      allow create: if anon() && uid() == u && D().keys().hasOnly(['n', 'c'])
+      allow create: if member() && uid() == u && D().keys().hasOnly(['n', 'c'])
         && D().c == 1 && nameFmt(D().n) && nameOwned(D().n) && acted();
-      allow update: if (anon() && uid() == u
+      allow update: if (member() && uid() == u
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'c'])
           && nameFmt(D().n) && nameOwned(D().n)
           && D().c >= resource.data.c && D().c <= resource.data.c + 1
@@ -87,8 +88,8 @@ service cloud.firestore {
               && (resource == null || !(f in resource.data)
                   || request.time > resource.data[f] + duration.value(s, 's')));
       }
-      allow read: if anon() && uid() == u;
-      allow create, update: if anon() && uid() == u
+      allow read: if member() && uid() == u;
+      allow create, update: if member() && uid() == u
         && request.resource.data.keys().hasOnly(['p', 'c', 'r', 'e'])
         && chk('p', 30) && chk('c', 15) && chk('r', 20) && chk('e', 5);
     }
@@ -103,13 +104,13 @@ service cloud.firestore {
           && (d.t.size() >= 1 || d.img == true) && typeOk(d.k) && d.img is bool;
       }
       allow read: if true;
-      allow create: if anon() && !banned() && D().a == uid() && postOk(D()) && nameOwned(D().n)
+      allow create: if member() && !banned() && D().a == uid() && postOk(D()) && nameOwned(D().n)
         && D().ts == request.time && D().lk == 0 && D().cm == 0 && D().st == 'ok'
         && (D().img == false
             || (existsAfter(/databases/$(db)/documents/images/$(pid))
                 && getAfter(/databases/$(db)/documents/images/$(pid)).data.a == uid()))
         && lim('p', 30);
-      allow update: if admin() || (anon() && !banned() && (
+      allow update: if admin() || (member() && !banned() && (
         // o dono edita o proprio texto
         (resource.data.a == uid() && postOk(D()) && nameOwned(D().n)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'k', 'n', 'ed'])
@@ -125,21 +126,21 @@ service cloud.firestore {
             && existsAfter(/databases/$(db)/documents/posts/$(pid)/comments/$('c' + string(D().cm)))
             && lim('c', 15))
       ));
-      allow delete: if admin() || (anon() && resource.data.a == uid());
+      allow delete: if admin() || (member() && resource.data.a == uid());
 
       match /likes/{l} {
         allow read: if true;
-        allow create: if anon() && !banned() && uid() == l && exists(post())
+        allow create: if member() && !banned() && uid() == l && exists(post())
           && D().keys().hasOnly(['ts']) && D().ts == request.time
           && getAfter(post()).data.lk == get(post()).data.lk + 1;
-        allow delete: if admin() || (anon() && uid() == l
+        allow delete: if admin() || (member() && uid() == l
           && getAfter(post()).data.lk == get(post()).data.lk - 1);
       }
 
       match /comments/{c} {
         function par(p) { return /databases/$(db)/documents/posts/$(pid)/comments/$(p); }
         allow read: if true;
-        allow create: if anon() && !banned() && exists(post()) && D().a == uid()
+        allow create: if member() && !banned() && exists(post()) && D().a == uid()
           && D().keys().hasOnly(['a', 'n', 't', 'ts', 'p'])
           && nameFmt(D().n) && nameOwned(D().n)
           && D().t is string && D().t.size() >= 1 && D().t.size() <= 800
@@ -149,7 +150,7 @@ service cloud.firestore {
               || (D().p is string && D().p.matches('c[0-9]+') && exists(par(D().p)) && get(par(D().p)).data.p == null))
           && lim('c', 15);
         // o autor "elimina" deixando um marcador; o administrador tambem
-        allow update: if (anon() && resource.data.a == uid()
+        allow update: if (member() && resource.data.a == uid()
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'del'])
             && D().del == true && D().t == '')
           || (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'del']));
@@ -160,14 +161,14 @@ service cloud.firestore {
     // ---- imagens: imutaveis, ligadas a publicacao criada no mesmo lote ----
     match /images/{pid} {
       allow read: if true;
-      allow create: if anon() && !banned() && D().keys().hasOnly(['a', 'd']) && D().a == uid()
+      allow create: if member() && !banned() && D().keys().hasOnly(['a', 'd']) && D().a == uid()
         && D().d is string && D().d.size() < 420000
         && D().d.matches('data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+')
         && !exists(/databases/$(db)/documents/posts/$(pid))
         && existsAfter(/databases/$(db)/documents/posts/$(pid))
         && getAfter(/databases/$(db)/documents/posts/$(pid)).data.a == uid()
         && getAfter(/databases/$(db)/documents/posts/$(pid)).data.img == true;
-      allow delete: if admin() || (anon() && resource.data.a == uid());
+      allow delete: if admin() || (member() && resource.data.a == uid());
     }
 
     // ---- colecao publica para trocas: h = tenho, w = procuro ----
@@ -176,18 +177,18 @@ service cloud.firestore {
         return l is list && l.size() <= 128 && l.toSet().size() == l.size() && l.hasOnly(IDX());
       }
       allow read: if true;
-      allow create, update: if anon() && uid() == u && !banned()
+      allow create, update: if member() && uid() == u && !banned()
         && D().keys().hasOnly(['n', 'h', 'w', 'ts'])
         && nameFmt(D().n) && nameOwned(D().n)
         && lst(D().h) && lst(D().w)
         && D().h.toSet().intersection(D().w.toSet()).size() == 0
         && D().ts == request.time && acted();
-      allow delete: if admin() || (anon() && uid() == u);
+      allow delete: if admin() || (member() && uid() == u);
     }
 
     // ---- denuncias: uma por jogador e alvo ----
     match /reports/{r} {
-      allow create: if anon() && !banned()
+      allow create: if member() && !banned()
         && D().keys().hasOnly(['tg', 'pid', 'cid', 'by', 'r', 'x', 'ts', 's'])
         && D().tg in ['post', 'comment'] && D().by == uid()
         && D().pid is string && D().pid.size() >= 1 && D().pid.size() <= 40
@@ -201,7 +202,7 @@ service cloud.firestore {
     }
 
     match /bans/{u} {
-      allow read: if admin() || (anon() && uid() == u);
+      allow read: if admin() || (member() && uid() == u);
       allow write: if admin();
     }
     match /logs/{l} {

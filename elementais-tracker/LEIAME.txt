@@ -690,3 +690,7 @@ NOVIDADES DA v1.35.0
 
 NOVIDADES DA v1.35.1
 - Mercado: no painel Admin há uma aba "Nomes" para libertar um nome preso a outro aparelho (cada aparelho/navegador tem uma conta anónima diferente). A mensagem de nome em uso passou a explicar isto.
+
+NOVIDADES DA v1.36.0
+- Mercado: se entraste com o Google (botão da nuvem), publicas com essa conta: o teu nome e as tuas publicações ficam iguais no PC e no telemóvel e depois de atualizar, e podes publicar quantas vezes quiseres com o mesmo nome. Sem Google continua a haver a conta anónima (que se perde se mudares de aparelho ou limpares os dados); o Mercado avisa em cada caso.
+- firestore.rules atualizado: cola de novo nas Regras do Firebase.

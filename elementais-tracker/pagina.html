@@ -1752,28 +1752,36 @@ function scripts(){
   if(window.firebase&&firebase.auth&&firebase.firestore)return Promise.resolve();
   return fbScript(B+'firebase-app-compat.min.js').then(function(){return fbScript(B+'firebase-auth-compat.min.js')}).then(function(){return fbScript(B+'firebase-firestore-compat.min.js')});
 }
+function gIdent(){return (window.FB&&FB.user&&FB.db&&!FB.user.isAnonymous)?FB.user:null}
+function gWait(){ /* se já entraste com o Google neste aparelho, espera que a sessão seja restaurada */
+  if(!(ls('elementais-g')&&window.fbLoad))return Promise.resolve();
+  return fbLoad().catch(function(){}).then(function(){return new Promise(function(ok){var n=0;(function t(){if((window.FB&&FB.ready)||n++>30)return ok();setTimeout(t,100)})()})});
+}
 function rd(){
   if(MK.r)return MK.r;
   MK.r=scripts().then(function(){
     var app;try{app=firebase.app('mercado')}catch(e){app=firebase.initializeApp(FBC,'mercado')}
-    MK.auth=firebase.auth(app);MK.db=firebase.firestore(app);
+    MK.auth=firebase.auth(app);MK.adb=firebase.firestore(app);if(!MK.g)MK.db=MK.adb;
     return new Promise(function(ok){var d=false,t=setTimeout(function(){if(!d){d=true;ok()}},4000);
-      MK.auth.onAuthStateChanged(function(u){MK.uid=u?u.uid:null;if(!d){d=true;clearTimeout(t);ok()}})});
+      MK.auth.onAuthStateChanged(function(u){MK.auid=u?u.uid:null;if(!MK.g)MK.uid=MK.auid;if(!d){d=true;clearTimeout(t);ok()}})});
   });
   MK.r.catch(function(){MK.r=null});
   return MK.r;
 }
-function init(){
-  if(MK.p)return MK.p;
-  MK.p=rd().then(function(){
-    if(MK.uid)return;
-    return MK.auth.signInAnonymously().then(function(){return new Promise(function(ok){var n=0;(function w(){if(MK.uid||n++>60)return ok();setTimeout(w,100)})()})});
-  }).then(function(){
-    if(!MK.uid)throw new Error('auth');
-    return MK.db.collection('bans').doc(MK.uid).get().then(function(d){var b=d.exists?d.data().until:null;MK.ban=b&&b.toMillis?b.toMillis():0}).catch(function(){});
+function ident(){ /* escolhe a identidade sem criar contas: Google se existir, senão a anónima que já exista */
+  return rd().then(gWait).then(function(){
+    var g=gIdent();
+    if(g){MK.db=FB.db;MK.uid=g.uid;MK.g=g.email||'Google'}else{MK.g='';MK.db=MK.adb;MK.uid=MK.auid}
   });
-  MK.p.catch(function(){MK.p=null});
-  return MK.p;
+}
+function banCheck(){return MK.db.collection('bans').doc(MK.uid).get().then(function(d){var b=d.exists?d.data().until:null;MK.ban=b&&b.toMillis?b.toMillis():0}).catch(function(){})}
+function init(){
+  return ident().then(function(){
+    if(MK.g)return banCheck();
+    if(MK.uid)return banCheck();
+    return MK.auth.signInAnonymously().then(function(){return new Promise(function(ok){var n=0;(function w(){if(MK.auid||n++>60)return ok();setTimeout(w,100)})()})}).then(function(){
+      MK.uid=MK.auid;if(!MK.uid)throw new Error('auth');return banCheck()});
+  });
 }
 function fv(){return firebase.firestore.FieldValue}
 function stamp(){return fv().serverTimestamp()}
@@ -1881,7 +1889,7 @@ function match(p){
 function loadFeed(more){
   if(MK.busy){MK.redo=[!!more];return}MK.busy=true;MK.loadErr='';
   if(!more){MK.docs=[];MK.cursor=null;MK.end=false}
-  return rd().then(function(){return feedQuery(more)}).then(function(r){
+  return ident().then(function(){return feedQuery(more)}).then(function(r){
     var l=r.list.filter(match);
     if(more){var ids={};MK.docs.forEach(function(p){ids[p.id]=1});l=l.filter(function(p){return !ids[p.id]})}
     MK.docs=MK.docs.concat(l);MK.end=!r.more;
@@ -1948,7 +1956,7 @@ function composerHtml(){
    +'<div class="row"><label class="btn fit" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">🖼 '+M('Imagem','Image')+'<input type="file" id="mkf" accept="image/png,image/jpeg,image/webp" hidden></label>'
    +'<button type="button" class="btn fit" id="mkcg">🧩 '+M('Gerar imagem da minha coleção','Make an image of my collection')+'</button>'
    +'<span class="sub fit" id="mkcnt">0/2000</span><button type="button" class="btn fit" id="mkpub" style="background:var(--gold)">'+M('Publicar','Post')+'</button></div>'
-   +(MK_TS?'<div id="mkts"></div>':'')+'<div class="note">'+M('Sem conta: o teu aparelho recebe um identificador anónimo. Não partilhes palavras-passe nem dados pessoais. As trocas combinam-se e confirmam-se entre jogadores — este site não faz trocas.','No account: your device gets an anonymous ID. Never share passwords or personal data. Trades are arranged between players — this site does not trade for you.')+'</div><div class="err" id="mke"></div></div>';
+   +(MK_TS?'<div id="mkts"></div>':'')+'<div class="note" id="mkid">'+(MK.g?'✔ '+M('A publicar com a tua conta Google (','Posting with your Google account (')+esc(MK.g)+M('): o teu nome e as tuas publicações ficam em todos os aparelhos.','): your name and posts stay on all your devices.'):'<b>'+M('A publicar como anónimo:','Posting anonymously:')+'</b> '+M('se mudares de aparelho ou limpares os dados, perdes o nome e o controlo das tuas publicações. ','if you change device or clear data you lose your name and control of your posts. ')+'<button type="button" class="btn" id="mkgl" style="min-height:30px;padding:2px 10px">G '+M('Entrar com Google','Sign in with Google')+'</button>')+'</div><div class="note">'+M('Não partilhes palavras-passe nem dados pessoais. As trocas combinam-se e confirmam-se entre jogadores — este site não faz trocas.','Never share passwords or personal data. Trades are arranged between players — this site does not trade for you.')+'</div><div class="err" id="mke"></div></div>';
 }
 function bindComposer(){
   var t=$('#mkt'),n=$('#mkn');if(!t)return;
@@ -1959,6 +1967,7 @@ function bindComposer(){
   var rm=$('#mkrm');if(rm)rm.onclick=function(){MK.draft.img='';paintFeed(true)};
   $('#mkcg').onclick=function(){MK.draft.fromCol=true;go('col')};
   $('#mkpub').onclick=publish;
+  var gl=$('#mkgl');if(gl)gl.onclick=function(){var b=document.getElementById('clgoogle');if(b)b.click();var n=0;(function pl(){if(n++>90)return;if(gIdent()){MK.g='';paintFeed(true);ident().then(function(){paintFeed(true)});return}setTimeout(pl,2000)})()};
   if(MK_TS&&!window.turnstile){var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onload=tsDraw;document.head.appendChild(s)}else tsDraw();
 }
 function tsDraw(){var e=$('#mkts');if(!e||!window.turnstile||!MK_TS)return;try{turnstile.render(e,{sitekey:MK_TS,callback:function(t){MK.tsTok=t},'expired-callback':function(){MK.tsTok=''}})}catch(x){}}
@@ -2007,7 +2016,7 @@ function report(tg,pid,cid,p){
 /* ---------- detalhe e comentários ---------- */
 function loadPost(id){
   MK.cur=null;MK.cms=[];paintPost();
-  return rd().then(function(){return Promise.all([MK.db.collection('posts').doc(id).get(),MK.db.collection('posts').doc(id).collection('comments').orderBy('ts','asc').limit(200).get()])})
+  return ident().then(function(){return Promise.all([MK.db.collection('posts').doc(id).get(),MK.db.collection('posts').doc(id).collection('comments').orderBy('ts','asc').limit(200).get()])})
   .then(function(r){if(!r[0].exists){MK.cur={gone:1,id:id};return}MK.cur=toPost(r[0]);MK.cms=r[1].docs.map(toPost);return loadProfs([MK.cur.a].concat(MK.cms.map(function(c){return c.a})))})
   .catch(function(e){MK.cur={err:errTxt(e),id:id}}).then(paintPost);
 }
@@ -2084,7 +2093,7 @@ function paintCol(){
 function paintCmp(uid){
   var el=$('#mkbody');if(!el)return;
   el.innerHTML='<div class="mkbtns"><button class="btn" id="mkbk">← '+M('Voltar','Back')+'</button></div><div class="card" id="mkcb"><div class="empty">…</div></div>';bk();
-  rd().then(function(){return MK.db.collection('cols').doc(uid).get()}).then(function(d){
+  ident().then(function(){return MK.db.collection('cols').doc(uid).get()}).then(function(d){
     var me=colGet(),box=$('#mkcb');if(!box)return;
     if(!d.exists){box.innerHTML='<div class="empty">'+M('Este jogador ainda não publicou a coleção para trocas.','This player has not published a trade collection yet.')+'</div>';return}
     var o=d.data(),L1=function(a,b){return a.filter(function(i){return b.indexOf(i)>-1&&INF[i]})};
