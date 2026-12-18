@@ -1726,6 +1726,12 @@ var MK_TS='';   /* chave pública (site key) do Cloudflare Turnstile: cola aqui 
 var MK={p:null,db:null,auth:null,uid:null,v:'feed',f:'recent',q:'',cur:null,docs:[],cursor:null,end:false,prof:{},admin:null,busy:false,draft:{img:'',k:'n'},ban:0,tsTok:'',loadErr:''};
 var TYPES=[['n','Publicação normal','Regular post'],['p','Procuro Elementais','Looking for Elementals'],['t','Tenho Elementais para trocar','Elementals to trade'],['c','Quero trocar a minha coleção','Trade my collection'],['a','Ajuda e dúvidas','Help & questions']];
 var REASONS=[['falsa','Publicação falsa','Fake post'],['spam','Spam','Spam'],['imagem','Imagem inadequada','Inappropriate image'],['burla','Burla relacionada com trocas','Trade scam'],['abuso','Utilizador abusivo','Abusive user'],['ofensivo','Comentário ofensivo','Offensive comment']];
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+var IMGRE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
+var LT='A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF';
+var NRE=new RegExp('^['+LT+']([' +LT+' _.\\-]*['+LT+'])?$'),NRES=/(admin|moderador|staff|suporte|kingdrakone|king *drakone|epic *games|fortnite)/i;
+function ue(m){var e=new Error(m);e.mk=1;return e}
+function nameBad(n){if(n.length<2||n.length>24||!NRE.test(n))return M('Nome inválido: usa 2 a 24 letras, números, espaço, ponto, _ ou -.','Invalid name: 2–24 letters, digits, space, dot, _ or -.');if(NRES.test(n))return M('Esse nome está reservado.','That name is reserved.');return ''}
 function M(pt,en){return L==='en'?en:pt}
 function tn(k){for(var i=0;i<TYPES.length;i++)if(TYPES[i][0]===k)return L==='en'?TYPES[i][2]:TYPES[i][1];return ''}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
@@ -1746,14 +1752,24 @@ function scripts(){
   if(window.firebase&&firebase.auth&&firebase.firestore)return Promise.resolve();
   return fbScript(B+'firebase-app-compat.min.js').then(function(){return fbScript(B+'firebase-auth-compat.min.js')}).then(function(){return fbScript(B+'firebase-firestore-compat.min.js')});
 }
-function init(){
-  if(MK.p)return MK.p;
-  MK.p=scripts().then(function(){
+function rd(){
+  if(MK.r)return MK.r;
+  MK.r=scripts().then(function(){
     var app;try{app=firebase.app('mercado')}catch(e){app=firebase.initializeApp(FBC,'mercado')}
     MK.auth=firebase.auth(app);MK.db=firebase.firestore(app);
-    return new Promise(function(ok,no){var done=false,un=MK.auth.onAuthStateChanged(function(u){
-      if(u){if(!done){done=true;MK.uid=u.uid;un();ok()}}else MK.auth.signInAnonymously().catch(function(e){if(!done){done=true;no(e)}})})});
+    return new Promise(function(ok){var d=false,t=setTimeout(function(){if(!d){d=true;ok()}},4000);
+      MK.auth.onAuthStateChanged(function(u){MK.uid=u?u.uid:null;if(!d){d=true;clearTimeout(t);ok()}})});
+  });
+  MK.r.catch(function(){MK.r=null});
+  return MK.r;
+}
+function init(){
+  if(MK.p)return MK.p;
+  MK.p=rd().then(function(){
+    if(MK.uid)return;
+    return MK.auth.signInAnonymously().then(function(){return new Promise(function(ok){var n=0;(function w(){if(MK.uid||n++>60)return ok();setTimeout(w,100)})()})});
   }).then(function(){
+    if(!MK.uid)throw new Error('auth');
     return MK.db.collection('bans').doc(MK.uid).get().then(function(d){var b=d.exists?d.data().until:null;MK.ban=b&&b.toMillis?b.toMillis():0}).catch(function(){});
   });
   MK.p.catch(function(){MK.p=null});
@@ -1761,7 +1777,7 @@ function init(){
 }
 function fv(){return firebase.firestore.FieldValue}
 function stamp(){return fv().serverTimestamp()}
-function errTxt(e){var c=e&&e.code||'';
+function errTxt(e){if(e&&e.mk)return e.message;var c=e&&e.code||'';
   if(c==='auth/operation-not-allowed'||c==='auth/admin-restricted-operation')return M('O login anónimo não está ligado no Firebase (Authentication › Método de login › Anónimo).','Anonymous sign-in is not enabled in Firebase (Authentication › Sign-in method › Anonymous).');
   if(c==='permission-denied')return M('Não foi permitido. Pode ser a espera entre ações (30 s para publicar, 15 s para comentar), um texto inválido ou um bloqueio.','Not allowed. It may be the cooldown (30 s to post, 15 s to comment), an invalid text or a block.');
   return M('Não foi possível ligar ao Mercado: ','Could not reach the Market: ')+String(e&&e.message||e)}
@@ -1780,14 +1796,26 @@ function loadProfs(uids){
   var need=[];uids.forEach(function(u){if(u&&!MK.prof[u]&&need.indexOf(u)<0)need.push(u)});
   return Promise.all(need.map(function(u){return MK.db.collection('prof').doc(u).get().then(function(d){MK.prof[u]=d.exists?d.data():{c:0}}).catch(function(){MK.prof[u]={c:0}})}));
 }
-function bump(b,name){ /* soma 1 à atividade do perfil, no mesmo lote */
-  var r=MK.db.collection('prof').doc(MK.uid);
-  return r.get().then(function(d){if(d.exists)b.update(r,{n:name,c:(d.data().c||0)+1});else b.set(r,{n:name,c:1});MK.prof[MK.uid]={n:name,c:(d.exists?(d.data().c||0):0)+1,v:d.exists&&d.data().v,rv:d.exists&&d.data().rv}});
+function bump(b,name){ /* nome único + atividade, tudo no mesmo lote */
+  var key=name.toLowerCase(),nref=MK.db.collection('names').doc(key),pref=MK.db.collection('prof').doc(MK.uid);
+  return Promise.all([nref.get(),pref.get()]).then(function(r){
+    var nd=r[0],pd=r[1];
+    if(nd.exists&&nd.data().u!==MK.uid)throw ue(M('Esse nome já está a ser usado por outro jogador. Escolhe outro.','That name is already used by another player. Pick another one.'));
+    var old=pd.exists&&pd.data().n?String(pd.data().n):'',c=pd.exists?(pd.data().c||0):0;
+    if(!nd.exists)b.set(nref,{u:MK.uid});
+    if(old&&old.toLowerCase()!==key)b.delete(MK.db.collection('names').doc(old.toLowerCase()));
+    if(pd.exists)b.update(pref,{n:name,c:fv().increment(1)});else b.set(pref,{n:name,c:1});
+    MK.prof[MK.uid]=Object.assign({},pd.exists?pd.data():{},{n:name,c:c+1});
+  });
 }
 function lim(b,f){var o={};o[f]=stamp();b.set(MK.db.collection('limits').doc(MK.uid),o,{merge:true})}
 /* ---------- coleção ---------- */
-function colGet(){try{var c=JSON.parse(ls('mk-col-'+KEY)||'null');if(c&&c.h&&c.w)return c}catch(e){}return {h:[],w:[]}}
-function colSet(c){ls('mk-col-'+KEY,JSON.stringify(c))}
+function colClean(c){var n=Math.min(INF.length,128),seen={},h=[],w=[];
+  (c.h||[]).forEach(function(i){if(Number.isInteger(i)&&i>=0&&i<n&&!seen[i]){seen[i]=1;h.push(i)}});
+  (c.w||[]).forEach(function(i){if(Number.isInteger(i)&&i>=0&&i<n&&!seen[i]){seen[i]=1;w.push(i)}});
+  h.sort(function(a,b){return a-b});w.sort(function(a,b){return a-b});return {h:h,w:w}}
+function colGet(){try{var c=JSON.parse(ls('mk-col-'+KEY)||'null');if(c&&c.h&&c.w)return colClean(c)}catch(e){}return {h:[],w:[]}}
+function colSet(c){ls('mk-col-'+KEY,JSON.stringify(colClean(c)))}
 function colState(c,i){return c.h.indexOf(i)>-1?1:c.w.indexOf(i)>-1?2:0}
 function colCycle(c,i){var s=colState(c,i);c.h=c.h.filter(function(x){return x!==i});c.w=c.w.filter(function(x){return x!==i});if(s===0)c.h.push(i);else if(s===1)c.w.push(i)}
 function tileHtml(i,s,mini){return '<div class="tile'+(s===1?' h':s===2?' w':'')+(mini?' mini':'')+'" data-i="'+i+'"><img alt="" src="'+INFIMG[i]+'"><span>'+esc(cname2(i))+'</span></div>'}
@@ -1853,7 +1881,7 @@ function match(p){
 function loadFeed(more){
   if(MK.busy){MK.redo=[!!more];return}MK.busy=true;MK.loadErr='';
   if(!more){MK.docs=[];MK.cursor=null;MK.end=false}
-  return init().then(function(){return feedQuery(more)}).then(function(r){
+  return rd().then(function(){return feedQuery(more)}).then(function(r){
     var l=r.list.filter(match);
     if(more){var ids={};MK.docs.forEach(function(p){ids[p.id]=1});l=l.filter(function(p){return !ids[p.id]})}
     MK.docs=MK.docs.concat(l);MK.end=!r.more;
@@ -1868,7 +1896,7 @@ function lazyImg(p){
 function fillImgs(root){
   root.querySelectorAll('img[data-pid]').forEach(function(im){
     var id=im.getAttribute('data-pid');im.removeAttribute('data-pid');
-    MK.db.collection('images').doc(id).get().then(function(d){if(d.exists&&/^data:image\/(png|jpeg|webp);base64,/.test(d.data().d)){im.src=d.data().d;im.style.minHeight=0;im.style.minWidth=0;im.style.cursor='zoom-in';im.onclick=function(){var w=window.open();if(w){w.document.write('<img src="'+im.src+'" style="max-width:100%">')}}}}).catch(function(){im.alt='—'});
+    MK.db.collection('images').doc(id).get().then(function(d){if(d.exists&&IMGRE.test(d.data().d)){im.src=d.data().d;im.style.minHeight=0;im.style.minWidth=0;im.style.cursor='zoom-in';im.onclick=function(){var w=window.open('');if(w){var i2=w.document.createElement('img');i2.src=im.src;i2.style.maxWidth='100%';w.document.body.appendChild(i2)}}}}).catch(function(){im.alt='—'});
   });
 }
 function postHtml(p,full){
@@ -1936,14 +1964,14 @@ function bindComposer(){
 function tsDraw(){var e=$('#mkts');if(!e||!window.turnstile||!MK_TS)return;try{turnstile.render(e,{sitekey:MK_TS,callback:function(t){MK.tsTok=t},'expired-callback':function(){MK.tsTok=''}})}catch(x){}}
 function publish(){
   var n=$('#mkn').value.trim(),t=$('#mkt').value.trim(),k=$('#mkk').value,e=$('#mke');e.textContent='';
-  if(n.length<2){e.textContent=M('Escreve o teu nome de jogador (2 a 24 letras).','Enter your player name (2–24 characters).');return}
+  var nb=nameBad(n);if(nb){e.textContent=nb;return}
   if(!t&&!MK.draft.img){e.textContent=M('Escreve algo ou junta uma imagem.','Write something or add an image.');return}
   if(t&&repeated(t)){e.textContent=M('Já publicaste este texto. Evita repetições.','You already posted this text. Avoid repeating.');return}
   if(MK.draft.img&&!dataSmall(MK.draft.img)){e.textContent=M('Imagem demasiado pesada.','Image too heavy.');return}
   if(!human())return;
   ls('mk-name',n);$('#mkpub').disabled=true;
   init().then(function(){
-    if(MK.ban>Date.now())throw new Error(banMsg());
+    if(MK.ban>Date.now())throw ue(banMsg());
     var id=MK.db.collection('posts').doc().id,b=MK.db.batch(),img=MK.draft.img;
     b.set(MK.db.collection('posts').doc(id),{a:MK.uid,n:n,t:t,k:k,ts:stamp(),lk:0,cm:0,img:!!img,st:'ok'});
     if(img)b.set(MK.db.collection('images').doc(id),{a:MK.uid,d:img});
@@ -1955,13 +1983,16 @@ function publish(){
 function editPost(p){
   var t=prompt(M('Editar o texto:','Edit the text:'),p.t||'');if(t===null)return;t=t.trim();
   if(!t&&!p.img)return;if(t.length>2000){toast(M('Texto demasiado longo.','Text too long.'));return}
-  var n=myName()||p.n;
-  MK.db.collection('posts').doc(p.id).update({t:t,n:p.n,k:p.k,ed:stamp()}).then(function(){p.t=t;p.ed=1;repaint()}).catch(function(e){toast(errTxt(e))});
+  init().then(function(){return MK.db.collection('prof').doc(MK.uid).get()}).then(function(d){
+    var n=d.exists&&d.data().n||p.n,b=MK.db.batch();
+    b.update(MK.db.collection('posts').doc(p.id),{t:t,n:n,k:p.k,ed:stamp()});lim(b,'e');
+    return b.commit().then(function(){p.t=t;p.n=n;p.ed=1;repaint()});
+  }).catch(function(e){toast(errTxt(e))});
 }
 function delPost(p,adm){
   var db=adm?FB.db:MK.db;
-  db.collection('posts').doc(p.id).collection('comments').limit(400).get().then(function(s){
-    var b=db.batch();s.docs.forEach(function(d){if(adm||d.data().a===MK.uid)b.delete(d.ref)});b.delete(db.collection('posts').doc(p.id));if(p.img)b.delete(db.collection('images').doc(p.id));
+  (adm?db.collection('posts').doc(p.id).collection('comments').limit(400).get():init().then(function(){return {docs:[]}})).then(function(s){
+    var b=db.batch();s.docs.forEach(function(d){b.delete(d.ref)});b.delete(db.collection('posts').doc(p.id));if(p.img)b.delete(db.collection('images').doc(p.id));
     return b.commit()}).then(function(){if(adm)adminLog('delete_post',p.id,p.a);MK.docs=MK.docs.filter(function(x){return x.id!==p.id});MK.all=null;toast(M('Eliminada.','Deleted.'));if(MK.v==='post')go('');else repaint()}).catch(function(e){toast(errTxt(e))});
 }
 /* ---------- denúncias ---------- */
@@ -1970,18 +2001,19 @@ function report(tg,pid,cid,p){
   var n=prompt(M('Motivo da denúncia (escreve o número):\n','Reason (type the number):\n')+ro);if(!n)return;
   var r=REASONS[(+n)-1];if(!r){toast(M('Número inválido.','Invalid number.'));return}
   var x=prompt(M('Queres acrescentar uma nota? (opcional)','Add a note? (optional)'))||'';
-  init().then(function(){var b=MK.db.batch();b.set(MK.db.collection('reports').doc(),{tg:tg,pid:pid,cid:cid||'',by:MK.uid,r:r[0],x:x.slice(0,300),ts:stamp(),s:'open'});lim(b,'r');return b.commit()})
-   .then(function(){toast(M('Denúncia enviada. Obrigado!','Report sent. Thank you!'))}).catch(function(e){toast(errTxt(e))});
+  init().then(function(){var b=MK.db.batch();b.set(MK.db.collection('reports').doc(MK.uid+'_'+pid+'_'+(cid||'')),{tg:tg,pid:pid,cid:cid||'',by:MK.uid,r:r[0],x:x.slice(0,300),ts:stamp(),s:'open'});lim(b,'r');return b.commit()})
+   .then(function(){toast(M('Denúncia enviada. Obrigado!','Report sent. Thank you!'))}).catch(function(e){toast(e&&e.code==='permission-denied'?M('Já denunciaste isto, ou espera um pouco antes de denunciar de novo.','You already reported this, or wait a moment before reporting again.'):errTxt(e))});
 }
 /* ---------- detalhe e comentários ---------- */
 function loadPost(id){
   MK.cur=null;MK.cms=[];paintPost();
-  return init().then(function(){return Promise.all([MK.db.collection('posts').doc(id).get(),MK.db.collection('posts').doc(id).collection('comments').orderBy('ts','asc').limit(200).get()])})
+  return rd().then(function(){return Promise.all([MK.db.collection('posts').doc(id).get(),MK.db.collection('posts').doc(id).collection('comments').orderBy('ts','asc').limit(200).get()])})
   .then(function(r){if(!r[0].exists){MK.cur={gone:1,id:id};return}MK.cur=toPost(r[0]);MK.cms=r[1].docs.map(toPost);return loadProfs([MK.cur.a].concat(MK.cms.map(function(c){return c.a})))})
   .catch(function(e){MK.cur={err:errTxt(e),id:id}}).then(paintPost);
 }
 function cmHtml(c,re){
   var mine=c.a===MK.uid;
+  if(c.del)return '<div class="cm'+(re?' re':'')+'" data-c="'+esc(c.id)+'"><div class="sub" style="font-style:italic">'+M('Comentário eliminado','Comment deleted')+'</div></div>';
   return '<div class="cm'+(re?' re':'')+'" data-c="'+esc(c.id)+'"><div class="who">'+av(c.a,c.n)+'<div><div class="nm">'+esc(c.n)+' '+tag(c.a)+badge(c.a)+'</div><div class="sub">'+ago(c.t0)+'</div></div></div><div class="txt" style="margin:4px 0 2px 50px">'+nl(c.t)+'</div>'
    +'<div class="acts" style="border:0;padding:0 0 0 44px">'+(re?'':'<button data-ca="re">↩ '+M('Responder','Reply')+'</button>')+(mine?'<button data-ca="del">🗑</button>':'<button data-ca="rep">⚑</button>')+(MK.admin&&!mine?'<button data-ca="adel">🗑 admin</button>':'')+'</div></div>';
 }
@@ -1993,7 +2025,7 @@ function paintPost(){
   if(p.err){el.innerHTML=h+'<div class="empty err">'+esc(p.err)+'</div>';bk();return}
   var tops=MK.cms.filter(function(c){return !c.p}),h2='';
   tops.forEach(function(c){h2+=cmHtml(c,false);MK.cms.filter(function(r){return r.p===c.id}).forEach(function(r){h2+=cmHtml(r,true)})});
-  h+=postHtml(p,true)+'<div class="card"><b>'+M('Comentários','Comments')+' ('+MK.cms.length+')</b>'+(h2||'<div class="sub">'+M('Ainda sem comentários.','No comments yet.')+'</div>')
+  h+=postHtml(p,true)+'<div class="card"><b>'+M('Comentários','Comments')+' ('+MK.cms.filter(function(c){return !c.del}).length+')</b>'+(h2||'<div class="sub">'+M('Ainda sem comentários.','No comments yet.')+'</div>')
    +'<div id="mkrp" class="sub"></div><div class="row"><input type="text" id="mkcn" maxlength="24" placeholder="'+M('O teu nome','Your name')+'" value="'+esc(myName())+'" style="max-width:200px"><input type="text" id="mkct" maxlength="800" placeholder="'+M('Escreve um comentário…','Write a comment…')+'"><button class="btn fit" id="mkcs" style="background:var(--gold)">'+M('Comentar','Comment')+'</button></div><div class="err" id="mkce"></div></div>';
   el.innerHTML=h;bk();bindPosts(el,[p]);
   var rp=null;
@@ -2008,22 +2040,29 @@ function paintPost(){
 function bk(){var b=$('#mkbk');if(b)b.onclick=function(){go('')}}
 function sendCm(p,par){
   var n=$('#mkcn').value.trim(),t=$('#mkct').value.trim(),e=$('#mkce');e.textContent='';
-  if(n.length<2){e.textContent=M('Escreve o teu nome (2 a 24 letras).','Enter your name (2–24 characters).');return}
+  var nb=nameBad(n);if(nb){e.textContent=nb;return}
   if(!t){return}
   if(repeated(t)){e.textContent=M('Comentário repetido.','Repeated comment.');return}
   if(!human())return;ls('mk-name',n);$('#mkcs').disabled=true;
   init().then(function(){
-    if(MK.ban>Date.now())throw new Error(banMsg());
-    var b=MK.db.batch(),pr=MK.db.collection('posts').doc(p.id);
-    b.set(pr.collection('comments').doc(),{a:MK.uid,n:n,t:t,ts:stamp(),p:par||null});b.update(pr,{cm:fv().increment(1)});lim(b,'c');
-    return bump(b,n).then(function(){return b.commit()}).then(function(){remember(t);acts(true);return loadPost(p.id)})
+    if(MK.ban>Date.now())throw ue(banMsg());
+    var pr=MK.db.collection('posts').doc(p.id);
+    var go2=function(retry){
+      return pr.get().then(function(d){
+        if(!d.exists)throw ue(M('A publicação já não existe.','The post no longer exists.'));
+        var cm=d.data().cm||0,b=MK.db.batch();
+        b.set(pr.collection('comments').doc('c'+(cm+1)),{a:MK.uid,n:n,t:t,ts:stamp(),p:par||null});
+        b.update(pr,{cm:fv().increment(1)});lim(b,'c');
+        return bump(b,n).then(function(){return b.commit()}).catch(function(x){if(retry&&x&&x.code==='permission-denied')return go2(false);throw x});
+      });
+    };
+    return go2(true).then(function(){remember(t);acts(true);return loadPost(p.id)});
   }).catch(function(x){var q=$('#mkce');if(q)q.textContent=errTxt(x);var s=$('#mkcs');if(s)s.disabled=false});
 }
 function delCm(p,c,adm){
-  var db=adm?FB.db:MK.db,b=db.batch(),pr=db.collection('posts').doc(p.id);
-  MK.cms.filter(function(x){return x.p===c.id&&(adm||x.a===MK.uid)}).forEach(function(r){b.delete(pr.collection('comments').doc(r.id))});
-  b.delete(pr.collection('comments').doc(c.id));b.update(pr,{cm:fv().increment(-1)});
-  b.commit().then(function(){if(adm)adminLog('delete_comment',p.id+'/'+c.id,c.a);loadPost(p.id)}).catch(function(e){toast(errTxt(e))});
+  var db=adm?FB.db:MK.db;
+  db.collection('posts').doc(p.id).collection('comments').doc(c.id).update({t:'',del:true})
+   .then(function(){if(adm)adminLog('delete_comment',p.id+'/'+c.id,c.a);loadPost(p.id)}).catch(function(e){toast(errTxt(e))});
 }
 /* ---------- minha coleção ---------- */
 function paintCol(){
@@ -2045,7 +2084,7 @@ function paintCol(){
 function paintCmp(uid){
   var el=$('#mkbody');if(!el)return;
   el.innerHTML='<div class="mkbtns"><button class="btn" id="mkbk">← '+M('Voltar','Back')+'</button></div><div class="card" id="mkcb"><div class="empty">…</div></div>';bk();
-  init().then(function(){return MK.db.collection('cols').doc(uid).get()}).then(function(d){
+  rd().then(function(){return MK.db.collection('cols').doc(uid).get()}).then(function(d){
     var me=colGet(),box=$('#mkcb');if(!box)return;
     if(!d.exists){box.innerHTML='<div class="empty">'+M('Este jogador ainda não publicou a coleção para trocas.','This player has not published a trade collection yet.')+'</div>';return}
     var o=d.data(),L1=function(a,b){return a.filter(function(i){return b.indexOf(i)>-1&&INF[i]})};
@@ -2088,7 +2127,7 @@ function paintAdmin(tab){
           +'<button class="btn fit" data-x="ok" style="min-height:30px;padding:2px 8px">'+M('Aprovar (ignorar)','Approve (dismiss)')+'</button>'+(t&&t.a?banBtn(t.a):'')+'</div></div>'}).join('');
         box.querySelectorAll('[data-r]').forEach(function(d){var id=d.getAttribute('data-r'),r=rows.filter(function(x){return x.id===id})[0];
           d.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){var x=b.getAttribute('data-x'),p;
-            if(x==='del'){p=r.tg==='comment'?db.collection('posts').doc(r.pid).collection('comments').doc(r.cid):db.collection('posts').doc(r.pid);var bt=db.batch();bt.delete(p);if(r.tg==='comment')bt.update(db.collection('posts').doc(r.pid),{cm:fv().increment(-1)});bt.update(db.collection('reports').doc(r.id),{s:'done',res:'deleted'});bt.commit().then(function(){adminLog('delete_'+r.tg,r.pid+'/'+(r.cid||''),r.tgt&&r.tgt.a);paintAdmin('rep')}).catch(fail)}
+            if(x==='del'){p=r.tg==='comment'?db.collection('posts').doc(r.pid).collection('comments').doc(r.cid):db.collection('posts').doc(r.pid);var bt=db.batch();if(r.tg==='comment')bt.update(p,{t:'',del:true});else bt.delete(p);bt.update(db.collection('reports').doc(r.id),{s:'done',res:'deleted'});bt.commit().then(function(){adminLog('delete_'+r.tg,r.pid+'/'+(r.cid||''),r.tgt&&r.tgt.a);paintAdmin('rep')}).catch(fail)}
             else if(x==='rv'){var u=r.tgt&&r.tgt.a;var bt2=db.batch();if(r.tg==='post')bt2.update(db.collection('posts').doc(r.pid),{st:'review'});if(u)bt2.set(db.collection('prof').doc(u),{rv:true},{merge:true});bt2.update(db.collection('reports').doc(r.id),{s:'done',res:'review'});bt2.commit().then(function(){adminLog('review',r.pid,u);paintAdmin('rep')}).catch(fail)}
             else db.collection('reports').doc(r.id).update({s:'done',res:'approved'}).then(function(){adminLog('dismiss',r.pid,'');paintAdmin('rep')}).catch(fail)}})});
         bindBan()})}).catch(fail);
@@ -2172,7 +2211,7 @@ window.addEventListener('hashchange',function(){if(/^#mercado/.test(location.has
 /* aviso de novidades no separador (só para quem já usou o Mercado) */
 window.mkPeek=function(){
   if(!ls('mk-vis')||(window.ST&&ST.tab==='mercado'))return;
-  init().then(function(){return MK.db.collection('posts').orderBy('ts','desc').limit(10).get()}).then(function(s){
+  rd().then(function(){return MK.db.collection('posts').orderBy('ts','desc').limit(10).get()}).then(function(s){
     var seen=+ls('mk-seen')||0,n=0;s.docs.forEach(function(d){var x=d.data();if(T(x)>seen&&x.a!==MK.uid)n++});
     window.MKNEW=n;var b=document.getElementById('mkbadge2');if(b){b.textContent=n||'';b.style.display=n?'':'none'}}).catch(function(){});
 };
