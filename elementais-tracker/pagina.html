@@ -553,7 +553,7 @@ function renderCal(list){
 function renderTabs(){
   var el=document.getElementById('tabs');
   var h='<button type="button" role="tab" class="tab'+(ST.tab==='todos'?' on':'')+'" data-t="todos">'+tr('all')+' <b>'+INFT+'</b></button>';
-  h+='<button type="button" role="tab" class="tab'+(ST.tab==='livro'?' on':'')+'" data-t="livro">'+TX[L].sb.tab+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='cal'?' on':'')+'" data-t="cal">'+(L==='en'?'Calendar':'Calendário')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='mercado'?' on':'')+'" data-t="mercado">⇄ '+(L==='en'?'Market':'Mercado')+'<span class="badgeN" id="mkbadge2" style="display:none;background:#a3361f;color:#fff;border-radius:999px;font:700 11px sans-serif;padding:1px 7px;margin-left:5px"></span></button>';
+  h+='<button type="button" role="tab" class="tab'+(ST.tab==='livro'?' on':'')+'" data-t="livro">'+TX[L].sb.tab+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='cal'?' on':'')+'" data-t="cal">'+(L==='en'?'Calendar':'Calendário')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='mercado'?' on':'')+'" data-t="mercado">⇄ '+(L==='en'?'Trade':'Troca')+'<span class="badgeN" id="mkbadge2" style="display:none;background:#a3361f;color:#fff;border-radius:999px;font:700 11px sans-serif;padding:1px 7px;margin-left:5px"></span></button>';
   el.innerHTML=h;
   var mb=document.getElementById('mbar');if(mb){if(ST.tab==='todos'){mb.innerHTML=gBar();gBind(mb,function(){renderTabs();render()})}else mb.innerHTML=''}
   el.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){ST.tab=b.getAttribute('data-t');ST.sb='';if(ST.tab!=='mercado'&&/^#mercado/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}renderTabs();render();};});
@@ -1788,7 +1788,7 @@ function stamp(){return fv().serverTimestamp()}
 function errTxt(e){if(e&&e.mk)return e.message;var c=e&&e.code||'';
   if(c==='auth/operation-not-allowed'||c==='auth/admin-restricted-operation')return M('O login anónimo não está ligado no Firebase (Authentication › Método de login › Anónimo).','Anonymous sign-in is not enabled in Firebase (Authentication › Sign-in method › Anonymous).');
   if(c==='permission-denied')return M('Não foi permitido. Pode ser a espera entre ações (30 s para publicar, 15 s para comentar), um texto inválido ou um bloqueio.','Not allowed. It may be the cooldown (30 s to post, 15 s to comment), an invalid text or a block.');
-  return M('Não foi possível ligar ao Mercado: ','Could not reach the Market: ')+String(e&&e.message||e)}
+  return M('Não foi possível ligar à Troca de Elementais: ','Could not reach Elementals Trade: ')+String(e&&e.message||e)}
 function banMsg(){return MK.ban>Date.now()?M('Estás suspenso até ','You are suspended until ')+new Date(MK.ban).toLocaleString():''}
 /* ---------- anti-spam local ---------- */
 function acts(add){var a=[];try{a=JSON.parse(ls('mk-acts')||'[]')}catch(e){}a=a.filter(function(t){return Date.now()-t<600000});if(add)a.push(Date.now());ls('mk-acts',JSON.stringify(a));return a.length}
@@ -1928,7 +1928,7 @@ function bindPosts(root,list){
 }
 function act(a,p){
   if(a==='like')like(p);else if(a==='open')go('p/'+p.id);
-  else if(a==='share'){var u=link('p/'+p.id);if(navigator.share){navigator.share({title:'Mercado de Elementais',url:u}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){toast(M('Link copiado.','Link copied.'))},function(){prompt(M('Copia o link:','Copy the link:'),u)})}else prompt(M('Copia o link:','Copy the link:'),u)}
+  else if(a==='share'){var u=link('p/'+p.id);if(navigator.share){navigator.share({title:'Troca de Elementais',url:u}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){toast(M('Link copiado.','Link copied.'))},function(){prompt(M('Copia o link:','Copy the link:'),u)})}else prompt(M('Copia o link:','Copy the link:'),u)}
   else if(a==='cmp')go('c/'+p.a);
   else if(a==='rep')report('post',p.id,'',p);
   else if(a==='edit')editPost(p);
@@ -2205,7 +2205,7 @@ function paintFeed(keep){
   if(keep)window.scrollTo(0,sc);
 }
 function shell(){
-  return '<div class="mk"><div class="mkhead"><h2>⇄ '+M('Mercado de Elementais','Elementals Market')+'</h2><div class="mkbtns">'
+  return '<div class="mk"><div class="mkhead"><h2>⇄ '+M('Troca de Elementais','Elementals Trade')+'</h2><div class="mkbtns">'
    +'<button class="btn" id="mkh1">🏠 Feed<span class="badgeN" id="mkbadge" style="display:none"></span></button><button class="btn" id="mkh2">🧩 '+M('Minha coleção','My collection')+'</button>'
    +'<button class="btn" id="mkh3">🛡 Admin</button></div></div><div id="mkbody" class="mk" style="gap:12px"></div></div>';
 }

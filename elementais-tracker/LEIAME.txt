@@ -694,3 +694,6 @@ NOVIDADES DA v1.35.1
 NOVIDADES DA v1.36.0
 - Mercado: se entraste com o Google (botão da nuvem), publicas com essa conta: o teu nome e as tuas publicações ficam iguais no PC e no telemóvel e depois de atualizar, e podes publicar quantas vezes quiseres com o mesmo nome. Sem Google continua a haver a conta anónima (que se perde se mudares de aparelho ou limpares os dados); o Mercado avisa em cada caso.
 - firestore.rules atualizado: cola de novo nas Regras do Firebase.
+
+NOVIDADES DA v1.36.1
+- A aba "Mercado de Elementais" passou a chamar-se "Troca de Elementais" (separador, título e mensagens).
