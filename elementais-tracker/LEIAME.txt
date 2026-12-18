@@ -652,3 +652,6 @@ NOVIDADES DA v1.32.10
 
 NOVIDADES DA v1.32.11
 - Removido o banner "Coleção completa" do painel Início.
+
+NOVIDADES DA v1.32.12
+- Coroas (X1 dominado) mais seguras: dados que chegam da nuvem já não apagam as coroas que tens; com o login Google ligado, a sincronização por código fica em pausa para não haver duas a mexer ao mesmo tempo.
