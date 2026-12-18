@@ -638,3 +638,6 @@ NOVIDADES DA v1.32.6
 NOVIDADES DA v1.32.7
 - Nomes e números dos 4 novos: #80 Pimento (Pepp), #81 Pompom (Chiri), #82 Nevuxo (Snowbud), #83 Bugado (Glitch).
 - A sobreposição mostra agora os nomes em português.
+
+NOVIDADES DA v1.32.8
+- Corrigido o número do cartão "Temporada 1 Infinito" (mostrava 53/21): agora mostra 53/69 e abre a tabela completa.

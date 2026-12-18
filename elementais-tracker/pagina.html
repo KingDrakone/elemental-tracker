@@ -570,7 +570,7 @@ function sbSave(o){try{localStorage.setItem(sbKey(),JSON.stringify(o))}catch(e){
 
 
 
-var SBT={inf:21,th:0,ov:162,ru:117},SBD={inf:1,ov:162,ru:117};
+var SBT={inf:69,th:0,ov:162,ru:117},SBD={inf:1,ov:162,ru:117};
 function sbN(o,k){var v=o[k];v=(typeof v==='number'&&v>=0)?v:SBD[k];return Math.min(v,SBT[k])}
 
 var RUNT=117;
@@ -617,7 +617,7 @@ function idomSet(a){INFDOWN=a.slice();try{localStorage.setItem(infdKey(),JSON.st
 function idomLocal(a){INFDOWN=a.slice();try{localStorage.setItem(infdKey(),JSON.stringify(INFDOWN))}catch(e){}}
 function iname(i){var x=INF[i];return x?cname(x.c)+' ('+TX[L].sb.it[x.t]+')':tr('elem')}
 function renderInfinite(list,fresh){renderColl(list,fresh,collCfg('inf'))}
-function collCfg(k,full){full=full===true;
+function collCfg(k,full){full=full===true||k==='inf';
   var X=TX[L].sb;
   if(k==='th')return {k:'th',D:THD,I:THIMG,S:null,T:THT,load:thLoad,save:thSave,CR:THCR,TO:[0,1,2,3],rt:X.tt,cn:function(c){return c},logo:lg('th'),alt:'Treasure Hunters',sub:X.thSub,hint:X.thHint,card:true,fn:renderTH};
   if(k==='inf')return {k:'inf',D:full?INF:INF.slice(0,21),I:INFIMG,S:null,T:full?INFT:21,load:full?infLoad:function(){return infLoad().filter(function(i){return i<21})},save:infSave,CR:full?INFCR:INFCR.slice(0,10),TO:[0,3,4,5,6,7,8,9,1,2],rt:X.it,cn:cname,logo:lg('inf'),alt:'Infinite',sub:X.infSub,hint:X.infHint,card:true,fn:renderInfinite};
@@ -879,7 +879,7 @@ function renderFull(list,fresh){
       renderFull(list);window.scrollTo(0,st);};});
 }
 function renderLivro(list){
-  var X=TX[L].sb;SBT.th=TOTAL;
+  var X=TX[L].sb;SBT.th=TOTAL;SBT.inf=INFT;
   var o=sbLoad(),n={inf:infLoad().length,th:owned.length,ov:ovLoad().length,ru:runLoad().length};
   var got=n.inf+n.th+n.ov+n.ru,all=SBT.inf+SBT.th+SBT.ov+SBT.ru;
   function pct(a,b){return b?Math.round(a/b*1000)/10:0}
