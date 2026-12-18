@@ -1800,7 +1800,7 @@ function bump(b,name){ /* nome único + atividade, tudo no mesmo lote */
   var key=name.toLowerCase(),nref=MK.db.collection('names').doc(key),pref=MK.db.collection('prof').doc(MK.uid);
   return Promise.all([nref.get(),pref.get()]).then(function(r){
     var nd=r[0],pd=r[1];
-    if(nd.exists&&nd.data().u!==MK.uid)throw ue(M('Esse nome já está a ser usado por outro jogador. Escolhe outro.','That name is already used by another player. Pick another one.'));
+    if(nd.exists&&nd.data().u!==MK.uid)throw ue(M('Esse nome já está a ser usado por outro identificador (pode ser o teu noutro aparelho ou navegador). Escolhe outro nome, ou o administrador pode libertá-lo.','That name is already used by another ID (it may be your other device or browser). Pick another name, or the admin can release it.'));
     var old=pd.exists&&pd.data().n?String(pd.data().n):'',c=pd.exists?(pd.data().c||0):0;
     if(!nd.exists)b.set(nref,{u:MK.uid});
     if(old&&old.toLowerCase()!==key)b.delete(MK.db.collection('names').doc(old.toLowerCase()));
@@ -2121,7 +2121,7 @@ function paintAdmin(tab){
     $('#mkre').onclick=function(){checkAdmin().then(function(){paintAdmin()})};
     var g=$('#mkgo');if(g)g.onclick=function(){var b=document.getElementById('clgoogle');if(b)b.click();var n=0;(function pl(){if(MK.v!=='admin'||n++>90)return;if(window.FB&&FB.user){checkAdmin().then(function(){paintAdmin()});return}setTimeout(pl,2000)})()};
     return}
-  var tabs=[['rep',M('Denúncias','Reports')],['pos',M('Publicações','Posts')],['ban',M('Bloqueios','Blocks')],['log',M('Histórico','History')],['sta',M('Estatísticas','Stats')]];
+  var tabs=[['rep',M('Denúncias','Reports')],['pos',M('Publicações','Posts')],['ban',M('Bloqueios','Blocks')],['nom',M('Nomes','Names')],['log',M('Histórico','History')],['sta',M('Estatísticas','Stats')]];
   el.innerHTML=head+'<div class="chips">'+tabs.map(function(t){return '<button class="chip'+(t[0]===tab?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div><div class="card" id="mkadm"><div class="empty">…</div></div>';bk();
   el.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){paintAdmin(c.getAttribute('data-t'))}});
   var box=$('#mkadm'),db=FB.db;
@@ -2154,6 +2154,10 @@ function paintAdmin(tab){
        +(s.docs.length?'<table>'+s.docs.map(function(d){var x=d.data();return '<tr><td>'+esc(d.id)+'</td><td>'+esc(new Date(T({ts:x.until})).toLocaleString())+'</td><td>'+esc(x.why||'')+'</td><td><button class="btn" data-u="'+esc(d.id)+'" style="min-height:28px;padding:2px 8px">'+M('Remover','Remove')+'</button></td></tr>'}).join('')+'</table>':'<div class="empty">'+M('Sem bloqueios.','No blocks.')+'</div>');
       $('#mkbg').onclick=function(){var u=$('#mkbu').value.trim();if(u)banUser(u,+$('#mkbd').value)};
       box.querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){var u=b.getAttribute('data-u');db.collection('bans').doc(u).delete().then(function(){adminLog('unban',u,u);paintAdmin('ban')}).catch(fail)}})}).catch(fail);
+  }else if(tab==='nom'){
+    db.collection('names').limit(300).get().then(function(s){
+      box.innerHTML=s.docs.length?'<div class="note">'+M('Cada nome pertence a um identificador. “Libertar” apaga a reserva: o nome pode ser usado de novo (por exemplo noutro aparelho teu).','Each name belongs to one ID. “Release” removes the claim so the name can be used again (for example on another device of yours).')+'</div><table>'+s.docs.map(function(d){var x=d.data();return '<tr><td>'+esc(d.id)+'</td><td>#'+esc(String(x.u||'').slice(0,6))+'</td><td><button class="btn" data-n="'+esc(d.id)+'" style="min-height:28px;padding:2px 8px">'+M('Libertar','Release')+'</button></td></tr>'}).join('')+'</table>':'<div class="empty">—</div>';
+      box.querySelectorAll('[data-n]').forEach(function(b){b.onclick=function(){var n=b.getAttribute('data-n');if(!confirm(M('Libertar o nome “','Release the name “')+n+'”?'))return;db.collection('names').doc(n).delete().then(function(){adminLog('release_name',n,'');paintAdmin('nom')}).catch(fail)}})}).catch(fail);
   }else if(tab==='log'){
     db.collection('logs').orderBy('ts','desc').limit(100).get().then(function(s){box.innerHTML=s.docs.length?'<table>'+s.docs.map(function(d){var x=d.data();return '<tr><td>'+esc(new Date(T(x)).toLocaleString())+'</td><td>'+esc(x.a)+'</td><td>'+esc(x.t)+'</td><td>'+esc(x.by||'')+'</td></tr>'}).join('')+'</table>':'<div class="empty">—</div>'}).catch(fail);
   }else{

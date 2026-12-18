@@ -687,3 +687,6 @@ NOVIDADES DA v1.34.3
 
 NOVIDADES DA v1.35.0
 - Depois de "Atualizar agora", aparece a janela "Reiniciar para concluir" (Depois / Reiniciar agora). "Reiniciar agora" fecha o programa e abre-o sozinho já com a versão nova; "Depois" deixa um aviso em baixo para reiniciares quando quiseres.
+
+NOVIDADES DA v1.35.1
+- Mercado: no painel Admin há uma aba "Nomes" para libertar um nome preso a outro aparelho (cada aparelho/navegador tem uma conta anónima diferente). A mensagem de nome em uso passou a explicar isto.
