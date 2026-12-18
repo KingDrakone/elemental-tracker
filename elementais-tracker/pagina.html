@@ -1233,7 +1233,7 @@ function fbLoad(){
   if(FB.loading)return FB.loading;
   var B='https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/';
   FB.loading=(window.firebase&&firebase.auth?Promise.resolve():fbScript(B+'firebase-app-compat.min.js').then(function(){return fbScript(B+'firebase-auth-compat.min.js')}).then(function(){return fbScript(B+'firebase-firestore-compat.min.js')})).then(function(){
-    var app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(FBC);
+    var app;try{app=firebase.app()}catch(e){app=firebase.initializeApp(FBC)}
     FB.auth=firebase.auth(app);FB.db=firebase.firestore(app);
     try{FB.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
     FB.auth.onAuthStateChanged(function(u){FB.user=u||null;FB.ready=true;
@@ -2101,13 +2101,26 @@ function paintCmp(uid){
 /* ---------- administração (com a conta Google) ---------- */
 function adminLog(a,t,u){try{FB.db.collection('logs').add({a:a,t:String(t),u:u||'',by:FB.user.email||FB.user.uid,ts:stamp()})}catch(e){}}
 function checkAdmin(){
-  if(!(window.FB&&FB.user&&FB.db)){MK.admin=false;return Promise.resolve(false)}
-  return FB.db.collection('reports').limit(1).get().then(function(){MK.admin=true;return true}).catch(function(){MK.admin=false;return false});
+  var w=function(){return new Promise(function(ok){var n=0;(function t(){if((window.FB&&FB.ready)||n++>30)return ok();setTimeout(t,100)})()})};
+  return (window.fbLoad?fbLoad().catch(function(){}):Promise.resolve()).then(w).then(function(){
+    MK.adminErr='';
+    if(!(window.FB&&FB.user&&FB.db)){MK.admin=false;return false}
+    return FB.db.collection('reports').limit(1).get().then(function(){MK.admin=true;return true}).catch(function(e){MK.admin=false;MK.adminErr=String(e&&e.code||e&&e.message||e);return false});
+  });
 }
 function paintAdmin(tab){
   var el=$('#mkbody');if(!el)return;tab=tab||MK.at||'rep';MK.at=tab;
   var head='<div class="mkbtns"><button class="btn" id="mkbk">← '+M('Voltar','Back')+'</button></div>';
-  if(!MK.admin){el.innerHTML=head+'<div class="card"><b>'+M('Painel de administração','Admin panel')+'</b><div class="empty">'+M('Entra com a tua conta Google (botão ☁ no topo da página) e volta aqui. Só o administrador definido nas regras do Firebase tem acesso.','Sign in with your Google account (☁ button at the top) and come back. Only the admin set in the Firebase rules has access.')+'</div><button class="btn" id="mkre">'+M('Verificar acesso','Check access')+'</button></div>';bk();$('#mkre').onclick=function(){checkAdmin().then(function(){paintAdmin()})};return}
+  if(!MK.admin){
+    var em=window.FB&&FB.user?(FB.user.email||''):'';
+    el.innerHTML=head+'<div class="card"><b>'+M('Painel de administração','Admin panel')+'</b><div class="empty">'
+     +(em?M('Entraste como ','Signed in as ')+'<b>'+esc(em)+'</b>. '+(MK.adminErr?M('Esta conta não tem acesso (confirma o e-mail do administrador e se as regras do Firebase foram publicadas). Erro: ','This account has no access (check the admin e-mail and that the Firebase rules were published). Error: ')+esc(MK.adminErr):'')
+        :M('Ainda não entraste com a conta Google. Clica em “Entrar com Google”.','You are not signed in with Google yet. Click “Sign in with Google”.'))
+     +'</div><div class="row">'+(em?'':'<button class="btn" id="mkgo" style="background:var(--gold)">G '+M('Entrar com Google','Sign in with Google')+'</button>')+'<button class="btn" id="mkre">'+M('Verificar acesso','Check access')+'</button></div></div>';
+    bk();
+    $('#mkre').onclick=function(){checkAdmin().then(function(){paintAdmin()})};
+    var g=$('#mkgo');if(g)g.onclick=function(){var b=document.getElementById('clgoogle');if(b)b.click();var n=0;(function pl(){if(MK.v!=='admin'||n++>90)return;if(window.FB&&FB.user){checkAdmin().then(function(){paintAdmin()});return}setTimeout(pl,2000)})()};
+    return}
   var tabs=[['rep',M('Denúncias','Reports')],['pos',M('Publicações','Posts')],['ban',M('Bloqueios','Blocks')],['log',M('Histórico','History')],['sta',M('Estatísticas','Stats')]];
   el.innerHTML=head+'<div class="chips">'+tabs.map(function(t){return '<button class="chip'+(t[0]===tab?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div><div class="card" id="mkadm"><div class="empty">…</div></div>';bk();
   el.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){paintAdmin(c.getAttribute('data-t'))}});

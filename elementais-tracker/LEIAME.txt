@@ -681,3 +681,6 @@ NOVIDADES DA v1.34.1
 
 NOVIDADES DA v1.34.2
 - Mercado: já podes usar o nome "King Drakone" (deixou de estar reservado). Cola de novo o firestore.rules nas Regras do Firebase.
+
+NOVIDADES DA v1.34.3
+- Mercado, painel de administração: botão "Entrar com Google", mostra com que conta entraste e porque não tens acesso. Corrigido um erro que podia impedir o login Google depois de abrires o Mercado.
