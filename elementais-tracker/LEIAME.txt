@@ -655,3 +655,6 @@ NOVIDADES DA v1.32.11
 
 NOVIDADES DA v1.32.12
 - Coroas (X1 dominado) mais seguras: dados que chegam da nuvem já não apagam as coroas que tens; com o login Google ligado, a sincronização por código fica em pausa para não haver duas a mexer ao mesmo tempo.
+
+NOVIDADES DA v1.33.0
+- Removida a sincronização por código. A nuvem é agora só "Entrar com Google": a coleção fica guardada na tua conta.
