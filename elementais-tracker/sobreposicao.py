@@ -19,7 +19,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 SAIDA = os.path.join(AQUI, "elementais.json")
 REFS = os.path.join(AQUI, "refs")
 from dados import (VN_PT, VN_EN, RN_EN, NUM, PT, CORES, RARS, INFO, TOTAL, ORDEM, nome_l as _nome_l,
-                   VN_INF_PT, VN_INF_EN, COR_INF, INF_ORDEM, TOTAL_INF, NUM_INF, INF_PT, INF_TEMP, TOTAL_TEMP)
+                   VN_INF_PT, VN_INF_EN, COR_INF, INF_ORDEM, TOTAL_INF, NUM_INF, INF_PT)
 import config
 import perfis
 FUNDO, PAINEL, TXT = "#010101", "#3d008e", "#ffffff"   # #010101 fica transparente no Windows
@@ -195,8 +195,8 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
     barra = tk.Frame(raiz, bg=PAINEL, padx=f(12), pady=f(8))
     barra.pack(anchor="w", pady=(f(8), 0))
     tk.Label(barra, text=("INFINITE" if en else "INFINITO") if inf else ("SPRITES" if en else "ELEMENTAIS"), bg=PAINEL, fg=TXT, font=("Segoe UI", f(11), "bold")).pack(side="left")
-    total = TOTAL_TEMP if inf else TOTAL                # Infinito = só os elementais da temporada (25), sem os das outras temporadas
-    ordem = sorted(i - 1 for i in INF_TEMP) if inf else ORDEM
+    total = TOTAL_INF if inf else TOTAL
+    ordem = list(range(TOTAL_INF)) if inf else ORDEM
     cont = tk.Label(barra, text="0/%d" % total, bg=PAINEL, fg="#25e2f5", font=("Segoe UI", f(15), "bold italic"))
     cont.pack(side="left", padx=(f(14), 0))
     perfil_lb = tk.Label(barra, text="", bg=PAINEL, fg="#d9ccf3", font=("Segoe UI", f(10), "bold"))
@@ -295,13 +295,8 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
             perfil_lb.configure(text="\U0001F464 " + perfis.ativo()["nome"])
         except Exception:
             pass
-        if inf:
-            ach_t = [i for i in achados if (i + 1) in INF_TEMP]
-            dom_t = [i for i in dom if (i + 1) in INF_TEMP]
-        else:
-            ach_t, dom_t = achados, dom
-        cont.configure(text="%d/%d" % (len(ach_t), total) + ("   \u265B %d" % len(dom_t) if dom_t else ""))
-        atualiza_grelha(set(ach_t), set(dom_t))
+        cont.configure(text="%d/%d" % (len(achados), total) + ("   \u265B %d" % len(dom) if dom else ""))
+        atualiza_grelha(set(achados), set(dom))
         if time.time() < estado.get("calma", 0) or (estado["n"] is not None and len(achados) - estado["n"] > 2):
             estado["n"], estado["nd"] = len(achados), len(dom)     # troca de perfil: só reajusta a base
             return

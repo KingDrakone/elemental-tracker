@@ -663,5 +663,5 @@ NOVIDADES DA v1.33.1
 - Coroas: colocar ou tirar uma coroa agora vale em todos os aparelhos (a alteração mais recente ganha) e já não volta sozinha ao reabrir.
 - Login Google: mantém-se ao atualizar o app; se a sessão se perder, tenta voltar a entrar sozinho.
 
-NOVIDADES DA v1.33.2
-- Overlay do Infinito: mostra só os 25 elementais da temporada (como no Elementário), com o contador e as coroas só desses. Já não mostra 50/61 com os das outras temporadas.
+NOVIDADES DA v1.33.3
+- Desfeita a alteração do overlay do Infinito: volta a mostrar todos os elementais da temporada (como antes).
