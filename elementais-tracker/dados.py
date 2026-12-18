@@ -50,6 +50,11 @@ INF_ORDEM += [("Aura", k) for k in (0, 3, 4, 5, 8)]
 INF_ORDEM += [("Ponto Zero", k) for k in (0, 3, 4, 5, 6, 7, 8, 9)]
 INF_ORDEM += [(n, k) for n in ("Pepp", "Chiri", "Snowbud", "Glitch") for k in (0, 1)]   # posição 61..68 = inf_62..69 (17 dez)      # posição 38..60 = inf_39..61 (Ar, Seven, Aura, Ponto Zero: chegaram a 12 dez)
 TOTAL_INF = len(INF_ORDEM)
+# elementais exclusivos da temporada (cartão do Elementário): os 10 originais + os 4 novos (só o Normal) = 25
+_TEMP_N = {"Specks", "Stitchup", "Fixem", "Burdie", "Durrry", "Maddival", "Nox", "Cammo", "Dirk", "Fin"}
+_TEMP_N2 = {"Pepp", "Chiri", "Snowbud", "Glitch"}
+INF_TEMP = {i + 1 for i, (n, k) in enumerate(INF_ORDEM) if n in _TEMP_N or (n in _TEMP_N2 and k == 0)}
+TOTAL_TEMP = len(INF_TEMP)
 
 
 INF_PT = {"Stitchup": "Médico", "Specks": "Sabichinho", "Fixem": "Mecânico", "Burdie": "Piupiu", "Durrry": "Durr",

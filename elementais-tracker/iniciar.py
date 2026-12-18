@@ -38,7 +38,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.32.9"
+VERSAO = "1.32.10"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -291,10 +291,10 @@ class Controlo:
         """Coleção completa (como no jogo): Caçadores de Tesouro + Infinito + Override + Runners."""
         try:
             ex = tracker.ler_extra() or {}
-            n = len(a) + len({i for i in tracker.ler_inf() if 1 <= i <= dados.TOTAL_INF}) + len(ex.get("ov", [])) + len(ex.get("run", []))
+            n = len(a) + len({i for i in tracker.ler_inf() if i in dados.INF_TEMP}) + len(ex.get("ov", [])) + len(ex.get("run", []))
         except Exception:
             n = len(a)
-        return {"n": n, "t": dados.TOTAL + dados.TOTAL_INF + 162 + 117}
+        return {"n": n, "t": dados.TOTAL + dados.TOTAL_TEMP + 162 + 117}
 
     def estado_web(self):
         """Tudo o que a janela do painel mostra (JSON)."""

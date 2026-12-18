@@ -645,3 +645,7 @@ NOVIDADES DA v1.32.8
 NOVIDADES DA v1.32.9
 - Painel Início: novo banner "Coleção completa" com o total de todas as temporadas (Caçadores de Tesouro, Infinito, Override e Runners), como no jogo.
 - Números corrigidos: o Infinito passou a ter 69 (o overlay antigo mostrava 50/61 — atualiza para ver 69).
+
+NOVIDADES DA v1.32.10
+- Elementário: o cartão "Temporada 1 Infinito" conta só os elementais da temporada (25), sem misturar os das outras temporadas. A tabela completa (69) continua na aba principal.
+- O banner "Coleção completa" do painel usa o mesmo total.
