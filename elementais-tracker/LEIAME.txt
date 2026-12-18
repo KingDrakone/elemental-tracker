@@ -665,3 +665,6 @@ NOVIDADES DA v1.33.1
 
 NOVIDADES DA v1.33.3
 - Desfeita a alteração do overlay do Infinito: volta a mostrar todos os elementais da temporada (como antes).
+
+NOVIDADES DA v1.33.4
+- O aviso "NOVO / FOI PARA A COLEÇÃO / X1 DOMINADO" (elemental novo que já vem com a coroa) passa a ser identificado melhor: o rastreador ignora acertos em tamanhos demasiado pequenos e dá preferência aos elementais da temporada atual.

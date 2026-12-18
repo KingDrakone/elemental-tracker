@@ -312,7 +312,7 @@ def pontuacoes(frame, refs, forcar=False):
     def cadeia_base():
         p = pontuar(meia, base, [s0 * .5 * k for k in (0.8, 0.95, 1.1)], (-20, -10, 0, 10, 20))
         top = sorted(p, key=lambda k: -p[k])[:8]
-        p.update(pontuar(zona, [r for r in refs if r[0] in top], [s0 * k for k in np.arange(0.72, 1.3, 0.08)], range(-20, 21, 5)))
+        p.update(pontuar(zona, [r for r in refs if r[0] in top], [s0 * k for k in np.arange(0.84, 1.3, 0.05)], range(-20, 21, 5)))
         return p
 
     def cadeia_extra():
@@ -320,7 +320,7 @@ def pontuacoes(frame, refs, forcar=False):
         t4 = sorted(pe, key=lambda k: -pe[k])[:4]
         pl = pontuar(zona, [r for r in extra if r[0] in t4], [s0 * k for k in (0.8, 0.9, 1.0, 1.1, 1.2)], (-20, -10, 0, 10, 20))
         t2 = sorted(pl, key=lambda k: -pl[k])[:2]
-        pl.update(pontuar(zona, [r for r in extra if r[0] in t2], [s0 * k for k in np.arange(0.72, 1.3, 0.08)], range(-20, 21, 5)))
+        pl.update(pontuar(zona, [r for r in extra if r[0] in t2], [s0 * k for k in np.arange(0.84, 1.3, 0.05)], range(-20, 21, 5)))
         return pl
 
     if not extra:
@@ -328,7 +328,7 @@ def pontuacoes(frame, refs, forcar=False):
     with ThreadPoolExecutor(2) as ex:               # as duas cadeias correm em paralelo (o OpenCV liberta o GIL)
         fb, fe = ex.submit(cadeia_base), ex.submit(cadeia_extra)
         pts = fb.result()
-        pts.update({k: v * 0.94 for k, v in fe.result().items()})     # leve penalização: não deixa as 279 referências novas roubar margem às antigas
+        pts.update({k: v * 0.90 for k, v in fe.result().items()})     # leve penalização: não deixa as 279 referências novas roubar margem às antigas
     return pts
 
 
