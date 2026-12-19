@@ -703,3 +703,6 @@ NOVIDADES DA v1.37.0
 
 NOVIDADES DA v1.37.1
 - A conta Google fica ligada no programa do PC depois de atualizar (a janela passa a guardar a sessao numa pasta propria que a atualizacao nao apaga).
+
+NOVIDADES DA v1.37.2
+- Depois de atualizar e reiniciar, ja nao fica uma janela velha aberta ao lado da nova (a janela velha fecha-se sozinha). Vale a partir da proxima atualizacao.

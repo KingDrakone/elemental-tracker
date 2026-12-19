@@ -38,7 +38,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.37.1"
+VERSAO = "1.37.2"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -350,7 +350,7 @@ class Controlo:
             "overlay": ov, "visivel": bool(self.visivel), "bloqueado": bool(c["bloqueado"]),
             "obs": ENDERECO if c["obs"] else "desativado",
             "registo": registo, "definicoes": defs, "ajuda": ajuda,
-            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar), "reiniciar": self.atualizado, "replay_prop": self.propostas(), "online": (online.ESTADO["n"] if c.get("online", True) else None), "online_on": bool(c.get("online", True)), "pendentes": self.pendentes(), "novidades": self.novidades(), "versao_vista": c.get("versao_vista", ""),
+            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar), "pid": os.getpid(), "reiniciar": self.atualizado, "replay_prop": self.propostas(), "online": (online.ESTADO["n"] if c.get("online", True) else None), "online_on": bool(c.get("online", True)), "pendentes": self.pendentes(), "novidades": self.novidades(), "versao_vista": c.get("versao_vista", ""),
             "stats": extras.estatisticas(a, en), "falta": extras.em_falta(a, en),
             "temas": ["auto", "roxo", "claro", "pascoa", "azul", "verde", "anonovo", "natal", "vermelho", "escuro", "infinito"],
         }

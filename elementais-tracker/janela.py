@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Janela do programa (sem navegador): mostra o painel numa janela própria, com o ícone do elemental.
 Usa o pywebview (Edge WebView2 no Windows). Uso: janela.py <endereço> [--fechar-tudo]"""
+import json
 import os
 import sys
 import threading
@@ -11,12 +12,20 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 TITULO = "Elementais do Fortnite"
 
 
-def tracker_vivo(base):
+def tracker_pid(base):
+    """None se o tracker não responde; senão o número do processo (muda quando o programa reinicia)."""
     try:
-        urllib.request.urlopen(base + "/painel/estado", timeout=2).close()
-        return True
+        with urllib.request.urlopen(base + "/painel/estado", timeout=2) as r:
+            try:
+                return json.loads(r.read().decode("utf8")).get("pid") or 0
+            except Exception:
+                return 0
     except Exception:
-        return False
+        return None
+
+
+def tracker_vivo(base):
+    return tracker_pid(base) is not None
 
 
 def pedir_fecho(base):
@@ -95,12 +104,22 @@ def main():
     janela = webview.create_window(TITULO, url, width=1180, height=880, min_size=(900, 600),
                                    background_color="#0f1b24")
 
+    estado = {"trocou": False}
+
     def vigiar():                       # se o tracker fechar, esta janela fecha-se também
         falhas = 0
+        pid0 = None
         while True:
             time.sleep(1.5)
-            falhas = 0 if tracker_vivo(base) else falhas + 1
-            if falhas >= 3:
+            pid = tracker_pid(base)
+            trocou = False
+            if pid:
+                if pid0 is None:
+                    pid0 = pid
+                trocou = pid != pid0          # outro programa tomou o lugar (reinício): esta janela velha fecha
+            falhas = 0 if pid is not None else falhas + 1
+            estado["trocou"] = trocou
+            if falhas >= 3 or trocou:
                 try:
                     janela.destroy()
                 except Exception:
@@ -121,7 +140,7 @@ def main():
             break
         except TypeError:
             continue
-    if fechar_tudo:                     # modo programa: fechar a janela fecha o tracker
+    if fechar_tudo and not estado["trocou"]:   # modo programa (num reinício não se fecha o programa novo): fechar a janela fecha o tracker
         pedir_fecho(base)
 
 
