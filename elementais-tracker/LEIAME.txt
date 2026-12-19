@@ -722,3 +722,6 @@ NOVIDADES DA v1.38.2
 
 NOVIDADES DA v1.38.3
 - Aba Todos: primeiro os elementais exclusivos da temporada; depois, numa caixa rosa, "De volta nesta temporada" (com os dias e horas que faltam) e os elementais que ja existiam em temporadas anteriores.
+
+NOVIDADES DA v1.38.4
+- Overlay do jogo: os 70 aparecem separados por temporada: "Temporada atual" (exclusivos) e "De volta nesta temporada" (os que voltaram).

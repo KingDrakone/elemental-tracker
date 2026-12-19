@@ -57,6 +57,7 @@ _TEMP_N = {"Specks", "Stitchup", "Fixem", "Burdie", "Durrry", "Maddival", "Nox",
 _TEMP_N2 = {"Pepp", "Chiri", "Snowbud", "Glitch"}
 INF_TEMP = {i + 1 for i, (n, k) in enumerate(INF_ORDEM) if (n in _TEMP_N and k != 10) or (n in _TEMP_N2 and k == 0)}
 TOTAL_TEMP = len(INF_TEMP)
+EXCLUSIVOS = _TEMP_N | _TEMP_N2          # criaturas novas da temporada; as outras voltaram de temporadas anteriores
 
 
 INF_PT = {"Stitchup": "Médico", "Specks": "Sabichinho", "Fixem": "Mecânico", "Burdie": "Piupiu", "Durrry": "Durr",

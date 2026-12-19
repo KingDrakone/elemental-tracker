@@ -19,7 +19,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 SAIDA = os.path.join(AQUI, "elementais.json")
 REFS = os.path.join(AQUI, "refs")
 from dados import (VN_PT, VN_EN, RN_EN, NUM, PT, CORES, RARS, INFO, TOTAL, ORDEM, nome_l as _nome_l,
-                   VN_INF_PT, VN_INF_EN, COR_INF, INF_ORDEM, TOTAL_INF, NUM_INF, INF_PT)
+                   VN_INF_PT, VN_INF_EN, COR_INF, INF_ORDEM, TOTAL_INF, NUM_INF, INF_PT, EXCLUSIVOS)
 import config
 import perfis
 FUNDO, PAINEL, TXT = "#010101", "#3d008e", "#ffffff"   # #010101 fica transparente no Windows
@@ -228,22 +228,29 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
 
     for m in modos:
         sc = secs[m]
-        bloco = tk.Frame(grelha, bg=PAINEL)
-        bloco.pack(anchor="w", pady=(0, f(6)) if len(modos) == 2 else 0)
-        if len(modos) == 2:
-            tk.Label(bloco, text=(("CURRENT SEASON" if en else "TEMPORADA ATUAL") if m else
-                                  ("BACK THIS SEASON \u2014 PREVIOUS SEASONS" if en else "DE VOLTA NESTA TEMPORADA \u2014 ANTERIORES")),
-                     bg=PAINEL, fg="#d9ccf3", font=("Segoe UI", f(9), "bold")).pack(anchor="w", pady=(0, f(3)))
-        quadro = tk.Frame(bloco, bg=PAINEL)
-        quadro.pack(anchor="w")
-        colunas = 7 if m else 9
-        for n, i in enumerate(sc["ordem"]):
-            if m:
-                sc["imgs"][i] = (mini("inf_sil_%02d.png" % (i + 1)), mini("inf_%02d.png" % (i + 1)), None)
-            else:
-                sc["imgs"][i] = (mini("sil_%02d.png" % (i + 1)), mini("%02d.png" % (i + 1)), mini("cor_%02d.png" % (i + 1)))
-            sc["casas"][i] = tk.Label(quadro, bg=PAINEL, image=sc["imgs"][i][0], bd=0)
-            sc["casas"][i].grid(row=n // colunas, column=n % colunas, padx=1, pady=1)
+        if m:                       # temporada atual: primeiro os exclusivos, depois os que voltaram de temporadas anteriores
+            excl = [i for i in sc["ordem"] if INF_ORDEM[i][0] in EXCLUSIVOS]
+            volta = [i for i in sc["ordem"] if INF_ORDEM[i][0] not in EXCLUSIVOS]
+            grupos = [(("CURRENT SEASON" if en else "TEMPORADA ATUAL"), excl, "#d9ccf3"),
+                      (("BACK THIS SEASON" if en else "DE VOLTA NESTA TEMPORADA"), volta, "#ff9bd2")]
+        else:
+            grupos = [(None, sc["ordem"], "#d9ccf3")]
+        for titulo, idx, cor_t in grupos:
+            bloco = tk.Frame(grelha, bg=PAINEL)
+            bloco.pack(anchor="w", pady=(0, f(6)))
+            if titulo and len(modos) + len(grupos) > 2:
+                tk.Label(bloco, text=titulo, bg=PAINEL, fg=cor_t,
+                         font=("Segoe UI", f(9), "bold")).pack(anchor="w", pady=(0, f(3)))
+            quadro = tk.Frame(bloco, bg=PAINEL)
+            quadro.pack(anchor="w")
+            colunas = 7 if m else 9
+            for n, i in enumerate(idx):
+                if m:
+                    sc["imgs"][i] = (mini("inf_sil_%02d.png" % (i + 1)), mini("inf_%02d.png" % (i + 1)), None)
+                else:
+                    sc["imgs"][i] = (mini("sil_%02d.png" % (i + 1)), mini("%02d.png" % (i + 1)), mini("cor_%02d.png" % (i + 1)))
+                sc["casas"][i] = tk.Label(quadro, bg=PAINEL, image=sc["imgs"][i][0], bd=0)
+                sc["casas"][i].grid(row=n // colunas, column=n % colunas, padx=1, pady=1)
 
     def atualiza_grelha(m, achados, dom=()):
         # silhueta = ainda não tens; imagem = tens; imagem com coroa = X1 dominado
