@@ -900,10 +900,7 @@ function renderLivro(list){
       '<div class="p"><span class="bar2'+(d?' done':'')+'"><i style="width:'+pct(a,T)+'%"></i></span>'+
       (s.live?'<span class="sbn'+(d?' done':'')+'">'+a+'/'+T+'</span>':'<button type="button" class="sbn ed'+(d?' done':'')+'" title="'+esc(X.edit)+'">'+a+'/'+T+'</button>')+'</div></div>';
   });
-  var prev=n.th+n.ov+n.ru,prevT=SBT.th+SBT.ov+SBT.ru,dl=Math.max(0,Math.ceil((new Date('2027-03-03T23:59:00')-new Date())/864e5));
-  h+='</div><div class="bkb"><div><b>'+(L==='en'?'Back this season':'De volta nesta temporada')+'</b><p>'+(L==='en'?'Sprites from previous seasons that you can get again':'Sprites de temporadas anteriores que você pode pegar de novo')+'</p>'+
-   '<span class="bkd">\u23F1 '+(L==='en'?'Leaving in '+dl+' days':'Saem em '+dl+' dias')+'</span></div><div class="bkn">'+prev+'/'+prevT+'</div></div>'+
-   '<div class="sbf">'+X.hint+'</div></div>';
+  h+='</div><div class="sbf">'+X.hint+'</div></div>';
   list.innerHTML=h;
   var bn=list.querySelector('.sbban');if(bn){bn.style.cursor='pointer';bn.setAttribute('role','button');bn.setAttribute('tabindex','0');bn.title=X.fullGo;var gf=function(){ST.sb='full';render();};bn.onclick=gf;bn.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();gf();}};}
   list.querySelectorAll('.sbc').forEach(function(c){
@@ -1082,10 +1079,16 @@ function tagsHtml(g,r,n){
   return '<div class="tags">'+[[nm,nm],[rn(r).toLowerCase(),rn(r)],[st,st]].map(function(x){
     return '<button type="button" class="tg" data-q="'+esc(x[0])+'">#'+esc(x[1].toLowerCase())+'</button>';}).join('')+'</div>';
 }
+var BKEX={Specks:1,Stitchup:1,Fixem:1,Burdie:1,Durrry:1,Maddival:1,Nox:1,Cammo:1,Dirk:1,Fin:1,Pepp:1,Chiri:1,Snowbud:1,Glitch:1};
+function bkBanner(){var tot=0,got=0;INF.forEach(function(x,i){if(BKEX[x.c])return;tot++;if(ihas(i))got++});
+ var dl=Math.max(0,Math.ceil((new Date('2027-03-03T23:59:00')-new Date())/864e5));
+ var d=document.createElement('div');d.className='bkb';
+ d.innerHTML='<div><b>'+(L==='en'?'Back this season':'De volta nesta temporada')+'</b><p>'+(L==='en'?'Sprites from previous seasons that you can get again':'Sprites de temporadas anteriores que você pode pegar de novo')+'</p><span class="bkd">\u23F1 '+(L==='en'?'Leaving in '+dl+' days':'Saem em '+dl+' dias')+'</span></div><div class="bkn">'+got+'/'+tot+'</div>';return d}
 function render(fresh){
   var list=document.getElementById('list');list.innerHTML='';
   var lv=ST.tab==='livro'||ST.tab==='cal'||ST.tab==='mercado';['.hero','.panel'].forEach(function(s){var e=document.querySelector(s);if(e)e.hidden=lv;});
   if(lv){if(ST.tab==='mercado'){if(window.renderMercado)renderMercado(list);return;}if(ST.tab==='cal'){renderCal(list);return;}if(ST.sb==='runners')renderRunners(list);else if(ST.sb==='override')renderOverride(list);else if(ST.sb==='infinite')renderInfinite(list);else if(ST.sb==='th')renderTH(list);else if(ST.sb==='full')renderFull(list);else renderLivro(list);return;}
+  if(ST.tab==='todos'&&!ST.q)list.appendChild(bkBanner());
   var shown=0;if(ST.ff==null)ST.ff=0;if(ST.fs==null)ST.fs=1;
   var RR=infRars();if(ST.fs===4)RR.reverse();
   RR.forEach(function(r){

@@ -713,3 +713,6 @@ NOVIDADES DA v1.37.3
 NOVIDADES DA v1.38.0
 - Overlay do jogo: agora mostra juntos os 70 elementais da temporada atual e os das temporadas anteriores (59), com a contagem total. Em Definicoes podes voltar a ver so um dos grupos.
 - Coleção (Elementario): novo cartao "De volta nesta temporada" com os elementais das temporadas anteriores que voltaram e os dias que faltam para sairem.
+
+NOVIDADES DA v1.38.1
+- O cartao "De volta nesta temporada" passou para a aba Todos (conta os elementais que ja existiam em temporadas anteriores).
