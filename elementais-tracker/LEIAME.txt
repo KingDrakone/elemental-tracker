@@ -725,3 +725,6 @@ NOVIDADES DA v1.38.3
 
 NOVIDADES DA v1.38.4
 - Overlay do jogo: os 70 aparecem separados por temporada: "Temporada atual" (exclusivos) e "De volta nesta temporada" (os que voltaram).
+
+NOVIDADES DA v1.39.0
+- Novos temas de cores na pagina (PC e telemovel), um por elemental: Agua, Fogo, Terra, Ar, Fantasma, Aura, Ponto Zero e Peeky Peely. Escolhe em Ferramentas > Tema.
