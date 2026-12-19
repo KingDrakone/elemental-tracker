@@ -150,7 +150,8 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
           bloqueado=True, ao_mover=None, temporada="infinito"):
     """Cria a janela por cima do jogo. Com `pai` (painel) é uma janela extra; sem ele é independente."""
     z = tamanho
-    inf = temporada == "infinito"
+    modos = [True, False] if temporada == "todas" else [temporada == "infinito"]   # True = Infinito (atual), False = anteriores
+    inf = modos[0]
     en = idioma == "en"
     vn = VN_EN if en else VN_PT
 
@@ -194,9 +195,12 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
     # contador
     barra = tk.Frame(raiz, bg=PAINEL, padx=f(12), pady=f(8))
     barra.pack(anchor="w", pady=(f(8), 0))
-    tk.Label(barra, text=("INFINITE" if en else "INFINITO") if inf else ("SPRITES" if en else "ELEMENTAIS"), bg=PAINEL, fg=TXT, font=("Segoe UI", f(11), "bold")).pack(side="left")
-    total = TOTAL_INF if inf else TOTAL
-    ordem = list(range(TOTAL_INF)) if inf else ORDEM
+    tk.Label(barra, text=("ELEMENTS" if en else "ELEMENTAIS") if len(modos) == 2 else (("INFINITE" if en else "INFINITO") if inf else ("SPRITES" if en else "ELEMENTAIS")), bg=PAINEL, fg=TXT, font=("Segoe UI", f(11), "bold")).pack(side="left")
+    secs = {}
+    for m in modos:
+        secs[m] = {"ordem": list(range(TOTAL_INF)) if m else ORDEM, "total": TOTAL_INF if m else TOTAL,
+                   "imgs": {}, "casas": {}, "pintura": {}, "n": None, "nd": None}
+    total = sum(x["total"] for x in secs.values())
     cont = tk.Label(barra, text="0/%d" % total, bg=PAINEL, fg="#25e2f5", font=("Segoe UI", f(15), "bold italic"))
     cont.pack(side="left", padx=(f(14), 0))
     perfil_lb = tk.Label(barra, text="", bg=PAINEL, fg="#d9ccf3", font=("Segoe UI", f(10), "bold"))
@@ -222,25 +226,36 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
         except Exception:
             return None
 
-    colunas = 7 if inf else 9
-    for n, i in enumerate(ordem):
-        if inf:
-            imgs[i] = (mini("inf_sil_%02d.png" % (i + 1)), mini("inf_%02d.png" % (i + 1)), None)
-        else:
-            imgs[i] = (mini("sil_%02d.png" % (i + 1)), mini("%02d.png" % (i + 1)), mini("cor_%02d.png" % (i + 1)))
-        casas[i] = tk.Label(grelha, bg=PAINEL, image=imgs[i][0], bd=0)
-        casas[i].grid(row=n // colunas, column=n % colunas, padx=1, pady=1)
-    pintura = {}
+    for m in modos:
+        sc = secs[m]
+        bloco = tk.Frame(grelha, bg=PAINEL)
+        bloco.pack(anchor="w", pady=(0, f(6)) if len(modos) == 2 else 0)
+        if len(modos) == 2:
+            tk.Label(bloco, text=(("CURRENT SEASON" if en else "TEMPORADA ATUAL") if m else
+                                  ("BACK THIS SEASON \u2014 PREVIOUS SEASONS" if en else "DE VOLTA NESTA TEMPORADA \u2014 ANTERIORES")),
+                     bg=PAINEL, fg="#d9ccf3", font=("Segoe UI", f(9), "bold")).pack(anchor="w", pady=(0, f(3)))
+        quadro = tk.Frame(bloco, bg=PAINEL)
+        quadro.pack(anchor="w")
+        colunas = 7 if m else 9
+        for n, i in enumerate(sc["ordem"]):
+            if m:
+                sc["imgs"][i] = (mini("inf_sil_%02d.png" % (i + 1)), mini("inf_%02d.png" % (i + 1)), None)
+            else:
+                sc["imgs"][i] = (mini("sil_%02d.png" % (i + 1)), mini("%02d.png" % (i + 1)), mini("cor_%02d.png" % (i + 1)))
+            sc["casas"][i] = tk.Label(quadro, bg=PAINEL, image=sc["imgs"][i][0], bd=0)
+            sc["casas"][i].grid(row=n // colunas, column=n % colunas, padx=1, pady=1)
 
-    def atualiza_grelha(achados, dom=()):
+    def atualiza_grelha(m, achados, dom=()):
         # silhueta = ainda não tens; imagem = tens; imagem com coroa = X1 dominado
-        for i in ordem:
+        sc = secs[m]
+        imgs, casas, pintura = sc["imgs"], sc["casas"], sc["pintura"]
+        for i in sc["ordem"]:
             est = (2 if (i in dom and imgs[i][2] is not None) else 1) if i in achados else 0
             if est != pintura.get(i, -1) and imgs[i][est] is not None:
                 casas[i].configure(image=imgs[i][est])
                 pintura[i] = est
 
-    def mostra(i):
+    def mostra(i, inf=True):
         if inf:
             n, k = INF_ORDEM[i]
             r, cor = (VN_INF_EN if en else VN_INF_PT)[k], COR_INF[k]
@@ -283,30 +298,36 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
         raiz.after(1000, ciclo)
 
     def ciclo_agora():
-        achados = ler_inf() if inf else ler()
         pid = perfis.indice()["ativo"]
         if estado.get("perfil") != pid:          # trocaste de conta: não é um elemental novo
             estado["perfil"] = pid
-            estado["n"] = None
-            estado["nd"] = None
+            for sc in secs.values():
+                sc["n"] = sc["nd"] = None
             estado["calma"] = time.time() + 3      # a troca de ficheiro pode demorar: sem cartões nem saltos
-        dom = ler_dominados("infdom" if inf else "dominated")
         try:
             perfil_lb.configure(text="\U0001F464 " + perfis.ativo()["nome"])
         except Exception:
             pass
-        cont.configure(text="%d/%d" % (len(achados), total) + ("   \u265B %d" % len(dom) if dom else ""))
-        atualiza_grelha(set(achados), set(dom))
-        if time.time() < estado.get("calma", 0) or (estado["n"] is not None and len(achados) - estado["n"] > 2):
-            estado["n"], estado["nd"] = len(achados), len(dom)     # troca de perfil: só reajusta a base
-            return
-        if estado["nd"] is not None and len(dom) > estado["nd"]:
-            mostra(dom[-1])
-            raro.configure(text=("\u265B X1 DOMINATED" if en else "\u265B X1 DOMINADO"), fg="#f6c343")
-        elif estado["n"] is not None and len(achados) > estado["n"]:
-            mostra(achados[-1])
-        estado["n"] = len(achados)
-        estado["nd"] = len(dom)
+        dados_sec = {}
+        for m in modos:
+            dados_sec[m] = (ler_inf() if m else ler(), ler_dominados("infdom" if m else "dominated"))
+        tot_a = sum(len(x[0]) for x in dados_sec.values())
+        tot_d = sum(len(x[1]) for x in dados_sec.values())
+        cont.configure(text="%d/%d" % (tot_a, total) + ("   \u265B %d" % tot_d if tot_d else ""))
+        for m in modos:
+            achados, dom = dados_sec[m]
+            sc = secs[m]
+            atualiza_grelha(m, set(achados), set(dom))
+            if time.time() < estado.get("calma", 0) or (sc["n"] is not None and len(achados) - sc["n"] > 2):
+                sc["n"], sc["nd"] = len(achados), len(dom)     # troca de perfil: só reajusta a base
+                continue
+            if sc["nd"] is not None and len(dom) > sc["nd"]:
+                mostra(dom[-1], m)
+                raro.configure(text=("\u265B X1 DOMINATED" if en else "\u265B X1 DOMINADO"), fg="#f6c343")
+            elif sc["n"] is not None and len(achados) > sc["n"]:
+                mostra(achados[-1], m)
+            sc["n"] = len(achados)
+            sc["nd"] = len(dom)
 
     ciclo()
     obj.bloquear(bloqueado)
@@ -321,7 +342,7 @@ def main():
     ap.add_argument("--opacidade", type=float, default=None, help="0.1 (quase invisível) a 1 (opaco); sem isto usa o valor escolhido na página")
     ap.add_argument("--idioma", choices=["pt", "en"], default="pt", help="pt ou en")
     ap.add_argument("--sem-grelha", action="store_true", help="só contador e cartão, sem a grelha")
-    ap.add_argument("--temporada", choices=["infinito", "tesouro"], default=None, help="infinito (21) ou tesouro (59); sem isto usa o config.json")
+    ap.add_argument("--temporada", choices=["infinito", "tesouro", "todas"], default=None, help="infinito (21) ou tesouro (59); sem isto usa o config.json")
     a = ap.parse_args()
     o = criar(None, a.x, a.y, a.tamanho, a.opacidade, a.idioma, a.sem_grelha, True, None, a.temporada or config.ler()["temporada"])
     print("Sobreposição ativa. Põe o Fortnite em 'Ecrã inteiro em janela'. (Ctrl+C para fechar)")

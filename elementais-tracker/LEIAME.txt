@@ -709,3 +709,7 @@ NOVIDADES DA v1.37.2
 
 NOVIDADES DA v1.37.3
 - Fechar a janela velha depois de atualizar ja nao fecha o programa novo.
+
+NOVIDADES DA v1.38.0
+- Overlay do jogo: agora mostra juntos os 70 elementais da temporada atual e os das temporadas anteriores (59), com a contagem total. Em Definicoes podes voltar a ver so um dos grupos.
+- Coleção (Elementario): novo cartao "De volta nesta temporada" com os elementais das temporadas anteriores que voltaram e os dias que faltam para sairem.

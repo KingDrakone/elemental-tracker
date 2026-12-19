@@ -238,6 +238,7 @@ section.rar>h2 small{font-family:var(--body);font-weight:600;font-size:.8rem;col
 .bar2 i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#10cfee,#e4fcff)}
 .done .bar2 i,.bar2.done i{background:linear-gradient(90deg,#1fe35f,#eaffee)}
 .sbn.done,.n.done{color:#62ff83!important}
+.bkb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:clamp(10px,1.6vw,22px);padding:16px 20px;border-radius:14px;background:linear-gradient(100deg,#6b2150,#7d1b57 70%,#4a1238);color:#fff}.bkb b{font:800 1.25rem var(--body)}.bkb p{margin:4px 0 10px;font-size:.9rem;opacity:.92;max-width:34ch}.bkd{display:inline-block;padding:5px 12px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);font:700 .8rem var(--body)}.bkn{font:900 italic 1.8rem var(--body);color:#25e2f5;white-space:nowrap}
 .sbgrid{display:grid;grid-template-columns:786fr 505fr 505fr 505fr;gap:clamp(8px,1.6vw,22px);align-items:start}
 .sbc{--k:1;position:relative;container-type:inline-size;aspect-ratio:505/925;border-radius:3px;overflow:hidden;background-size:100% 100%;background-repeat:no-repeat;border:1px solid rgba(255,255,255,.22);transition:transform .15s ease,border-color .15s ease;text-align:center}
 .sbc.w{aspect-ratio:786/925;--k:.642;border:2px solid rgba(255,255,255,.85)}
@@ -899,7 +900,10 @@ function renderLivro(list){
       '<div class="p"><span class="bar2'+(d?' done':'')+'"><i style="width:'+pct(a,T)+'%"></i></span>'+
       (s.live?'<span class="sbn'+(d?' done':'')+'">'+a+'/'+T+'</span>':'<button type="button" class="sbn ed'+(d?' done':'')+'" title="'+esc(X.edit)+'">'+a+'/'+T+'</button>')+'</div></div>';
   });
-  h+='</div><div class="sbf">'+X.hint+'</div></div>';
+  var prev=n.th+n.ov+n.ru,prevT=SBT.th+SBT.ov+SBT.ru,dl=Math.max(0,Math.ceil((new Date('2027-03-03T23:59:00')-new Date())/864e5));
+  h+='</div><div class="bkb"><div><b>'+(L==='en'?'Back this season':'De volta nesta temporada')+'</b><p>'+(L==='en'?'Sprites from previous seasons that you can get again':'Sprites de temporadas anteriores que você pode pegar de novo')+'</p>'+
+   '<span class="bkd">\u23F1 '+(L==='en'?'Leaving in '+dl+' days':'Saem em '+dl+' dias')+'</span></div><div class="bkn">'+prev+'/'+prevT+'</div></div>'+
+   '<div class="sbf">'+X.hint+'</div></div>';
   list.innerHTML=h;
   var bn=list.querySelector('.sbban');if(bn){bn.style.cursor='pointer';bn.setAttribute('role','button');bn.setAttribute('tabindex','0');bn.title=X.fullGo;var gf=function(){ST.sb='full';render();};bn.onclick=gf;bn.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();gf();}};}
   list.querySelectorAll('.sbc').forEach(function(c){
