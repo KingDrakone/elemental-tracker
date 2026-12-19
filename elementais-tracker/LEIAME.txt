@@ -700,3 +700,6 @@ NOVIDADES DA v1.36.1
 
 NOVIDADES DA v1.37.0
 - Acrescentado o Nox Congelado (n.º 70 do Infinito): agora são 70 elementais, como na tua tabela. O rastreador, o overlay, a página e a lista de coleção já contam 70. O cartão do Elementário continua nos 25 da temporada.
+
+NOVIDADES DA v1.37.1
+- A conta Google fica ligada no programa do PC depois de atualizar (a janela passa a guardar a sessao numa pasta propria que a atualizacao nao apaga).

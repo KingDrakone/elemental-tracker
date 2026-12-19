@@ -69,6 +69,18 @@ def decorar_janela():
         pass
 
 
+def pasta_dados():
+    """Pasta do perfil da janela (cookies e sessão Google). Fica no utilizador, não na pasta do programa."""
+    raiz = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), ".config")
+    d = os.path.join(raiz, "ElementaisFortnite", "janela")
+    try:
+        os.makedirs(d, exist_ok=True)
+    except Exception:
+        d = os.path.join(AQUI, "janela-dados")
+        os.makedirs(d, exist_ok=True)
+    return d
+
+
 def main():
     url = next((a for a in sys.argv[1:] if a.startswith("http")), "http://localhost:8765/painel")
     base = url.split("/painel")[0]
@@ -100,10 +112,15 @@ def main():
         threading.Thread(target=vigiar, daemon=True).start()
 
     ico = os.path.join(AQUI, "icone.ico")
-    try:
-        webview.start(arrancou, gui="edgechromium" if os.name == "nt" else None, icon=ico)
-    except TypeError:                   # versão do pywebview sem o parâmetro icon
-        webview.start(arrancou, gui="edgechromium" if os.name == "nt" else None)
+    gui = "edgechromium" if os.name == "nt" else None
+    dados = pasta_dados()               # perfil guardado fora da pasta do programa: sobrevive às atualizações
+    for extra in ({"icon": ico, "storage_path": dados, "private_mode": False},
+                  {"icon": ico}, {}):   # versões antigas do pywebview não aceitam todos os parâmetros
+        try:
+            webview.start(arrancou, gui=gui, **extra)
+            break
+        except TypeError:
+            continue
     if fechar_tudo:                     # modo programa: fechar a janela fecha o tracker
         pedir_fecho(base)
 
