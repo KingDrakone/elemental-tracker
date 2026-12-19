@@ -737,3 +737,6 @@ NOVIDADES DA v1.39.2
 
 NOVIDADES DA v1.39.3
 - Cada elemental encontrado tem o fundo da sua variante como no jogo (Gelatinoso, Galactico, Dourado, Metalizado, Gema, Cubo, etc.). Corrigido o nome "Congelado" do Nox.
+
+NOVIDADES DA v1.39.4
+- Novos temas "Fundo: ..." com o fundo de cada variante do jogo (Normal, Infinito, Fora do Tempo, Dourado, Gelatinoso, Galactico, Metalizado, Quack, Gema, Cubo, Congelado). Ferramentas > Tema.
