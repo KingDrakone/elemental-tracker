@@ -79,7 +79,7 @@ def fechar_tracker():
     try:
         import urllib.request
         rq = urllib.request.Request("http://127.0.0.1:%d/fechar" % PORTA_TRACKER, data=b"", method="POST",
-                                    headers={"X-Vigia": "1"})
+                                    headers={"X-Vigia": "1", "X-Fortnite": "1"})
         urllib.request.urlopen(rq, timeout=3).close()
         log("Fortnite fechado: a fechar o painel dos Elementais.")
     except Exception as e:

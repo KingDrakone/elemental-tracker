@@ -706,3 +706,6 @@ NOVIDADES DA v1.37.1
 
 NOVIDADES DA v1.37.2
 - Depois de atualizar e reiniciar, ja nao fica uma janela velha aberta ao lado da nova (a janela velha fecha-se sozinha). Vale a partir da proxima atualizacao.
+
+NOVIDADES DA v1.37.3
+- Fechar a janela velha depois de atualizar ja nao fecha o programa novo.

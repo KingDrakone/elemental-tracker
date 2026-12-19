@@ -708,7 +708,8 @@ class Servidor(BaseHTTPRequestHandler):
                 self._json({"erro": str(e)[:120]}, 502)
             return
         if rota == "/fechar":                 # pedido do vigia quando o Fortnite fecha
-            if self.headers.get("X-Vigia") == "1" and not self.headers.get("Origin"):   # um site (que envia Origin) não consegue fechar o painel
+            if self.headers.get("X-Vigia") == "1" and not self.headers.get("Origin") and (
+                    self.headers.get("X-Fortnite") == "1" or self.headers.get("X-Pid") == str(os.getpid())):   # só o vigia do Fortnite ou a janela deste mesmo programa (uma janela velha não fecha o programa novo)   # um site (que envia Origin) não consegue fechar o painel
                 ESTADO["fechar"] = True
                 self.send_response(200)
             else:

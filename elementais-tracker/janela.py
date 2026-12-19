@@ -28,9 +28,9 @@ def tracker_vivo(base):
     return tracker_pid(base) is not None
 
 
-def pedir_fecho(base):
+def pedir_fecho(base, pid=None):
     try:
-        rq = urllib.request.Request(base + "/fechar", data=b"", method="POST", headers={"X-Vigia": "1"})
+        rq = urllib.request.Request(base + "/fechar", data=b"", method="POST", headers={"X-Vigia": "1", "X-Pid": str(pid or "")})
         urllib.request.urlopen(rq, timeout=3).close()
     except Exception:
         pass
@@ -116,6 +116,7 @@ def main():
             if pid:
                 if pid0 is None:
                     pid0 = pid
+                    estado["pid"] = pid
                 trocou = pid != pid0          # outro programa tomou o lugar (reinício): esta janela velha fecha
             falhas = 0 if pid is not None else falhas + 1
             estado["trocou"] = trocou
@@ -141,7 +142,7 @@ def main():
         except TypeError:
             continue
     if fechar_tudo and not estado["trocou"]:   # modo programa (num reinício não se fecha o programa novo): fechar a janela fecha o tracker
-        pedir_fecho(base)
+        pedir_fecho(base, estado.get("pid"))
 
 
 if __name__ == "__main__":
