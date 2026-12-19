@@ -728,3 +728,6 @@ NOVIDADES DA v1.38.4
 
 NOVIDADES DA v1.39.0
 - Novos temas de cores na pagina (PC e telemovel), um por elemental: Agua, Fogo, Terra, Ar, Fantasma, Aura, Ponto Zero e Peeky Peely. Escolhe em Ferramentas > Tema.
+
+NOVIDADES DA v1.39.1
+- Temas de cores para TODOS os elementais de todas as temporadas (79). Escolhe em Ferramentas > Tema.
