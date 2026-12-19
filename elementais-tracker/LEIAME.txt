@@ -697,3 +697,6 @@ NOVIDADES DA v1.36.0
 
 NOVIDADES DA v1.36.1
 - A aba "Mercado de Elementais" passou a chamar-se "Troca de Elementais" (separador, título e mensagens).
+
+NOVIDADES DA v1.37.0
+- Acrescentado o Nox Congelado (n.º 70 do Infinito): agora são 70 elementais, como na tua tabela. O rastreador, o overlay, a página e a lista de coleção já contam 70. O cartão do Elementário continua nos 25 da temporada.

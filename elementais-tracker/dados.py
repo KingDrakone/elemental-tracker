@@ -36,9 +36,9 @@ def descricao(i, en=False):
 
 
 # ---- Temporada Infinito (Capítulo 8 Temporada 1): 38 elementais, marcados na página (o rastreador não os reconhece no ecrã)
-VN_INF_PT = ["Normal", "Infinito", "Fora do Tempo", "Dourado", "Gelatinoso", "Galáctico", "Metalizado", "Quack", "Gema", "Cubo"]
-VN_INF_EN = ["Normal", "Infinite", "Out of Time", "Golden", "Jelly", "Galactic", "Metallic", "Quack", "Gem", "Cube"]
-COR_INF = ["#9fb3d9", "#ff6fd0", "#8b6cff", "#f0b429", "#ec5aa6", "#7a4fd8", "#e9a7ff", "#a98bff", "#d7e6ee", "#7fe0c8"]
+VN_INF_PT = ["Normal", "Infinito", "Fora do Tempo", "Dourado", "Gelatinoso", "Galáctico", "Metalizado", "Quack", "Gema", "Cubo", "Congelado"]
+VN_INF_EN = ["Normal", "Infinite", "Out of Time", "Golden", "Jelly", "Galactic", "Metallic", "Quack", "Gem", "Cube", "Frozen"]
+COR_INF = ["#9fb3d9", "#ff6fd0", "#8b6cff", "#f0b429", "#ec5aa6", "#7a4fd8", "#e9a7ff", "#a98bff", "#d7e6ee", "#7fe0c8", "#7fc8ff"]
 _INF_ROWS = [("Specks", 2), ("Stitchup", 2), ("Fixem", 2), ("Burdie", 2), ("Durrry", 2), ("Maddival", 2),
              ("Nox", 3), ("Cammo", 2), ("Dirk", 2), ("Fin", 2)]
 INF_ORDEM = [(n, k) for n, q in _INF_ROWS for k in range(q)]     # posição 0..20 = ficheiros refs/inf_01..21.png
@@ -48,12 +48,14 @@ INF_ORDEM += [("Ar", k) for k in (0, 3, 4, 5, 6)]
 INF_ORDEM += [("Seven", k) for k in (0, 3, 4, 5, 6)]
 INF_ORDEM += [("Aura", k) for k in (0, 3, 4, 5, 8)]
 INF_ORDEM += [("Ponto Zero", k) for k in (0, 3, 4, 5, 6, 7, 8, 9)]
-INF_ORDEM += [(n, k) for n in ("Pepp", "Chiri", "Snowbud", "Glitch") for k in (0, 1)]   # posição 61..68 = inf_62..69 (17 dez)      # posição 38..60 = inf_39..61 (Ar, Seven, Aura, Ponto Zero: chegaram a 12 dez)
+INF_ORDEM += [(n, k) for n in ("Pepp", "Chiri", "Snowbud", "Glitch") for k in (0, 1)]
+INF_ORDEM += [("Nox", 10)]                    # posição 69 = inf_70 (Nox Congelado, 19 dez)
+# posição 61..68 = inf_62..69 (17 dez)      # posição 38..60 = inf_39..61 (Ar, Seven, Aura, Ponto Zero: chegaram a 12 dez)
 TOTAL_INF = len(INF_ORDEM)
 # elementais exclusivos da temporada (cartão do Elementário): os 10 originais + os 4 novos (só o Normal) = 25
 _TEMP_N = {"Specks", "Stitchup", "Fixem", "Burdie", "Durrry", "Maddival", "Nox", "Cammo", "Dirk", "Fin"}
 _TEMP_N2 = {"Pepp", "Chiri", "Snowbud", "Glitch"}
-INF_TEMP = {i + 1 for i, (n, k) in enumerate(INF_ORDEM) if n in _TEMP_N or (n in _TEMP_N2 and k == 0)}
+INF_TEMP = {i + 1 for i, (n, k) in enumerate(INF_ORDEM) if (n in _TEMP_N and k != 10) or (n in _TEMP_N2 and k == 0)}
 TOTAL_TEMP = len(INF_TEMP)
 
 

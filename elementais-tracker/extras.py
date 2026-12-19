@@ -132,7 +132,7 @@ def importar(tracker, d):
             if 1 <= x <= mx and x not in r:
                 r.append(x)
         return r
-    found, dom, inf, infdom = lim("found", tracker.TOTAL), lim("dominated", tracker.TOTAL), lim("inf", 69), lim("infdom", 69)
+    found, dom, inf, infdom = lim("found", tracker.TOTAL), lim("dominated", tracker.TOTAL), lim("inf", 70), lim("infdom", 70)
     extra = tracker._extra_valido(d.get("extra")) if d.get("extra") else None
     tracker.guardar(found, dom, inf, infdom, extra)
     h = []
