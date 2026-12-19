@@ -734,3 +734,6 @@ NOVIDADES DA v1.39.1
 
 NOVIDADES DA v1.39.2
 - Overlay do jogo: removidos os titulos "Temporada atual" e "De volta nesta temporada" (os elementais continuam agrupados).
+
+NOVIDADES DA v1.39.3
+- Cada elemental encontrado tem o fundo da sua variante como no jogo (Gelatinoso, Galactico, Dourado, Metalizado, Gema, Cubo, etc.). Corrigido o nome "Congelado" do Nox.
