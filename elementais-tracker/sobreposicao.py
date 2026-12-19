@@ -238,7 +238,7 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
         for titulo, idx, cor_t in grupos:
             bloco = tk.Frame(grelha, bg=PAINEL)
             bloco.pack(anchor="w", pady=(0, f(6)))
-            if titulo and len(modos) + len(grupos) > 2:
+            if False and titulo:      # títulos das secções removidos a pedido
                 tk.Label(bloco, text=titulo, bg=PAINEL, fg=cor_t,
                          font=("Segoe UI", f(9), "bold")).pack(anchor="w", pady=(0, f(3)))
             quadro = tk.Frame(bloco, bg=PAINEL)
