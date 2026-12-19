@@ -716,3 +716,6 @@ NOVIDADES DA v1.38.0
 
 NOVIDADES DA v1.38.1
 - O cartao "De volta nesta temporada" passou para a aba Todos (conta os elementais que ja existiam em temporadas anteriores).
+
+NOVIDADES DA v1.38.2
+- Overlay do jogo: removida a secao "De volta nesta temporada - anteriores"; mostra de novo so os 70 da temporada atual.

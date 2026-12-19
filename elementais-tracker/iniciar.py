@@ -38,7 +38,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.38.1"
+VERSAO = "1.38.2"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -520,7 +520,7 @@ class Controlo:
         elif chave == "estilo":
             novo = {chave: "simples" if c[chave] == "completo" else "completo"}
         elif chave == "temporada":
-            novo = {chave: {"todas": "infinito", "infinito": "tesouro"}.get(c[chave], "todas")}
+            novo = {chave: "tesouro" if c[chave] == "infinito" else "infinito"}
         elif chave == "idioma":
             novo = {chave: "en" if c[chave] == "pt" else "pt"}
         elif chave == "tamanho":
@@ -699,7 +699,7 @@ def ligado(b):
 DEF_EN = {
     "rastreio": ("Automatic tracker", "Reads the screen and saves the elemental when 'NEW - ADDED TO COLLECTION' appears."),
     "overlay_jogo": ("In-game overlay", "Window on top of Fortnite (use 'Windowed fullscreen')."),
-    "temporada": ("Overlay season", "All = the 70 current-season sprites plus the 59 returning previous-season ones. Enter cycles the options."),
+    "temporada": ("Overlay season", "Infinite shows the 70 current-season sprites; Treasure Hunters the 59 read from the screen."),
     "estilo": ("Overlay style", "Full shows the whole collection with silhouettes."),
     "tamanho": ("Overlay size", "Enter increases by 10 and wraps around."),
     "opacidade": ("Overlay opacity", "Enter raises by 10 and wraps around (10% = almost invisible)."),
@@ -808,8 +808,8 @@ class Painel:
              "Lê o ecrã e guarda o elemental quando aparece 'NOVO - FOI PARA A COLEÇÃO'."),
             ("Overlay no jogo", ligado(c["overlay_jogo"]), "overlay_jogo",
              "Janela por cima do Fortnite (usa 'Ecrã inteiro em janela')."),
-            ("Temporada dos overlays", {"infinito": "Atual: Infinito (70)", "tesouro": "Anteriores (59)"}.get(c["temporada"], "Atual + anteriores (129)"),
-             "temporada", "Atual + anteriores: tudo junto (os 70 da temporada atual e os 59 das anteriores que voltaram). Enter muda de opção."),
+            ("Temporada dos overlays", "Infinito (70)" if c["temporada"] == "infinito" else "Caçadores de Tesouro (59)",
+             "temporada", "Infinito: os 70 da temporada atual. Caçadores de Tesouro: os 59 que o rastreador reconhece no ecrã."),
             ("Estilo do overlay", "grelha e cartão" if c["estilo"] == "completo" else "só contador e cartão",
              "estilo", "Completo mostra a coleção toda com silhuetas."),
             ("Tamanho do overlay", "%d%%" % c["tamanho"], "tamanho", "Enter aumenta de 10 em 10 e volta ao início."),

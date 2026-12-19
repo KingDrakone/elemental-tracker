@@ -7,8 +7,8 @@ PADRAO = {
     "tamanho": 100,          # % do overlay do jogo
     "idioma": "pt",          # pt | en  (overlays)
     "overlay_jogo": True,
-    "temporada": "todas",    # todas (70 atuais + 59 anteriores) | infinito (70, marcados na página) | tesouro (59, reconhecidos no ecrã)
-    "temp_v2": False,        # interno: passa uma vez o overlay para "todas"
+    "temporada": "infinito",  # infinito (70, marcados na página) | tesouro (59, reconhecidos no ecrã)
+    "temp_v3": False,        # interno: passa uma vez o overlay para "infinito"
     "celular": False,        # True: a página fica acessível no celular pelo Wi-Fi de casa (http://IP-do-PC:8765/pagina)
     "replay": False,         # EXPERIMENTAL: ler o .replay quando a partida acaba
     "online": True,          # contador anónimo de pessoas online (envia um código aleatório, sem dados teus)
@@ -36,7 +36,7 @@ def _limpa(c):
     c["opacidade"] = min(1.0, max(0.1, float(c["opacidade"])))
     c["tamanho"] = int(min(200, max(50, int(c["tamanho"]))))
     c["idioma"] = c["idioma"] if c["idioma"] in ("pt", "en") else "pt"
-    c["temporada"] = c["temporada"] if c["temporada"] in ("infinito", "tesouro", "todas") else "todas"
+    c["temporada"] = c["temporada"] if c["temporada"] in ("infinito", "tesouro") else "infinito"
     c["estilo"] = c["estilo"] if c["estilo"] in ("completo", "simples") else "completo"
     c["monitor"] = max(1, int(c["monitor"]))
     c["camara"] = min(9, max(0, int(c["camara"])))
@@ -57,8 +57,8 @@ def ler():
     except Exception:
         pass
     try:
-        if not c.get("temp_v2"):         # atualização: junta a temporada atual e as anteriores no overlay (uma só vez)
-            c["temporada"] = "todas"
+        if not c.get("temp_v3"):         # atualização: o overlay volta a mostrar só a temporada atual (uma só vez)
+            c["temporada"] = "infinito"
         return _limpa(c)
     except Exception:
         return dict(PADRAO)
@@ -67,7 +67,7 @@ def ler():
 def guardar(**novos):
     c = ler()
     c.update({k: v for k, v in novos.items() if k in PADRAO})
-    c["temp_v2"] = True
+    c["temp_v3"] = True
     c = _limpa(c)
     try:
         with open(CAMINHO, "w", encoding="utf-8") as f:
