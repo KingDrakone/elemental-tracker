@@ -743,3 +743,7 @@ NOVIDADES DA v1.39.4
 
 NOVIDADES DA v1.40.0
 - Os fundos que enviaste (48 imagens diferentes) estao no programa: cada variante dos elementais usa um fundo seu e ha 48 temas "Fundo 1..48" em Ferramentas > Tema (PC e telemovel).
+
+NOVIDADES DA v1.40.1
+- Os 11 fundos novos (cristal, galaxia, ouro, matrix, etc.) agora sao os fundos das variantes de cada elemental
+- Tambem aparecem como temas (Fundo N)
