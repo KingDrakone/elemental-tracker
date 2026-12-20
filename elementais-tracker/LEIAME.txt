@@ -753,3 +753,6 @@ NOVIDADES DA v1.40.2
 
 NOVIDADES DA v1.41.0
 - 83 imagens de elementais trocadas por versoes novas e mais nitidas (mesmo desenho e mesma variante)
+
+NOVIDADES DA v1.41.1
+- Imagem do Bugado Infinito atualizada
