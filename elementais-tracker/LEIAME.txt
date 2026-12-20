@@ -747,3 +747,6 @@ NOVIDADES DA v1.40.0
 NOVIDADES DA v1.40.1
 - Os 11 fundos novos (cristal, galaxia, ouro, matrix, etc.) agora sao os fundos das variantes de cada elemental
 - Tambem aparecem como temas (Fundo N)
+
+NOVIDADES DA v1.40.2
+- Fundo do Gelatinoso igual ao do jogo (rosa, amarelo e verde com coroas)
