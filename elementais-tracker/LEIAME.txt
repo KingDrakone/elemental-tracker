@@ -765,3 +765,6 @@ NOVIDADES DA v1.41.3
 
 NOVIDADES DA v1.41.4
 - Imagem do Pompom Infinito atualizada
+
+NOVIDADES DA v1.41.5
+- Imagem do Pompom normal atualizada
