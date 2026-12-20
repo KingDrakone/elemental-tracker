@@ -756,3 +756,6 @@ NOVIDADES DA v1.41.0
 
 NOVIDADES DA v1.41.1
 - Imagem do Bugado Infinito atualizada
+
+NOVIDADES DA v1.41.2
+- Bugado Infinito adicionado ao Elementario (Infinite agora 0/11, total 26)

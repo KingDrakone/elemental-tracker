@@ -629,8 +629,8 @@ function idomSet(a){INFDOWN=a.slice();try{localStorage.setItem(infdKey(),JSON.st
 function idomLocal(a){INFDOWN=a.slice();try{localStorage.setItem(infdKey(),JSON.stringify(INFDOWN))}catch(e){}}
 function iname(i){var x=INF[i];return x?cname(x.c)+' ('+TX[L].sb.it[x.t]+')':tr('elem')}
 function renderInfinite(list,fresh){renderColl(list,fresh,collCfg('inf'))}
-var INFSN=['Specks','Stitchup','Fixem','Burdie','Durrry','Maddival','Nox','Cammo','Dirk','Fin'],INFSN2=['Pepp','Chiri','Snowbud','Glitch'],INFST=25;
-function infSeas(i){var x=INF[i];if(!x)return false;return INFSN.indexOf(x.c)>-1||(INFSN2.indexOf(x.c)>-1&&x.t===0)}
+var INFSN=['Specks','Stitchup','Fixem','Burdie','Durrry','Maddival','Nox','Cammo','Dirk','Fin'],INFSN2=['Pepp','Chiri','Snowbud','Glitch'],INFST=26;
+function infSeas(i){var x=INF[i];if(!x)return false;return INFSN.indexOf(x.c)>-1||(INFSN2.indexOf(x.c)>-1&&x.t===0)||(x.c==='Glitch'&&x.t===1)}
 function collCfg(k,full){full=full===true;
   var X=TX[L].sb;
   if(k==='th')return {k:'th',D:THD,I:THIMG,S:null,T:THT,load:thLoad,save:thSave,CR:THCR,TO:[0,1,2,3],rt:X.tt,cn:function(c){return c},logo:lg('th'),alt:'Treasure Hunters',sub:X.thSub,hint:X.thHint,card:true,fn:renderTH};
