@@ -762,3 +762,6 @@ NOVIDADES DA v1.41.2
 
 NOVIDADES DA v1.41.3
 - Imagem do Bugado normal atualizada
+
+NOVIDADES DA v1.41.4
+- Imagem do Pompom Infinito atualizada
