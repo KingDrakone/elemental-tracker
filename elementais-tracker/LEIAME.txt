@@ -771,3 +771,6 @@ NOVIDADES DA v1.41.5
 
 NOVIDADES DA v1.42.0
 - 437 imagens de elementais trocadas pelas novas (arquivo com os nomes dos elementais)
+
+NOVIDADES DA v1.42.1
+- Sobreposicao do jogo: imagens dos elementais trocadas pelas novas (Infinito e Tesouro)
