@@ -787,3 +787,7 @@ NOVIDADES DA v1.42.4
 
 NOVIDADES DA v1.43.0
 - Niveis e Recompensas, parte 1 (servidor): pasta functions/ (XP, niveis 1-500, moedas, missoes, medalhas, loja, ranking, administracao), regras novas e indices. Ver functions/LEIA-ME.txt. A pagina nova vem na proxima versao.
+
+NOVIDADES DA v1.44.0
+- Novo separador Niveis: Visao geral (perfil, barra de XP, moedas, titulos, molduras), Niveis, Missoes, Medalhas, Loja, Ranking e painel de Administracao (so para a conta do administrador). Animacao ao subir de nivel.
+- Precisa do servidor publicado (functions/LEIA-ME.txt); sem ele o separador mostra um aviso.
