@@ -1,0 +1,28 @@
+NIVEIS E RECOMPENSAS - COMO PUBLICAR O SERVIDOR (so a parte do servidor; a pagina vem na proxima entrega)
+
+O que e preciso (uma vez):
+ 1. Firebase > projeto elementais-19c92 > passar ao plano Blaze (pago conforme o uso; para este jogo fica perto de 0).
+    Sugestao: em Google Cloud > Faturacao > Orcamentos, cria um alerta de 1 euro.
+ 2. Num computador com Node 20 ou mais recente:   npm install -g firebase-tools   e depois   firebase login
+ 3. Abrir uma consola na pasta elementais-tracker (a que tem firebase.json) e correr:
+        cd functions
+        npm install
+        npm test
+        cd ..
+        firebase use elementais-19c92
+        firebase deploy --only firestore:rules,firestore:indexes,functions
+ 4. Esperar que os indices fiquem "Ativados" (Firebase > Firestore > Indices). Sem eles o ranking semanal/mensal e o historico nao carregam.
+ 5. Nao precisas de mais nada: na primeira utilizacao as funcoes criam sozinhas os catalogos (loja, missoes, medalhas, titulos, regras de XP).
+
+Funcoes publicadas (regiao europe-west1): lpAction, lpClaimMission, lpBuy, lpEquip, lpAdmin.
+
+Como testar antes de usar a sério:
+ - firebase emulators:start --only functions,firestore,auth   (precisa de Java) e liga a pagina ao emulador; ou
+ - publicar e testar com uma conta anonima nova: abrir a pagina, ver o XP subir uma so vez por dia em cada atividade.
+
+Seguranca:
+ - firestore.rules: os jogadores so LEEM os seus dados; escrever so as funcoes. As regras antigas (users, prof, posts, ...) ficaram iguais.
+ - O administrador e validado no servidor (conta Google verificada patrickmartinspecorari@gmail.com), nao no navegador.
+ - Todas as operacoes de administracao ficam em adminLogs.
+ - Limites: XP maximo por dia (dailyXpCap), vezes por dia de cada atividade, espera minima entre chamadas, recompensa de missao so uma vez por dia/semana.
+ - Limite conhecido: gostos e publicacoes podem ser forjados com muitas contas anonimas; por isso valem pouco XP e tem teto diario. O admin pode suspender contas.

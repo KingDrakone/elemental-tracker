@@ -1,0 +1,9 @@
+{
+  "indexes": [
+    { "collectionGroup": "posts", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "a", "order": "ASCENDING" }, { "fieldPath": "ts", "order": "DESCENDING" } ] },
+    { "collectionGroup": "coinTransactions", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "u", "order": "ASCENDING" }, { "fieldPath": "ts", "order": "DESCENDING" } ] },
+    { "collectionGroup": "leaderboard", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "wk", "order": "ASCENDING" }, { "fieldPath": "wxp", "order": "DESCENDING" } ] },
+    { "collectionGroup": "leaderboard", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "mk", "order": "ASCENDING" }, { "fieldPath": "mxp", "order": "DESCENDING" } ] }
+  ],
+  "fieldOverrides": []
+}

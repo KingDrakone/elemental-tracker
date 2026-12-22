@@ -1,0 +1,12 @@
+{
+  "name": "elementais-functions",
+  "private": true,
+  "description": "Servidor do sistema de Niveis e Recompensas do Elementais Fortnite",
+  "engines": { "node": "20" },
+  "main": "index.js",
+  "scripts": { "test": "node test.js" },
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.0.1"
+  }
+}

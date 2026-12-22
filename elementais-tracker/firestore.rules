@@ -208,5 +208,52 @@ service cloud.firestore {
     match /logs/{l} {
       allow read, write: if admin();
     }
+
+    // ================= NIVEIS E RECOMPENSAS =================
+    // Tudo o que vale XP, moedas, niveis ou compras so e escrito pelas Cloud Functions (que ignoram estas regras).
+    // Os jogadores so podem LER os seus dados. Nenhum cliente consegue escrever aqui.
+    match /playerProgress/{u} {
+      allow read: if (signed() && uid() == u) || admin();
+      allow write: if false;
+    }
+    match /playerWallets/{u} {
+      allow read: if (signed() && uid() == u) || admin();
+      allow write: if false;
+    }
+    match /dailyStreaks/{u} {
+      allow read: if (signed() && uid() == u) || admin();
+      allow write: if false;
+    }
+    match /coinTransactions/{t} {
+      allow read: if (signed() && resource.data.u == uid()) || admin();
+      allow write: if false;
+    }
+    match /playerInventory/{i} {
+      allow read: if (signed() && resource.data.u == uid()) || admin();
+      allow write: if false;
+    }
+    match /playerMissions/{i} {
+      allow read: if (signed() && resource.data.u == uid()) || admin();
+      allow write: if false;
+    }
+    match /playerAchievements/{i} {
+      allow read: if (signed() && resource.data.u == uid()) || admin();
+      allow write: if false;
+    }
+    // ranking publico: so nome do jogo, nivel, XP e medalhas (sem e-mail nem dados pessoais)
+    match /leaderboard/{u} {
+      allow read: if true;
+      allow write: if false;
+    }
+    // catalogos e configuracao (leitura publica; as alteracoes passam pela funcao de administracao)
+    match /rewardItems/{i}  { allow read: if true; allow write: if false; }
+    match /achievements/{i} { allow read: if true; allow write: if false; }
+    match /missions/{i}     { allow read: if true; allow write: if false; }
+    match /titles/{i}       { allow read: if true; allow write: if false; }
+    match /gameSettings/{i} { allow read: if true; allow write: if false; }
+    match /adminLogs/{l} {
+      allow read: if admin();
+      allow write: if false;
+    }
   }
 }
