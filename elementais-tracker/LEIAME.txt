@@ -774,3 +774,7 @@ NOVIDADES DA v1.42.0
 
 NOVIDADES DA v1.42.1
 - Sobreposicao do jogo: imagens dos elementais trocadas pelas novas (Infinito e Tesouro)
+
+NOVIDADES DA v1.42.2
+- Removidos da lista de temas: Fundo 1 a 60, Fundo com nome de variante e temas com nome de elemental.
+- Quem tinha um destes temas escolhido volta ao automatico.
