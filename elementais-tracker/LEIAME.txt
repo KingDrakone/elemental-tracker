@@ -778,3 +778,6 @@ NOVIDADES DA v1.42.1
 NOVIDADES DA v1.42.2
 - Removidos da lista de temas: Fundo 1 a 60, Fundo com nome de variante e temas com nome de elemental.
 - Quem tinha um destes temas escolhido volta ao automatico.
+
+NOVIDADES DA v1.42.3
+- Novo tema Surpresa: a tua imagem dos elementais como fundo da pagina, sem escurecer.
