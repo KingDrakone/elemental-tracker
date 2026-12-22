@@ -781,3 +781,6 @@ NOVIDADES DA v1.42.2
 
 NOVIDADES DA v1.42.3
 - Novo tema Surpresa: a tua imagem dos elementais como fundo da pagina, sem escurecer.
+
+NOVIDADES DA v1.42.4
+- Descricoes de Pimento, Pompom, Nevuxo e Bugado (botao i).
