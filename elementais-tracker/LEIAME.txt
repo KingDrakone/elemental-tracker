@@ -768,3 +768,6 @@ NOVIDADES DA v1.41.4
 
 NOVIDADES DA v1.41.5
 - Imagem do Pompom normal atualizada
+
+NOVIDADES DA v1.42.0
+- 437 imagens de elementais trocadas pelas novas (arquivo com os nomes dos elementais)
