@@ -791,3 +791,6 @@ NOVIDADES DA v1.43.0
 NOVIDADES DA v1.44.0
 - Novo separador Niveis: Visao geral (perfil, barra de XP, moedas, titulos, molduras), Niveis, Missoes, Medalhas, Loja, Ranking e painel de Administracao (so para a conta do administrador). Animacao ao subir de nivel.
 - Precisa do servidor publicado (functions/LEIA-ME.txt); sem ele o separador mostra um aviso.
+
+NOVIDADES DA v1.45.0
+- Niveis e Recompensas agora funciona de graca, so com regras do Firestore (sem Cloud Functions). Ver NIVEIS-LEIA-ME.txt: publicar as regras novas, criar 5 indices e carregar em Admin > Criar valores iniciais.

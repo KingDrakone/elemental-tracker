@@ -209,51 +209,195 @@ service cloud.firestore {
       allow read, write: if admin();
     }
 
-    // ================= NIVEIS E RECOMPENSAS =================
-    // Tudo o que vale XP, moedas, niveis ou compras so e escrito pelas Cloud Functions (que ignoram estas regras).
-    // Os jogadores so podem LER os seus dados. Nenhum cliente consegue escrever aqui.
+    // ================= NIVEIS E RECOMPENSAS (modo gratis: so regras do Firestore) =================
+    // Nao ha servidor proprio. Cada recompensa e um "recibo" criado uma unica vez em lpClaims (o identificador
+    // do documento impede repetir) e o progresso so pode mudar exatamente pelo valor desse recibo, que por sua
+    // vez tem de bater certo com o catalogo e com os limites diarios. O cliente nao consegue inventar XP ou moedas.
+    function lpS()    { return get(/databases/$(db)/documents/gameSettings/main).data; }
+    function lpDay()  { return math.floor(request.time.toMillis() / 86400000); }
+    function lpWeek() { return math.floor((lpDay() + 3) / 7); }
+    function lpMonth(){ return request.time.year() * 12 + request.time.month(); }
+    function lpPath(u){ return /databases/$(db)/documents/playerProgress/$(u); }
+    function lpNs(o, p) { return o.st.l == p - 1 ? o.st.c + 1 : 1; }
+    // adiciona no maximo a chave k (valor true) a um mapa; k vazio = mapa igual
+    function lpGrant(o, n, k) {
+      return k == '' ? n == o : (n.diff(o).affectedKeys().hasOnly([k]) && (k in n) && n[k] == true);
+    }
+    function lpKeys() {
+      return ['xp','bal','inn','out','d','dx','da','w','wa','wx','m','mx','st','tm','inv','eq','ach','rl','cm','lb','sx','lu','tt','c','es','ev'];
+    }
+    function lpInit() {
+      let n = request.resource.data;
+      return n.keys().hasOnly(lpKeys()) && n.keys().hasAll(lpKeys())
+        && n.xp == 0 && n.bal == 0 && n.inn == 0 && n.out == 0 && n.d == 0 && n.dx == 0 && n.da == {}
+        && n.w == 0 && n.wa == {} && n.wx == 0 && n.m == 0 && n.mx == 0 && n.st == {'l': 0, 'c': 0, 'b': 0}
+        && n.tm == {} && n.inv == {} && n.eq == {} && n.ach == {} && n.rl == {} && n.cm == {} && n.lb == {} && n.sx == {}
+        && n.lu == 0 && n.tt == 0 && n.c == '' && n.es == '' && n.ev == '';
+    }
+    // aplica UM recibo novo (criado no mesmo lote) ao progresso
+    function lpApply() {
+      let o = resource.data;
+      let n = request.resource.data;
+      let cp = /databases/$(db)/documents/lpClaims/$(n.c);
+      let cl = getAfter(cp).data;
+      let td = lpDay();
+      let wk = lpWeek();
+      let mo = lpMonth();
+      let isAct = cl.k == 'act';
+      let bd = o.d == td ? o.da : {};
+      let bw = o.w == wk ? o.wa : {};
+      let sk = isAct ? (cl.i == 'trade' ? 'trades' : (cl.i == 'open' ? 'openDays' : ((cl.i == 'update' && cl.x == 0) ? 'updateDays' : (cl.i == 'like' ? 'likes' : ''))))
+                     : ((cl.k == 'mis' && cl.x == 1) ? 'missions' : '');
+      return !exists(cp) && existsAfter(cp) && cl.u == uid() && n.c != o.c
+        && n.diff(o).affectedKeys().hasOnly(['xp','bal','inn','out','d','dx','da','w','wa','wx','m','mx','st','tm','inv','ach','rl','cm','lb','sx','lu','tt','c'])
+        && n.xp == o.xp + cl.rx
+        && n.bal == o.bal + cl.rc && n.bal >= 0
+        && n.inn == o.inn + (cl.rc > 0 ? cl.rc : 0)
+        && n.out == o.out + (cl.rc < 0 ? -cl.rc : 0)
+        && n.d == td && n.w == wk && n.m == mo
+        && n.dx == (o.d == td ? o.dx : 0) + (isAct ? cl.rx : 0)
+        && (!isAct || cl.i == 'open' || n.dx <= lpS().dailyXpCap)
+        && n.wx == (o.w == wk ? o.wx : 0) + cl.rx
+        && n.mx == (o.m == mo ? o.mx : 0) + cl.rx
+        && (isAct ? (n.da.diff(bd).affectedKeys().hasOnly([cl.i]) && n.da.get(cl.i, 0) == bd.get(cl.i, 0) + 1) : n.da == bd)
+        && (isAct ? (n.wa.diff(bw).affectedKeys().hasOnly([cl.i]) && n.wa.get(cl.i, 0) == bw.get(cl.i, 0) + 1)
+                  : ((cl.k == 'mis' && cl.x == 1) ? (n.wa.diff(bw).affectedKeys().hasOnly(['missions_done']) && n.wa.get('missions_done', 0) == bw.get('missions_done', 0) + 1)
+                                                  : n.wa == bw))
+        && ((isAct && cl.i == 'open') ? (n.st.l == td && n.st.c == lpNs(o, td) && n.st.b == (n.st.c > o.st.b ? n.st.c : o.st.b)) : n.st == o.st)
+        && lpGrant(o.tm, n.tm, cl.rt)
+        && lpGrant(o.inv, n.inv, cl.k == 'buy' ? cl.i : cl.ri)
+        && (cl.k == 'ach' ? lpGrant(o.ach, n.ach, cl.i) : n.ach == o.ach)
+        && (cl.k == 'lvl' ? lpGrant(o.rl, n.rl, cl.i) : n.rl == o.rl)
+        && (cl.k == 'mis' ? (n.cm.diff(o.cm).affectedKeys().hasOnly([cl.i]) && n.cm[cl.i] == cl.p) : n.cm == o.cm)
+        && ((isAct && cl.i == 'like') ? (n.lb.diff(o.lb).affectedKeys().hasOnly([cl.tp]) && n.lb.get(cl.tp, 0) == o.lb.get(cl.tp, 0) + 1) : n.lb == o.lb)
+        && (sk == '' ? n.sx == o.sx : (n.sx.diff(o.sx).affectedKeys().hasOnly([sk]) && n.sx.get(sk, 0) == o.sx.get(sk, 0) + 1))
+        && ((isAct && cl.i == 'update') ? n.lu == get(/databases/$(db)/documents/users/$(uid())).data.t : n.lu == o.lu)
+        && ((isAct && cl.i == 'trade') ? n.tt == get(/databases/$(db)/documents/posts/$(cl.tp)).data.ts.toMillis() : n.tt == o.tt);
+    }
+    // equipar: so itens que o jogador possui
+    function lpEquip() {
+      let o = resource.data;
+      let n = request.resource.data;
+      return n.diff(o).affectedKeys().hasOnly(['eq', 'es', 'ev'])
+        && n.es in ['title', 'avatar', 'frame', 'emblem', 'theme', 'fx']
+        && n.eq.diff(o.eq).affectedKeys().hasOnly([n.es])
+        && (n.ev == '' ? !(n.es in n.eq)
+            : (n.eq[n.es] == n.ev
+               && ((n.es == 'title' && n.ev in o.tm)
+                   || (n.ev in o.inv && get(/databases/$(db)/documents/rewardItems/$(n.ev)).data.cat == n.es))));
+    }
+    // correcao do administrador (com registo de auditoria no mesmo lote)
+    function lpAdm() {
+      let o = resource.data;
+      let n = request.resource.data;
+      return admin() && n.diff(o).affectedKeys().hasOnly(['xp', 'bal', 'inn', 'out', 'susp', 'lg'])
+        && n.xp >= 0 && n.bal >= 0 && n.bal == o.bal + (n.inn - o.inn) - (n.out - o.out)
+        && n.lg is string && existsAfter(/databases/$(db)/documents/adminLogs/$(n.lg));
+    }
+    function lpLogged() { return admin() && D().lg is string && existsAfter(/databases/$(db)/documents/adminLogs/$(D().lg)); }
+
     match /playerProgress/{u} {
       allow read: if (signed() && uid() == u) || admin();
-      allow write: if false;
+      allow create: if member() && uid() == u && lpInit();
+      allow update: if (member() && uid() == u && !resource.data.get('susp', false) && (lpApply() || lpEquip())) || lpAdm();
+      allow delete: if false;
     }
-    match /playerWallets/{u} {
-      allow read: if (signed() && uid() == u) || admin();
-      allow write: if false;
-    }
-    match /dailyStreaks/{u} {
-      allow read: if (signed() && uid() == u) || admin();
-      allow write: if false;
-    }
-    match /coinTransactions/{t} {
+
+    // recibos (criados uma so vez; o id tem de ser u_k_i_p_x)
+    match /lpClaims/{id} {
+      function P0() { return get(lpPath(uid())).data; }
+      function okAct() {
+        let c = lpS().xp[D().i];
+        let strk = D().i == 'open' ? lpS().streak.get(string(lpNs(P0(), D().p)), {}) : {};
+        return (c.get('once', false) == true
+                  ? (D().p == 0 && D().x == 0)
+                  : (D().p == lpDay() && D().x >= 0 && D().x < c.get('perDay', 1)
+                     && (D().x == 0 || exists(/databases/$(db)/documents/lpClaims/$(D().u + '_act_' + D().i + '_' + string(D().p) + '_' + string(D().x - 1))))))
+          && D().rx == c.get('xp', 0) + strk.get('xp', 0)
+          && D().rc == c.get('coins', 0) + strk.get('coins', 0)
+          && D().rt == strk.get('title', '') && D().ri == strk.get('item', '')
+          && (D().i == 'profile' ? (D().tp == '' && exists(/databases/$(db)/documents/prof/$(uid())))
+              : D().i == 'update' ? (D().tp == '' && get(/databases/$(db)/documents/users/$(uid())).data.t > P0().lu)
+              : D().i == 'trade' ? (get(/databases/$(db)/documents/posts/$(D().tp)).data.a == uid()
+                                    && get(/databases/$(db)/documents/posts/$(D().tp)).data.st == 'ok'
+                                    && get(/databases/$(db)/documents/posts/$(D().tp)).data.ts.toMillis() > P0().tt)
+              : D().i == 'like' ? (get(/databases/$(db)/documents/posts/$(D().tp)).data.a == uid()
+                                   && get(/databases/$(db)/documents/posts/$(D().tp)).data.lk > P0().lb.get(D().tp, 0)
+                                   && !exists(/databases/$(db)/documents/posts/$(D().tp)/likes/$(uid())))
+              : D().tp == '');
+      }
+      function okLvl() {
+        let r = lpS().levelRewards[D().i];
+        return int(D().i) >= 1 && int(D().i) <= 500 && D().p == 0 && D().x == 0 && D().tp == ''
+          && P0().xp >= lpS().th[int(D().i) - 1]
+          && D().rx == r.get('xp', 0) && D().rc == r.get('coins', 0) && D().rt == r.get('title', '') && D().ri == r.get('item', '');
+      }
+      function okAch() {
+        let a = get(/databases/$(db)/documents/achievements/$(D().i)).data;
+        let cn = a.cond;
+        return a.on == true && D().p == 0 && D().x == 0 && D().tp == ''
+          && (cn.type == 'level' ? P0().xp >= lpS().th[cn.value - 1]
+              : cn.type == 'streak' ? P0().st.b >= cn.value
+              : cn.type == 'stat' ? P0().sx.get(cn.stat, 0) >= cn.value : false)
+          && D().rx == a.reward.get('xp', 0) && D().rc == a.reward.get('coins', 0)
+          && D().rt == a.reward.get('title', '') && D().ri == a.reward.get('item', '');
+      }
+      function okMis() {
+        let m = get(/databases/$(db)/documents/missions/$(D().i)).data;
+        return m.on == true && D().tp == ''
+          && (m.kind == 'daily'
+              ? (D().p == lpDay() && D().x == 1 && P0().d == D().p && P0().da.get(m.ev, 0) >= m.n)
+              : (D().p == lpWeek() && D().x == 0 && P0().w == D().p && P0().wa.get(m.ev, 0) >= m.n))
+          && D().rx == m.xp && D().rc == m.coins && D().rt == '' && D().ri == '';
+      }
+      function okBuy() {
+        let it = get(/databases/$(db)/documents/rewardItems/$(D().i)).data;
+        return it.on == true && it.get('gift', false) == false && D().p == 0 && D().x == 0 && D().tp == ''
+          && it.price >= 0 && D().rc == -it.price && D().rx == 0 && P0().bal >= it.price
+          && (it.get('minLv', 0) == 0 || P0().xp >= lpS().th[it.minLv - 1])
+          && D().rt == '' && D().ri == '';
+      }
       allow read: if (signed() && resource.data.u == uid()) || admin();
-      allow write: if false;
+      allow create: if member() && !banned() && D().u == uid() && !P0().get('susp', false)
+        && D().keys().hasOnly(['u', 'k', 'i', 'p', 'x', 'rx', 'rc', 'rt', 'ri', 'tp', 'ts'])
+        && D().keys().hasAll(['u', 'k', 'i', 'p', 'x', 'rx', 'rc', 'rt', 'ri', 'tp', 'ts'])
+        && D().ts == request.time
+        && id == D().u + '_' + D().k + '_' + D().i + '_' + string(D().p) + '_' + string(D().x)
+        && (D().k == 'act' ? okAct() : D().k == 'lvl' ? okLvl() : D().k == 'ach' ? okAch()
+            : D().k == 'mis' ? okMis() : D().k == 'buy' ? okBuy() : false);
+      allow update, delete: if false;
     }
-    match /playerInventory/{i} {
-      allow read: if (signed() && resource.data.u == uid()) || admin();
-      allow write: if false;
-    }
-    match /playerMissions/{i} {
-      allow read: if (signed() && resource.data.u == uid()) || admin();
-      allow write: if false;
-    }
-    match /playerAchievements/{i} {
-      allow read: if (signed() && resource.data.u == uid()) || admin();
-      allow write: if false;
-    }
-    // ranking publico: so nome do jogo, nivel, XP e medalhas (sem e-mail nem dados pessoais)
+
+    // ranking publico (so nome, nivel, XP e medalhas; copiado do progresso e verificado)
     match /leaderboard/{u} {
+      function lbOk() {
+        let p = getAfter(lpPath(u)).data;
+        let n = request.resource.data;
+        let th = lpS().th;
+        return n.keys().hasOnly(['n', 'lv', 'xp', 'med', 'av', 'fr', 'ti', 'wk', 'wxp', 'mk', 'mxp', 'ts'])
+          && n.ts == request.time
+          && n.xp == p.xp && n.wk == p.w && n.wxp == p.wx && n.mk == p.m && n.mxp == p.mx
+          && n.med == p.ach.size()
+          && n.av == p.eq.get('avatar', '') && n.fr == p.eq.get('frame', '') && n.ti == p.eq.get('title', '')
+          && n.lv >= 1 && n.lv <= 500 && th[n.lv - 1] <= n.xp && (n.lv == 500 || th[n.lv] > n.xp)
+          && n.n is string && n.n.size() <= 30
+          && (exists(/databases/$(db)/documents/prof/$(u)) ? n.n == get(/databases/$(db)/documents/prof/$(u)).data.n : n.n == 'Jogador');
+      }
       allow read: if true;
-      allow write: if false;
+      allow create, update: if member() && uid() == u && !getAfter(lpPath(u)).data.get('susp', false) && lbOk();
+      allow delete: if admin();
     }
-    // catalogos e configuracao (leitura publica; as alteracoes passam pela funcao de administracao)
-    match /rewardItems/{i}  { allow read: if true; allow write: if false; }
-    match /achievements/{i} { allow read: if true; allow write: if false; }
-    match /missions/{i}     { allow read: if true; allow write: if false; }
-    match /titles/{i}       { allow read: if true; allow write: if false; }
-    match /gameSettings/{i} { allow read: if true; allow write: if false; }
+
+    // catalogos e configuracao: leitura publica; so o administrador escreve, sempre com registo de auditoria
+    match /rewardItems/{i}  { allow read: if true; allow create, update: if lpLogged(); allow delete: if false; }
+    match /achievements/{i} { allow read: if true; allow create, update: if lpLogged(); allow delete: if false; }
+    match /missions/{i}     { allow read: if true; allow create, update: if lpLogged(); allow delete: if false; }
+    match /titles/{i}       { allow read: if true; allow create, update: if lpLogged(); allow delete: if false; }
+    match /gameSettings/{i} { allow read: if true; allow create, update: if lpLogged(); allow delete: if false; }
     match /adminLogs/{l} {
       allow read: if admin();
-      allow write: if false;
+      allow create: if admin() && D().by == request.auth.token.email && D().ts == request.time;
+      allow update, delete: if false;
     }
   }
 }

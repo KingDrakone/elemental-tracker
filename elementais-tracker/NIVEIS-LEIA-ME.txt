@@ -1,0 +1,35 @@
+NIVEIS E RECOMPENSAS - COMO LIGAR (modo gratis, sem Cloud Functions, sem cartao)
+
+Tudo funciona so com as regras do Firestore. Passos (uma vez):
+
+1. Regras. Firebase > Firestore Database > Regras: apaga o que la esta, cola TODO o ficheiro firestore.rules desta pasta e carrega em Publicar.
+   (As regras antigas da Troca e da sincronizacao Google continuam iguais; so foram acrescentadas as de Niveis no fim.)
+   Se o Firebase mostrar um erro de sintaxe, copia a mensagem e envia-a: nao altera nada ate publicares com sucesso.
+
+2. Login. Authentication > Metodo de login: Anonimo e Google ligados (ja deves ter, por causa da Troca).
+
+3. Indices. Firestore Database > Indices > Compostos > Adicionar (colecao, campos, ordem; ambito: Colecao):
+     posts        a (Ascendente)    ts (Descendente)
+     lpClaims     u (Ascendente)    ts (Descendente)
+     leaderboard  wk (Ascendente)   wxp (Descendente)
+     leaderboard  mk (Ascendente)   mxp (Descendente)
+     leaderboard  lv (Descendente)  xp (Descendente)
+   Se faltar algum, a pagina mostra um aviso e o Firebase (consola do navegador) da um link que cria o indice com um clique.
+
+4. Valores iniciais. Abre a pagina, entra com a conta Google do administrador (patrickmartinspecorari@gmail.com),
+   vai a Niveis > Admin e carrega em "Criar valores iniciais" (cria regras de XP, loja, missoes, medalhas e titulos).
+   Depois ja podes editar tudo ali mesmo.
+
+Como funciona a seguranca (sem servidor):
+ - Cada recompensa e um "recibo" na colecao lpClaims. O nome do recibo inclui jogador, tipo, item, dia e numero, por isso so se pode criar UMA vez.
+ - As regras so deixam o progresso (XP, moedas, titulos, itens) mudar exatamente pelo valor do recibo, e o recibo so e aceite se
+   bater certo com o catalogo, com os limites do dia e com as condicoes (ex.: troca = existe uma publicacao tua nova; nivel = tens XP suficiente).
+ - Compras: o preco e o saldo sao verificados pelas regras; nao ha compras repetidas nem com saldo insuficiente.
+ - Administrador: validado pelo Firebase (conta Google verificada com o teu e-mail). Cada alteracao de administrador cria uma linha em adminLogs.
+
+Limites (por nao haver servidor):
+ - Os dias e semanas contam-se em UTC (meia-noite UTC = 00h00 em Lisboa no inverno, 01h00 no verao).
+ - Gostos e publicacoes da Troca podem ser forjados com muitas contas anonimas; valem pouco e tem teto diario. O administrador pode suspender contas.
+ - Nao testei as regras no Firebase de verdade (aqui nao ha emulador). Se alguma acao der "permission-denied", diz-me qual e eu corrijo.
+
+A pasta functions/ e uma alternativa paga (plano Blaze) que nao e usada agora.

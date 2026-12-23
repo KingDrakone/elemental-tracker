@@ -1,0 +1,259 @@
+rules_version = '2';
+// REGRAS DO FIRESTORE - Elementais (sincronizacao Google + Mercado de Elementais)
+// Cola tudo isto em: Firebase > Firestore Database > Regras > Publicar.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signed() { return request.auth != null; }
+    // quem escreve no Mercado: conta anónima ou conta Google (esta mantém o nome e as publicações em todos os aparelhos)
+    function member() { return signed() && request.auth.token.firebase.sign_in_provider in ['anonymous', 'google.com']; }
+    function uid()    { return request.auth.uid; }
+    function D()      { return request.resource.data; }
+    function admin() {
+      return signed() && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'patrickmartinspecorari@gmail.com';
+    }
+    function banned() {
+      return exists(/databases/$(db)/documents/bans/$(uid()))
+        && get(/databases/$(db)/documents/bans/$(uid())).data.until > request.time;
+    }
+    // espera entre acoes: o lote tem de escrever limits/{uid}.f = agora e a acao anterior tem de ser mais antiga que s segundos
+    function lim(f, s) {
+      let p = /databases/$(db)/documents/limits/$(uid());
+      return getAfter(p).data[f] == request.time
+        && (!exists(p) || !(f in get(p).data) || request.time > get(p).data[f] + duration.value(s, 's'));
+    }
+    function acted() {
+      let l = getAfter(/databases/$(db)/documents/limits/$(uid())).data;
+      return ('p' in l && l.p == request.time) || ('c' in l && l.c == request.time) || ('e' in l && l.e == request.time);
+    }
+    function nameFmt(n) {
+      return n is string && n.size() >= 2 && n.size() <= 24
+        && n.matches('[A-Za-z0-9À-ÖØ-öø-ÿ]([A-Za-z0-9À-ÖØ-öø-ÿ _.-]*[A-Za-z0-9À-ÖØ-öø-ÿ])?')
+        && !n.lower().matches('.*(admin|moderador|staff|suporte|epic *games|fortnite).*');
+    }
+    function nameOwned(n) {
+      return getAfter(/databases/$(db)/documents/names/$(n.lower())).data.u == uid();
+    }
+    function typeOk(k) { return k in ['n', 'p', 't', 'c', 'a']; }
+    function IDX() {
+      return [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127];
+    }
+
+    // ---- sincronizacao da colecao pessoal (mantida) ----
+    match /users/{u} {
+      function ok() {
+        return signed() && uid() == u
+          && request.resource.data.keys().hasOnly(['d', 't'])
+          && request.resource.data.d is string && request.resource.data.d.size() < 200000
+          && request.resource.data.t is number;
+      }
+      allow read: if signed() && uid() == u;
+      allow create, update: if ok();
+      allow delete: if signed() && uid() == u;
+    }
+
+    // ---- nomes: um nome so pode ser usado por um identificador ----
+    match /names/{n} {
+      allow read: if true;
+      allow create: if member() && !banned() && D().keys().hasOnly(['u']) && D().u == uid()
+        && n == n.lower() && nameFmt(n)
+        && getAfter(/databases/$(db)/documents/prof/$(uid())).data.n.lower() == n
+        && (!exists(/databases/$(db)/documents/prof/$(uid()))
+            || get(/databases/$(db)/documents/prof/$(uid())).data.n.lower() == n
+            || !existsAfter(/databases/$(db)/documents/names/$(get(/databases/$(db)/documents/prof/$(uid())).data.n.lower())));
+      allow delete: if (member() && resource.data.u == uid()) || admin();
+    }
+
+    // ---- perfil: c = atividade, v = verificado e rv = em analise (so o admin) ----
+    match /prof/{u} {
+      allow read: if true;
+      allow create: if member() && uid() == u && D().keys().hasOnly(['n', 'c'])
+        && D().c == 1 && nameFmt(D().n) && nameOwned(D().n) && acted();
+      allow update: if (member() && uid() == u
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'c'])
+          && nameFmt(D().n) && nameOwned(D().n)
+          && D().c >= resource.data.c && D().c <= resource.data.c + 1
+          && (D().c == resource.data.c || acted()))
+        || (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v', 'rv']));
+    }
+
+    // ---- esperas entre acoes: o proprio documento impoe o intervalo ----
+    match /limits/{u} {
+      function chk(f, s) {
+        return !(f in request.resource.data)
+          || (resource != null && f in resource.data && request.resource.data[f] == resource.data[f])
+          || (request.resource.data[f] == request.time
+              && (resource == null || !(f in resource.data)
+                  || request.time > resource.data[f] + duration.value(s, 's')));
+      }
+      allow read: if member() && uid() == u;
+      allow create, update: if member() && uid() == u
+        && request.resource.data.keys().hasOnly(['p', 'c', 'r', 'e'])
+        && chk('p', 30) && chk('c', 15) && chk('r', 20) && chk('e', 5);
+    }
+
+    // ---- publicacoes ----
+    match /posts/{pid} {
+      function post() { return /databases/$(db)/documents/posts/$(pid); }
+      function likePath() { return /databases/$(db)/documents/posts/$(pid)/likes/$(uid()); }
+      function postOk(d) {
+        return d.keys().hasOnly(['a', 'n', 't', 'k', 'ts', 'lk', 'cm', 'img', 'st', 'ed'])
+          && d.a is string && nameFmt(d.n) && d.t is string && d.t.size() <= 2000
+          && (d.t.size() >= 1 || d.img == true) && typeOk(d.k) && d.img is bool;
+      }
+      allow read: if true;
+      allow create: if member() && !banned() && D().a == uid() && postOk(D()) && nameOwned(D().n)
+        && D().ts == request.time && D().lk == 0 && D().cm == 0 && D().st == 'ok'
+        && (D().img == false
+            || (existsAfter(/databases/$(db)/documents/images/$(pid))
+                && getAfter(/databases/$(db)/documents/images/$(pid)).data.a == uid()))
+        && lim('p', 30);
+      allow update: if admin() || (member() && !banned() && (
+        // o dono edita o proprio texto
+        (resource.data.a == uid() && postOk(D()) && nameOwned(D().n)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'k', 'n', 'ed'])
+          && D().ed == request.time && lim('e', 5))
+        // gosto: contador +1/-1 com o documento do gosto no mesmo lote
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lk'])
+            && ((D().lk == resource.data.lk + 1 && !exists(likePath()) && existsAfter(likePath()))
+                || (D().lk == resource.data.lk - 1 && exists(likePath()) && !existsAfter(likePath()))))
+        // comentario: contador +1 so com o comentario numero cm+1 criado no mesmo lote
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cm'])
+            && D().cm == resource.data.cm + 1
+            && !exists(/databases/$(db)/documents/posts/$(pid)/comments/$('c' + string(D().cm)))
+            && existsAfter(/databases/$(db)/documents/posts/$(pid)/comments/$('c' + string(D().cm)))
+            && lim('c', 15))
+      ));
+      allow delete: if admin() || (member() && resource.data.a == uid());
+
+      match /likes/{l} {
+        allow read: if true;
+        allow create: if member() && !banned() && uid() == l && exists(post())
+          && D().keys().hasOnly(['ts']) && D().ts == request.time
+          && getAfter(post()).data.lk == get(post()).data.lk + 1;
+        allow delete: if admin() || (member() && uid() == l
+          && getAfter(post()).data.lk == get(post()).data.lk - 1);
+      }
+
+      match /comments/{c} {
+        function par(p) { return /databases/$(db)/documents/posts/$(pid)/comments/$(p); }
+        allow read: if true;
+        allow create: if member() && !banned() && exists(post()) && D().a == uid()
+          && D().keys().hasOnly(['a', 'n', 't', 'ts', 'p'])
+          && nameFmt(D().n) && nameOwned(D().n)
+          && D().t is string && D().t.size() >= 1 && D().t.size() <= 800
+          && D().ts == request.time
+          && c == 'c' + string(getAfter(post()).data.cm)
+          && (D().p == null
+              || (D().p is string && D().p.matches('c[0-9]+') && exists(par(D().p)) && get(par(D().p)).data.p == null))
+          && lim('c', 15);
+        // o autor "elimina" deixando um marcador; o administrador tambem
+        allow update: if (member() && resource.data.a == uid()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'del'])
+            && D().del == true && D().t == '')
+          || (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'del']));
+        allow delete: if admin();
+      }
+    }
+
+    // ---- imagens: imutaveis, ligadas a publicacao criada no mesmo lote ----
+    match /images/{pid} {
+      allow read: if true;
+      allow create: if member() && !banned() && D().keys().hasOnly(['a', 'd']) && D().a == uid()
+        && D().d is string && D().d.size() < 420000
+        && D().d.matches('data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+')
+        && !exists(/databases/$(db)/documents/posts/$(pid))
+        && existsAfter(/databases/$(db)/documents/posts/$(pid))
+        && getAfter(/databases/$(db)/documents/posts/$(pid)).data.a == uid()
+        && getAfter(/databases/$(db)/documents/posts/$(pid)).data.img == true;
+      allow delete: if admin() || (member() && resource.data.a == uid());
+    }
+
+    // ---- colecao publica para trocas: h = tenho, w = procuro ----
+    match /cols/{u} {
+      function lst(l) {
+        return l is list && l.size() <= 128 && l.toSet().size() == l.size() && l.hasOnly(IDX());
+      }
+      allow read: if true;
+      allow create, update: if member() && uid() == u && !banned()
+        && D().keys().hasOnly(['n', 'h', 'w', 'ts'])
+        && nameFmt(D().n) && nameOwned(D().n)
+        && lst(D().h) && lst(D().w)
+        && D().h.toSet().intersection(D().w.toSet()).size() == 0
+        && D().ts == request.time && acted();
+      allow delete: if admin() || (member() && uid() == u);
+    }
+
+    // ---- denuncias: uma por jogador e alvo ----
+    match /reports/{r} {
+      allow create: if member() && !banned()
+        && D().keys().hasOnly(['tg', 'pid', 'cid', 'by', 'r', 'x', 'ts', 's'])
+        && D().tg in ['post', 'comment'] && D().by == uid()
+        && D().pid is string && D().pid.size() >= 1 && D().pid.size() <= 40
+        && D().cid is string && D().cid.size() <= 12 && (D().tg == 'post' || D().cid.matches('c[0-9]+'))
+        && exists(/databases/$(db)/documents/posts/$(D().pid))
+        && r == uid() + '_' + D().pid + '_' + D().cid
+        && D().r in ['falsa', 'spam', 'imagem', 'burla', 'abuso', 'ofensivo']
+        && D().x is string && D().x.size() <= 300
+        && D().s == 'open' && D().ts == request.time && lim('r', 20);
+      allow read, update, delete: if admin();
+    }
+
+    match /bans/{u} {
+      allow read: if admin() || (member() && uid() == u);
+      allow write: if admin();
+    }
+    match /logs/{l} {
+      allow read, write: if admin();
+    }
+
+    // ================= NIVEIS E RECOMPENSAS =================
+    // Tudo o que vale XP, moedas, niveis ou compras so e escrito pelas Cloud Functions (que ignoram estas regras).
+    // Os jogadores so podem LER os seus dados. Nenhum cliente consegue escrever aqui.
+    match /playerProgress/{u} {
+      allow read: if (signed() && uid() == u) || admin();
+      allow write: if false;
+    }
+    match /playerWallets/{u} {
+      allow read: if (signed() && uid() == u) || admin();
+      allow write: if false;
+    }
+    match /dailyStreaks/{u} {
+      allow read: if (signed() && uid() == u) || admin();
+      allow write: if false;
+    }
+    match /coinTransactions/{t} {
+      allow read: if (signed() && resource.data.u == uid()) || admin();
+      allow write: if false;
+    }
+    match /playerInventory/{i} {
+      allow read: if (signed() && resource.data.u == uid()) || admin();
+      allow write: if false;
+    }
+    match /playerMissions/{i} {
+      allow read: if (signed() && resource.data.u == uid()) || admin();
+      allow write: if false;
+    }
+    match /playerAchievements/{i} {
+      allow read: if (signed() && resource.data.u == uid()) || admin();
+      allow write: if false;
+    }
+    // ranking publico: so nome do jogo, nivel, XP e medalhas (sem e-mail nem dados pessoais)
+    match /leaderboard/{u} {
+      allow read: if true;
+      allow write: if false;
+    }
+    // catalogos e configuracao (leitura publica; as alteracoes passam pela funcao de administracao)
+    match /rewardItems/{i}  { allow read: if true; allow write: if false; }
+    match /achievements/{i} { allow read: if true; allow write: if false; }
+    match /missions/{i}     { allow read: if true; allow write: if false; }
+    match /titles/{i}       { allow read: if true; allow write: if false; }
+    match /gameSettings/{i} { allow read: if true; allow write: if false; }
+    match /adminLogs/{l} {
+      allow read: if admin();
+      allow write: if false;
+    }
+  }
+}

@@ -2325,47 +2325,104 @@ window.mkPeek=function(){
 if(/^#mercado/.test(location.hash)){ST.tab='mercado';renderTabs();render()}else setTimeout(window.mkPeek,2500);
 })();
 </script>
-<script>/* ===== Níveis e Recompensas (Elementais Fortnite) =====
-   O servidor (Cloud Functions) decide XP, moedas, niveis e compras. Aqui so se pede e se mostra. */
+<script>/* ===== Níveis e Recompensas (Elementais Fortnite) - modo grátis: só regras do Firestore =====
+   Cada recompensa e um "recibo" (lpClaims) que as regras do Firestore validam contra o catalogo e os limites.
+   O cliente nao consegue inventar XP, moedas ou compras. Dias/semanas contam-se em UTC (igual as regras). */
 (function(){
-var ADMIN_EMAIL='patrickmartinspecorari@gmail.com',REG='europe-west1';
-var LP={v:'ov',sh:'all',lbf:'all',at:'sets',cat:null,P:null,W:null,tx:[],name:'',err:'',ready:null,lb:null,boot:null,busy:false,cc:'rewardItems'};
+var ADMIN_EMAIL='patrickmartinspecorari@gmail.com',DAY=86400000;
+var LP={v:'ov',sh:'all',lbf:'all',at:'sets',cat:null,R:null,P:null,W:null,tx:[],name:'',err:'',ready:null,lb:null,boot:null,cc:'rewardItems',busy:false,pl:null,lg:null};
 var RC={comum:'#9aa3b2',incomum:'#4cd964',raro:'#3fa9ff',epico:'#b46cff',lendario:'#ffb02e',mitico:'#ff4fd8'};
 var RN={comum:['Comum','Common'],incomum:['Incomum','Uncommon'],raro:['Raro','Rare'],epico:['Épico','Epic'],lendario:['Lendário','Legendary'],mitico:['Mítico','Mythic']};
 var CATN={avatar:['Avatares','Avatars'],frame:['Molduras','Frames'],title:['Títulos','Titles'],medal:['Medalhas','Medals'],emblem:['Emblemas','Emblems'],theme:['Temas','Themes'],fx:['Efeitos','Effects']};
+/* valores iniciais (o administrador cria-os uma vez em Admin > Criar valores iniciais e depois pode editar) */
+var DEF={
+ settings:{maxLevel:500,curve:{base:30,lin:3,quad:0.01,over:{}},dailyXpCap:400,
+  xp:{first_open:{xp:50,coins:20,once:true},profile:{xp:40,coins:10,once:true},open:{xp:10,coins:2,perDay:1},view:{xp:5,coins:0,perDay:3},update:{xp:8,coins:0,perDay:3},trade:{xp:25,coins:5,perDay:2},like:{xp:3,coins:0,perDay:10}},
+  streak:{1:{coins:5,xp:10},3:{coins:30},7:{coins:70,xp:100},14:{coins:150,xp:150},30:{coins:300,xp:300,title:'persistente'}},
+  levelRewards:{1:{title:'iniciante'},5:{coins:100},10:{title:'explorador'},20:{coins:150,item:'emb_estrela'},30:{coins:250},50:{title:'veterano'},75:{coins:400,item:'emb_elite'},100:{title:'lendario',coins:500},150:{coins:800,item:'fx_brilho'},200:{coins:1000,item:'emb_epico'},300:{title:'mestre',coins:1500},400:{coins:2500,item:'fx_lendario'},500:{title:'supremo',coins:5000,item:'emb_supremo'}}},
+ titles:{iniciante:{name:'Iniciante',rarity:'comum',on:true},explorador:{name:'Explorador',rarity:'incomum',on:true},veterano:{name:'Veterano',rarity:'raro',on:true},lendario:{name:'Lendário',rarity:'lendario',on:true},mestre:{name:'Mestre',rarity:'epico',on:true},supremo:{name:'Elemental Supremo',rarity:'mitico',on:true},persistente:{name:'Persistente',rarity:'epico',on:true},mercador:{name:'Mercador de Elementais',rarity:'raro',on:true}},
+ achievements:{
+  primeiro_passo:{name:'Primeiro Passo',desc:'Alcança o nível 5.',ico:'👣',rarity:'comum',cond:{type:'level',value:5},reward:{coins:20},on:true},
+  explorador:{name:'Explorador',desc:'Alcança o nível 10.',ico:'🧭',rarity:'incomum',cond:{type:'level',value:10},reward:{coins:40},on:true},
+  veterano:{name:'Veterano',desc:'Alcança o nível 50.',ico:'🛡️',rarity:'raro',cond:{type:'level',value:50},reward:{coins:150},on:true},
+  lendario:{name:'Lendário',desc:'Alcança o nível 100.',ico:'🏆',rarity:'lendario',cond:{type:'level',value:100},reward:{coins:300},on:true},
+  mestre:{name:'Mestre',desc:'Alcança o nível 300.',ico:'💎',rarity:'epico',cond:{type:'level',value:300},reward:{coins:800},on:true},
+  supremo:{name:'Elemental Supremo',desc:'Alcança o nível 500.',ico:'👑',rarity:'mitico',cond:{type:'level',value:500},reward:{coins:3000},on:true},
+  colecionador:{name:'Colecionador',desc:'Atualiza a tua coleção em 25 dias diferentes.',ico:'📚',rarity:'raro',cond:{type:'stat',stat:'updateDays',value:25},reward:{coins:100},on:true},
+  participante:{name:'Participante',desc:'Faz uma contribuição válida na Troca de Elementais.',ico:'🤝',rarity:'incomum',cond:{type:'stat',stat:'trades',value:1},reward:{coins:30,title:'mercador'},on:true},
+  sequencia7:{name:'Semana Perfeita',desc:'Entra 7 dias seguidos.',ico:'🔥',rarity:'epico',cond:{type:'streak',value:7},reward:{coins:50},on:true}},
+ missions:{
+  d_entrar:{kind:'daily',name:'Entrar no aplicativo',desc:'Abre o Elementais hoje.',ev:'open',n:1,xp:15,coins:5,on:true},
+  d_colecao:{kind:'daily',name:'Consultar a coleção',desc:'Vê a tua coleção 2 vezes.',ev:'view',n:2,xp:15,coins:5,on:true},
+  d_atualizar:{kind:'daily',name:'Atualizar a coleção',desc:'Marca ou desmarca elementais e deixa sincronizar (precisa de conta Google).',ev:'update',n:1,xp:20,coins:5,on:true},
+  d_troca:{kind:'daily',name:'Participar na Troca',desc:'Faz uma publicação válida na Troca de Elementais.',ev:'trade',n:1,xp:30,coins:10,on:true},
+  w_diarias:{kind:'weekly',name:'Missões diárias',desc:'Conclui 5 missões diárias esta semana.',ev:'missions_done',n:5,xp:120,coins:40,on:true},
+  w_troca:{kind:'weekly',name:'Semana de trocas',desc:'Participa na Troca em 3 ocasiões esta semana.',ev:'trade',n:3,xp:100,coins:40,on:true},
+  w_atividade:{kind:'weekly',name:'Meta de atividade',desc:'Entra no aplicativo em 5 dias desta semana.',ev:'open',n:5,xp:100,coins:30,on:true}},
+ rewardItems:{
+  av_fogo:{cat:'avatar',name:'Avatar Fogo',desc:'Um elemental em chamas.',ico:'🔥',rarity:'comum',price:60,on:true},
+  av_agua:{cat:'avatar',name:'Avatar Água',desc:'Calmo como o mar.',ico:'💧',rarity:'comum',price:60,on:true},
+  av_terra:{cat:'avatar',name:'Avatar Terra',desc:'Forte como a rocha.',ico:'🌱',rarity:'comum',price:60,on:true},
+  av_pato:{cat:'avatar',name:'Avatar Pato',desc:'Quack!',ico:'🦆',rarity:'incomum',price:120,on:true},
+  av_fantasma:{cat:'avatar',name:'Avatar Fantasma',desc:'Quase invisível.',ico:'👻',rarity:'raro',price:250,on:true},
+  av_rei:{cat:'avatar',name:'Avatar Rei',desc:'Coroa à vista.',ico:'👑',rarity:'epico',price:600,on:true},
+  av_dragao:{cat:'avatar',name:'Avatar Dragão',desc:'Raro e temido.',ico:'🐉',rarity:'lendario',price:1500,on:true},
+  fr_bronze:{cat:'frame',name:'Moldura Bronze',desc:'Moldura simples.',c1:'#b87333',c2:'#6b3f12',rarity:'comum',price:80,on:true},
+  fr_azul:{cat:'frame',name:'Moldura Azul',desc:'Brilho azul gelado.',c1:'#3fa9ff',c2:'#1b3f9e',rarity:'incomum',price:160,on:true},
+  fr_roxa:{cat:'frame',name:'Moldura Roxa',desc:'Energia roxa.',c1:'#b46cff',c2:'#4a1b9e',rarity:'raro',price:320,on:true},
+  fr_ouro:{cat:'frame',name:'Moldura Dourada',desc:'Para campeões.',c1:'#ffd34d',c2:'#a8730a',rarity:'epico',price:700,on:true},
+  fr_mitica:{cat:'frame',name:'Moldura Mítica',desc:'Cores que mudam.',c1:'#ff4fd8',c2:'#25e2f5',rarity:'mitico',price:2500,on:true},
+  ti_cacador:{cat:'title',name:'Título Caçador de Raros',desc:'Mostra que procuras os raros.',val:'Caçador de Raros',rarity:'raro',price:200,on:true},
+  ti_coleciona:{cat:'title',name:'Título Colecionador Nato',desc:'Para quem junta tudo.',val:'Colecionador Nato',rarity:'epico',price:450,on:true},
+  me_cristal:{cat:'medal',name:'Medalha Cristal',desc:'Medalha de coleção.',ico:'💠',rarity:'raro',price:220,on:true},
+  me_chama:{cat:'medal',name:'Medalha Chama',desc:'Medalha ardente.',ico:'🏅',rarity:'epico',price:500,on:true},
+  emb_estrela:{cat:'emblem',name:'Emblema Estrela',desc:'Oferta do nível 20.',ico:'⭐',rarity:'incomum',price:0,on:true,gift:true},
+  emb_elite:{cat:'emblem',name:'Emblema Elite',desc:'Oferta do nível 75.',ico:'🎖️',rarity:'raro',price:0,on:true,gift:true},
+  emb_epico:{cat:'emblem',name:'Emblema Épico',desc:'Oferta do nível 200.',ico:'🔱',rarity:'epico',price:0,on:true,gift:true},
+  emb_supremo:{cat:'emblem',name:'Emblema Supremo',desc:'Exclusivo do nível 500.',ico:'🌟',rarity:'mitico',price:0,on:true,gift:true},
+  emb_raio:{cat:'emblem',name:'Emblema Raio',desc:'Energia pura.',ico:'⚡',rarity:'incomum',price:140,on:true},
+  th_futurista:{cat:'theme',name:'Tema Futurista',desc:'Aplica o tema Futurista à página.',theme:'futurista',rarity:'raro',price:300,on:true},
+  th_infinito:{cat:'theme',name:'Tema Infinito',desc:'Aplica o tema Infinito à página.',theme:'infinito',rarity:'epico',price:650,on:true},
+  fx_brilho:{cat:'fx',name:'Efeito Brilho',desc:'Brilho suave no perfil.',fx:'glow',rarity:'epico',price:0,on:true,gift:true},
+  fx_faiscas:{cat:'fx',name:'Efeito Faíscas',desc:'Faíscas à volta do perfil.',fx:'spark',rarity:'raro',price:400,on:true},
+  fx_lendario:{cat:'fx',name:'Efeito Lendário',desc:'Aura dourada.',fx:'gold',rarity:'lendario',price:0,on:true,gift:true}}
+};
 function T(a,b){return L==='en'?b:a}
 function e(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}return null}
 function fmt(n){return (+n||0).toLocaleString(L==='en'?'en-US':'pt-PT')}
+function cp(o){return JSON.parse(JSON.stringify(o))}
 function script(u){return new Promise(function(ok,no){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){no(new Error('script'))};document.head.appendChild(s)})}
 function sdk(){
   var B='https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/',p=Promise.resolve();
-  [['app',function(){return window.firebase&&firebase.initializeApp}],['auth',function(){return window.firebase&&firebase.auth}],['firestore',function(){return window.firebase&&firebase.firestore}],['functions',function(){return window.firebase&&firebase.functions}]].forEach(function(x){
+  [['app',function(){return window.firebase&&firebase.initializeApp}],['auth',function(){return window.firebase&&firebase.auth}],['firestore',function(){return window.firebase&&firebase.firestore}]].forEach(function(x){
     p=p.then(function(){if(!x[1]())return script(B+'firebase-'+x[0]+'-compat.min.js')})});
   return p;
 }
-/* ---------- curva de niveis (igual ao servidor) ---------- */
-function S(){return(LP.cat&&LP.cat.S)||{curve:{base:30,lin:3,quad:.01,over:{}},maxLevel:500,tz:'Europe/Lisbon',levelRewards:{},streak:{}}}
-function need(n){var c=S().curve,o=c.over&&c.over[n];if(o>0)return Math.round(o);var k=n-1;return Math.max(1,Math.round(c.base+c.lin*k+c.quad*k*k))}
-function total(l){var t=0;for(var n=1;n<l;n++)t+=need(n);return t}
-function prog(xp){var mx=S().maxLevel,lv=1,left=xp;while(lv<mx){var nd=need(lv);if(left<nd)break;left-=nd;lv++}
-  if(lv>=mx)return{lv:lv,cur:0,need:0,pct:100};return{lv:lv,cur:left,need:need(lv),pct:Math.min(100,Math.floor(left*100/need(lv)))}}
-function dkey(ms){return new Intl.DateTimeFormat('en-CA',{timeZone:S().tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms))}
-function dnum(k){var a=k.split('-').map(Number);return Math.round(Date.UTC(a[0],a[1]-1,a[2])/864e5)}
-function wkey(ms){var n=dnum(dkey(ms)),dow=(n+3)%7;return new Date((n-dow)*864e5).toISOString().slice(0,10)}
-function mkey(ms){return dkey(ms).slice(0,7)}
+/* ---------- tempo (UTC, igual as regras) ---------- */
+function today(n){return Math.floor((n||Date.now())/DAY)}
+function weekIdx(n){return Math.floor((today(n)+3)/7)}
+function monthIdx(n){var d=new Date(n||Date.now());return d.getUTCFullYear()*12+d.getUTCMonth()+1}
+/* ---------- curva de niveis (tabela th guardada nas definicoes; th[L-1] = XP total para chegar ao nivel L) ---------- */
+function needCurve(c,n){var o=c.over&&c.over[n];if(o>0)return Math.round(o);var k=n-1;return Math.max(1,Math.round(c.base+c.lin*k+c.quad*k*k))}
+function mkTh(c,max){var t=[0];for(var n=1;n<max;n++)t.push(t[n-1]+needCurve(c,n));return t}
+function S(){return(LP.cat&&LP.cat.S)||{maxLevel:500,th:[0],levelRewards:{},streak:{},xp:{},dailyXpCap:400,curve:DEF.settings.curve}}
+function TH(){return S().th||[0]}
+function lvOf(xp){var t=TH(),lo=1,hi=t.length;while(lo<hi){var m=(lo+hi+1)>>1;if(t[m-1]<=xp)lo=m;else hi=m-1}return lo}
+function need(n){var t=TH();return n<t.length?t[n]-t[n-1]:0}
+function total(l){return TH()[l-1]||0}
+function prog(xp){var t=TH(),lv=lvOf(xp);if(lv>=t.length)return{lv:lv,cur:0,need:0,pct:100};var cur=xp-t[lv-1],nd=t[lv]-t[lv-1];return{lv:lv,cur:cur,need:nd,pct:Math.min(100,Math.floor(cur*100/nd))}}
 /* ---------- ligacao ---------- */
 function ident(){
   if(LP.ready)return LP.ready;
   LP.ready=sdk().then(function(){
-    var w=(ls('elementais-g')&&window.fbLoad)?fbLoad().catch(function(){}).then(function(){return new Promise(function(ok){var n=0;(function t(){if((window.FB&&FB.ready)||n++>30)return ok();setTimeout(t,100)})()})}):Promise.resolve();
-    return w}).then(function(){
+    return(ls('elementais-g')&&window.fbLoad)?fbLoad().catch(function(){}).then(function(){return new Promise(function(ok){var n=0;(function t(){if((window.FB&&FB.ready)||n++>30)return ok();setTimeout(t,100)})()})}):0}).then(function(){
     var g=window.FB&&FB.user&&!FB.user.isAnonymous&&FB.db?FB.user:null,app;
     if(g){app=firebase.app();LP.auth=FB.auth;LP.mail=g.email||''}
     else{try{app=firebase.app('mercado')}catch(x){app=firebase.initializeApp(FBC,'mercado')}LP.auth=firebase.auth(app);LP.mail=''}
-    LP.db=firebase.firestore(app);LP.fn=app.functions(REG);
+    LP.db=firebase.firestore(app);
     return new Promise(function(ok){var d=false,t=setTimeout(function(){if(!d){d=true;ok()}},4000);
-      LP.auth.onAuthStateChanged(function(u){if(!d){d=true;clearTimeout(t);ok()}})})}).then(function(){
+      LP.auth.onAuthStateChanged(function(){if(!d){d=true;clearTimeout(t);ok()}})})}).then(function(){
     if(LP.auth.currentUser)return;
     return LP.auth.signInAnonymously().then(function(){return new Promise(function(ok){var n=0;(function w(){if(LP.auth.currentUser||n++>60)return ok();setTimeout(w,100)})()})})}).then(function(){
     if(!LP.auth.currentUser)throw new Error('auth');LP.uid=LP.auth.currentUser.uid;ls('lp-on','1')});
@@ -2373,25 +2430,106 @@ function ident(){
   return LP.ready;
 }
 function errMsg(x){var c=x&&x.code||'',m=String(x&&x.message||x);
-  if(c==='functions/not-found'||c==='functions/internal'||c==='functions/unavailable'||/Failed to fetch|NetworkError/i.test(m))return T('O servidor de níveis ainda não está publicado (ou está sem ligação). Vê functions/LEIA-ME.txt.','The levels server is not published yet (or offline). See functions/LEIA-ME.txt.');
+  if(x&&x.lp)return m;
   if(/auth\/operation-not-allowed|admin-restricted/.test(c))return T('O login anónimo não está ligado no Firebase.','Anonymous sign-in is not enabled in Firebase.');
-  if(c==='permission-denied'&&!/functions/.test(c))return m;
+  if(c==='permission-denied')return T('As regras do Firebase recusaram (confirma que publicaste as regras novas e que o administrador criou os valores iniciais).','Firebase rules refused (check that the new rules are published and the admin created the initial values).');
+  if(c==='failed-precondition'&&/index/i.test(m))return T('Falta criar um índice no Firestore (ver functions/LEIA-ME.txt).','A Firestore index is missing (see LEIA-ME).');
   return m}
-function call(n,d){return ident().then(function(){return LP.fn.httpsCallable(n)(d||{})}).then(function(r){return r.data})}
+function fail(m){var x=new Error(m);x.lp=1;throw x}
 function col(n){return LP.db.collection(n)}
 function snap(s){var o={};s.docs.forEach(function(d){o[d.id]=d.data()});return o}
+function FV(){return firebase.firestore.FieldValue}
 function loadCat(force){
   if(LP.cat&&!force)return Promise.resolve();
   return Promise.all([col('gameSettings').doc('main').get(),col('titles').get(),col('achievements').get(),col('missions').get(),col('rewardItems').get()]).then(function(r){
-    var s=r[0].exists?r[0].data():{};if(!s.curve){s.curve={base:30,lin:3,quad:.01,over:{}}}s.maxLevel=s.maxLevel||500;s.tz=s.tz||'Europe/Lisbon';s.levelRewards=s.levelRewards||{};s.streak=s.streak||{};s.xp=s.xp||{};
-    LP.cat={S:s,titles:snap(r[1]),achs:snap(r[2]),missions:snap(r[3]),items:snap(r[4])}})}
+    var s=r[0].exists?r[0].data():{};s.maxLevel=s.maxLevel||500;s.levelRewards=s.levelRewards||{};s.streak=s.streak||{};s.xp=s.xp||{};s.dailyXpCap=s.dailyXpCap!=null?s.dailyXpCap:400;
+    LP.cat={S:s,ok:!!(r[0].exists&&s.th&&s.th.length),titles:snap(r[1]),achs:snap(r[2]),missions:snap(r[3]),items:snap(r[4])}})}
+/* progresso cru (nas regras) -> forma usada nas vistas */
+function norm(R){
+  var P={xp:R.xp,lv:lvOf(R.xp),ach:R.ach||{},titles:Object.keys(R.tm||{}),inv:R.inv||{},eq:R.eq||{},st:{cur:R.st.c,best:R.st.b,last:R.st.l},stats:R.sx||{},
+    day:{k:R.d,ev:R.da||{}},wk:{k:R.w,ev:R.wa||{}},claimed:R.cm||{},susp:!!R.susp};
+  return P}
+function skel(){return{xp:0,bal:0,inn:0,out:0,d:0,dx:0,da:{},w:0,wa:{},wx:0,m:0,mx:0,st:{l:0,c:0,b:0},tm:{},inv:{},eq:{},ach:{},rl:{},cm:{},lb:{},sx:{},lu:0,tt:0,c:'',es:'',ev:''}}
+function setRaw(R){LP.R=R;LP.P=norm(R);LP.W={bal:R.bal,inn:R.inn,out:R.out}}
+function pref(){return col('playerProgress').doc(LP.uid)}
+function ensureInit(){
+  return pref().get().then(function(d){if(d.exists){setRaw(Object.assign(skel(),d.data()));return}
+    return pref().set(skel()).then(function(){setRaw(skel())})})}
+function claimText(c){var k=c.k,i=c.i,C=LP.cat||{items:{},achs:{},missions:{}};
+  if(k==='lvl')return T('Nível ','Level ')+i;if(k==='ach')return T('Medalha: ','Medal: ')+((C.achs[i]||{}).name||i);if(k==='mis')return T('Missão: ','Mission: ')+((C.missions[i]||{}).name||i);
+  if(k==='buy')return T('Loja: ','Shop: ')+((C.items[i]||{}).name||i);var sk=i==='open'?T('Entrada diária','Daily visit'):i==='trade'?T('Troca de Elementais','Elemental Trade'):i==='view'?T('Consulta da coleção','Collection visit'):i==='update'?T('Atualização da coleção','Collection update'):i==='like'?T('Gostos recebidos','Likes received'):i==='first_open'?T('Primeira entrada','First visit'):i==='profile'?T('Perfil completo','Profile complete'):i;return T('Atividade: ','Activity: ')+sk}
 function refresh(){
-  return ident().then(function(){return Promise.all([loadCat(),col('playerProgress').doc(LP.uid).get(),col('playerWallets').doc(LP.uid).get(),col('prof').doc(LP.uid).get(),
-    col('coinTransactions').where('u','==',LP.uid).orderBy('ts','desc').limit(40).get().catch(function(){return{docs:[]}})])}).then(function(r){
-    LP.P=r[1].exists?r[1].data():null;LP.W=r[2].exists?r[2].data():{bal:0,inn:0,out:0};LP.name=r[3].exists&&r[3].data().n?r[3].data().n:'';
-    LP.tx=r[4].docs.map(function(d){return d.data()})})}
-/* ---------- acoes (o servidor valida) ---------- */
-function act(a){return call('lpAction',{a:a}).then(function(r){upCheck(r);return r})}
+  return ident().then(function(){return loadCat()}).then(function(){return Promise.all([ensureInit(),col('prof').doc(LP.uid).get(),
+    col('lpClaims').where('u','==',LP.uid).orderBy('ts','desc').limit(40).get().catch(function(){return{docs:[]}})])}).then(function(r){
+    LP.name=r[1].exists&&r[1].data().n?r[1].data().n:'';
+    LP.tx=r[2].docs.map(function(d){var c=d.data();return{desc:claimText(c),amt:c.rc,xp:c.rx,ts:c.ts}}).filter(function(t){return t.amt||t.xp})})}
+/* ---------- recibos (o espelho das regras) ---------- */
+function cid(c){return c.u+'_'+c.k+'_'+c.i+'_'+c.p+'_'+c.x}
+function mk(k,i,p,x,rx,rc,rt,ri,tp){return{u:LP.uid,k:k,i:String(i),p:p,x:x,rx:rx||0,rc:rc||0,rt:rt||'',ri:ri||'',tp:tp||''}}
+function ns(o,p){return o.st.l===p-1?o.st.c+1:1}
+function applyCl(o,c,ctx,now){
+  var n=cp(o),td=today(now),wk=weekIdx(now),mo=monthIdx(now),isAct=c.k==='act',sd=o.d===td,sw=o.w===wk,sm=o.m===mo;
+  n.xp=o.xp+c.rx;n.bal=o.bal+c.rc;n.inn=o.inn+(c.rc>0?c.rc:0);n.out=o.out+(c.rc<0?-c.rc:0);
+  n.d=td;n.w=wk;n.m=mo;n.dx=(sd?o.dx:0)+(isAct?c.rx:0);n.wx=(sw?o.wx:0)+c.rx;n.mx=(sm?o.mx:0)+c.rx;
+  n.da=sd?cp(o.da):{};n.wa=sw?cp(o.wa):{};
+  if(isAct){n.da[c.i]=(n.da[c.i]||0)+1;n.wa[c.i]=(n.wa[c.i]||0)+1}else if(c.k==='mis'&&c.x===1)n.wa.missions_done=(n.wa.missions_done||0)+1;
+  if(isAct&&c.i==='open'){var nc=ns(o,td);n.st={l:td,c:nc,b:nc>o.st.b?nc:o.st.b}}
+  if(c.rt)n.tm[c.rt]=true;
+  var ik=c.k==='buy'?c.i:c.ri;if(ik)n.inv[ik]=true;
+  if(c.k==='ach')n.ach[c.i]=true;if(c.k==='lvl')n.rl[c.i]=true;if(c.k==='mis')n.cm[c.i]=c.p;
+  if(isAct&&c.i==='like')n.lb[c.tp]=(o.lb[c.tp]||0)+1;
+  var sk=isAct?(c.i==='trade'?'trades':c.i==='open'?'openDays':(c.i==='update'&&c.x===0)?'updateDays':c.i==='like'?'likes':''):((c.k==='mis'&&c.x===1)?'missions':'');
+  if(sk)n.sx[sk]=(o.sx[sk]||0)+1;
+  if(isAct&&c.i==='update')n.lu=ctx.lu;
+  if(isAct&&c.i==='trade')n.tt=ctx.tt;
+  n.c=cid(c);
+  return n}
+function lbDoc(R){var P=norm(R),eq=R.eq||{};return{n:LP.name||'Jogador',lv:P.lv,xp:R.xp,med:Object.keys(R.ach||{}).length,av:eq.avatar||'',fr:eq.frame||'',ti:eq.title||'',wk:R.w,wxp:R.wx,mk:R.m,mxp:R.mx,ts:FV().serverTimestamp()}}
+function pushLb(){try{if(!LP.R||LP.R.susp)return;col('leaderboard').doc(LP.uid).set(lbDoc(LP.R)).catch(function(){})}catch(x){}}
+/* grava um recibo + o progresso no mesmo lote (as regras exigem os dois) */
+function commit(c,ctx){
+  ctx=ctx||{};c.ts=FV().serverTimestamp();
+  return LP.db.runTransaction(function(tx){return tx.get(pref()).then(function(d){
+    var o=Object.assign(skel(),d.data()),n=applyCl(o,c,ctx,Date.now());
+    tx.set(col('lpClaims').doc(cid(c)),c);tx.update(pref(),n);return n})}).then(function(n){setRaw(n);return n})}
+var NOTES=null;
+function note(c){if(!NOTES)return;NOTES.xp+=c.rx;NOTES.coins+=c.rc>0?c.rc:0;if(c.rt)NOTES.titles.push(c.rt);if(c.ri)NOTES.items.push(c.ri);if(c.k==='ach')NOTES.ach.push(c.i)}
+function doClaim(c,ctx){return commit(c,ctx).then(function(n){note(c);return n})}
+/* planeia uma atividade; devolve {c,ctx} ou null (sem direito agora) */
+function planAct(a,R){
+  var Sx=S(),cfg=Sx.xp[a],td=today();if(!cfg)return Promise.resolve(null);
+  var sd=R.d===td,xdone=sd?(R.da[a]||0):0,rx=cfg.xp||0,rc=cfg.coins||0,rt='',ri='';
+  if(cfg.once)return col('lpClaims').doc(LP.uid+'_act_'+a+'_0_0').get().then(function(d){
+    if(d.exists)return null;
+    var go=function(){return{c:mk('act',a,0,0,rx,rc),ctx:{}}};
+    if(a==='profile')return col('prof').doc(LP.uid).get().then(function(p){return p.exists?go():null});
+    return go()});
+  if(xdone>=(cfg.perDay||1))return Promise.resolve(null);
+  if(a==='open'){var sr=Sx.streak[ns(R,td)]||{};rx+=sr.xp||0;rc+=sr.coins||0;rt=sr.title||'';ri=sr.item||''}
+  else if((sd?R.dx:0)+rx>Sx.dailyXpCap)return Promise.resolve(null);
+  var base=function(tp,ctx){return{c:mk('act',a,td,xdone,rx,rc,rt,ri,tp),ctx:ctx||{}}};
+  if(a==='update')return col('users').doc(LP.uid).get().then(function(d){var t=d.exists?+d.data().t||0:0;return t>R.lu?base('',{lu:t}):null});
+  if(a==='trade')return col('posts').where('a','==',LP.uid).orderBy('ts','desc').limit(1).get().then(function(s){
+    if(s.empty)return null;var d=s.docs[0],p=d.data(),t=p.ts&&p.ts.toMillis?p.ts.toMillis():0;return p.st==='ok'&&t>R.tt?base(d.id,{tt:t}):null});
+  if(a==='like')return col('posts').where('a','==',LP.uid).orderBy('ts','desc').limit(20).get().then(function(s){
+    var ds=s.docs.filter(function(d){return(+d.data().lk||0)>(R.lb[d.id]||0)});
+    return Promise.all(ds.map(function(d){return d.ref.collection('likes').doc(LP.uid).get()})).then(function(m){
+      for(var i=0;i<ds.length;i++)if(!m[i].exists)return base(ds[i].id);return null})});
+  return Promise.resolve(base(''))}
+/* depois de cada ganho: reclama niveis e medalhas que ja estejam desbloqueados */
+function settle(){
+  var R=LP.R,lv=lvOf(R.xp),C=LP.cat,Sx=S(),c=null;
+  Object.keys(Sx.levelRewards).map(Number).sort(function(a,b){return a-b}).some(function(L){
+    if(L>lv||R.rl[L])return false;var r=Sx.levelRewards[L];c=mk('lvl',L,0,0,r.xp,r.coins,r.title,r.item);if(NOTES)NOTES.levelUps.push(L);return true});
+  if(!c)Object.keys(C.achs).some(function(i){var a=C.achs[i];if(!a.on||R.ach[i])return false;var cn=a.cond,ok=cn.type==='level'?lv>=cn.value:cn.type==='streak'?R.st.b>=cn.value:cn.type==='stat'?(R.sx[cn.stat]||0)>=cn.value:false;
+    if(!ok)return false;var r=a.reward||{};c=mk('ach',i,0,0,r.xp,r.coins,r.title,r.item);return true});
+  if(!c)return Promise.resolve();
+  return doClaim(c).then(settle)}
+function act(a){
+  if(!LP.cat||!LP.cat.ok)return Promise.resolve(null);
+  NOTES={xp:0,coins:0,levelUps:[],ach:[],titles:[],items:[]};
+  var go=function(n){return planAct(a,LP.R).then(function(p){if(!p||n>10)return;return doClaim(p.c,p.ctx).then(function(){if(a==='like')return go(n+1)})})};
+  return ident().then(ensureInit).then(function(){return go(0)}).then(settle).then(function(){var r={notes:NOTES};NOTES=null;pushLb();upCheck(r);return r}).catch(function(x){NOTES=null;throw x})}
 function upCheck(r){if(!r||!r.notes)return;var n=r.notes;if(n.levelUps&&n.levelUps.length||n.ach&&n.ach.length||n.titles&&n.titles.length)levelUp(r)}
 function levelUp(r){
   var n=r.notes,d=document.createElement('div');d.id='lpup';
@@ -2400,8 +2538,8 @@ function levelUp(r){
   (n.titles||[]).forEach(function(t){var x=LP.cat&&LP.cat.titles[t];rw.push('🏷️ '+e(x?x.name:t))});
   (n.ach||[]).forEach(function(a){var x=LP.cat&&LP.cat.achs[a];rw.push('🏅 '+e(x?x.name:a))});
   (n.items||[]).forEach(function(a){var x=LP.cat&&LP.cat.items[a];rw.push('🎁 '+e(x?x.name:a))});
-  var lv=n.levelUps&&n.levelUps.length?n.levelUps[n.levelUps.length-1]:0;
-  d.innerHTML=cf+'<div class="box">'+(lv?'<div class="sub">'+T('SUBISTE DE NÍVEL','LEVEL UP')+'</div><div class="big">'+lv+'</div>':'<div class="sub">'+T('NOVA RECOMPENSA','NEW REWARD')+'</div><div class="big">🏅</div>')+'<div class="rw">'+rw.join(' &nbsp; ')+'</div><p class="muted" style="margin-top:18px">'+T('Toca para continuar','Tap to continue')+'</p></div>';
+  var up=n.levelUps&&n.levelUps.length,shown=LP.R?lvOf(LP.R.xp):0;
+  d.innerHTML=cf+'<div class="box">'+(up?'<div class="sub">'+T('SUBISTE DE NÍVEL','LEVEL UP')+'</div><div class="big">'+shown+'</div>':'<div class="sub">'+T('NOVA RECOMPENSA','NEW REWARD')+'</div><div class="big">🏅</div>')+'<div class="rw">'+rw.join(' &nbsp; ')+'</div><p class="muted" style="margin-top:18px">'+T('Toca para continuar','Tap to continue')+'</p></div>';
   d.onclick=function(){d.remove()};document.body.appendChild(d);setTimeout(function(){if(d.parentNode)d.remove()},7000);
   refresh().then(function(){if(ST.tab==='niveis')paint()}).catch(function(){})}
 /* ---------- utilitarios de apresentacao ---------- */
@@ -2442,14 +2580,14 @@ function vOv(){
 function vLv(){
   var P=me(),p=prog(P.xp),r=S().levelRewards,ks=Object.keys(r).map(Number).sort(function(a,b){return a-b}),h='';
   h+='<div class="card"><h3>'+T('Próximos níveis','Upcoming levels')+'</h3><table><tr><th>'+T('Nível','Level')+'</th><th>XP</th><th>'+T('Recompensa','Reward')+'</th></tr>';
-  for(var n=p.lv;n<Math.min(p.lv+10,S().maxLevel);n++){h+='<tr><td>'+(n+1)+'</td><td>'+fmt(need(n))+'</td><td>'+rwText(r[n+1])+'</td></tr>'}
+  for(var n=p.lv;n<Math.min(p.lv+10,S().maxLevel+1);n++){var q=n<S().maxLevel?need(n):0;h+='<tr><td>'+(n+1>S().maxLevel?n:n+1)+'</td><td>'+(n<S().maxLevel?fmt(q):'—')+'</td><td>'+rwText(r[n+1])+'</td></tr>'}
   h+='</table></div><div class="card"><h3>'+T('Marcos de recompensa','Reward milestones')+'</h3><div class="grid">'+ks.map(function(k){var ok=P.lv>=k;
     return'<div class="it'+(ok?'':' lock')+'" style="--rc:'+(ok?'#ffd34d':'#666')+'"><div class="ic">'+(ok?'✅':'🔒')+'</div><b>'+T('Nível ','Level ')+k+'</b><div class="muted" style="margin-top:4px">'+(rwText(r[k])||'—')+'</div>'+(ok?'':'<div class="muted">'+fmt(Math.max(0,total(k)-P.xp))+' XP</div>')+'</div>'}).join('')+'</div></div>';
   var sk=Object.keys(S().streak).map(Number).sort(function(a,b){return a-b});
-  h+='<div class="card"><h3>🔥 '+T('Sequência de atividade','Activity streak')+'</h3><p class="muted">'+T('Entra todos os dias (hora de Lisboa) para não perder a sequência.','Open the app every day (Lisbon time) to keep your streak.')+'</p><div class="grid">'+sk.map(function(k){var ok=(P.st.best||0)>=k;
+  h+='<div class="card"><h3>🔥 '+T('Sequência de atividade','Activity streak')+'</h3><p class="muted">'+T('Entra todos os dias (o dia muda à meia-noite UTC: 00h00 em Lisboa no inverno, 01h00 no verão) para não perder a sequência.','Open the app every day (the day changes at midnight UTC) to keep your streak.')+'</p><div class="grid">'+sk.map(function(k){var ok=(P.st.best||0)>=k;
     return'<div class="it'+(ok?'':' lock')+'" style="--rc:'+(ok?'#ff8a3d':'#666')+'"><div class="ic">'+(ok?'🔥':'⏳')+'</div><b>'+k+' '+T('dia(s)','day(s)')+'</b><div class="muted">'+rwText(S().streak[k])+'</div></div>'}).join('')+'</div></div>';
   return h}
-function period(m){var P=me(),now=Date.now();if(m.kind==='weekly')return{k:wkey(now),ev:(P.wk&&P.wk.k===wkey(now))?P.wk.ev||{}:{}};return{k:dkey(now),ev:(P.day&&P.day.k===dkey(now))?P.day.ev||{}:{}}}
+function period(m){var P=me();if(m.kind==='weekly')return{k:weekIdx(),ev:(P.wk&&P.wk.k===weekIdx())?P.wk.ev||{}:{}};return{k:today(),ev:(P.day&&P.day.k===today())?P.day.ev||{}:{}}}
 function vMs(){
   var P=me(),c=LP.cat,h='';
   ['daily','weekly'].forEach(function(kind){
@@ -2463,7 +2601,7 @@ function vMs(){
   return h}
 function vMd(){
   var P=me(),c=LP.cat,ids=Object.keys(c.achs).filter(function(i){return c.achs[i].on||P.ach[i]});
-  return'<div class="card"><h3>🏅 '+T('Medalhas e conquistas','Medals and achievements')+' ('+Object.keys(P.ach||{}).length+'/'+ids.length+')</h3><div class="grid">'+ids.map(function(i){var a=c.achs[i],ok=!!(P.ach||{})[i],t=ok&&P.ach[i]?new Date(P.ach[i]).toLocaleDateString():'';
+  return'<div class="card"><h3>🏅 '+T('Medalhas e conquistas','Medals and achievements')+' ('+Object.keys(P.ach||{}).length+'/'+ids.length+')</h3><div class="grid">'+ids.map(function(i){var a=c.achs[i],ok=!!(P.ach||{})[i],t=ok&&P.ach[i]>1?new Date(P.ach[i]).toLocaleDateString():'';
     return'<div class="it'+(ok?'':' lock')+'" style="--rc:'+(RC[a.rarity]||'#999')+'"><div class="ic">'+(ok?e(a.ico):'🔒')+'</div><b>'+e(a.name)+'</b><div>'+rar(a.rarity)+'</div><div class="muted">'+e(a.desc)+'</div>'
      +'<div class="muted" style="margin-top:4px">'+(ok?'✅ '+e(t):rwText(a.reward))+'</div></div>'}).join('')+'</div></div>'}
 function vSh(){
@@ -2488,15 +2626,28 @@ function vRk(){
   return h+'</div>'}
 function loadLb(){
   var q=col('leaderboard'),n=Date.now();
-  q=LP.lbf==='wk'?q.where('wk','==',wkey(n)).orderBy('wxp','desc'):LP.lbf==='mo'?q.where('mk','==',mkey(n)).orderBy('mxp','desc'):LP.lbf==='lv'?q.orderBy('lv','desc').orderBy('xp','desc'):q.orderBy('xp','desc');
+  q=LP.lbf==='wk'?q.where('wk','==',weekIdx(n)).orderBy('wxp','desc'):LP.lbf==='mo'?q.where('mk','==',monthIdx(n)).orderBy('mxp','desc'):LP.lbf==='lv'?q.orderBy('lv','desc').orderBy('xp','desc'):q.orderBy('xp','desc');
   var f=LP.lbf;return q.limit(50).get().then(function(s){if(f!==LP.lbf)return;LP.lb=s.docs.map(function(d){var o=d.data();o.id=d.id;return o})}).catch(function(x){LP.lb=[];LP.err=T('O ranking precisa dos índices do Firestore (ver functions/LEIA-ME.txt). ','The ranking needs the Firestore indexes (see functions/LEIA-ME.txt). ')+(x&&x.code||'')})}
-/* ---------- administracao (a validacao real e no servidor) ---------- */
+/* ---------- administracao (as regras do Firestore validam o administrador e exigem o registo de auditoria) ---------- */
 function isAdm(){return LP.mail===ADMIN_EMAIL}
 var JS=function(o){return JSON.stringify(o,null,1)};
+function rid(){return 'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+/* escreve varios documentos de uma vez, cada lote com o seu registo (as regras limitam as leituras por lote) */
+function admBatch(op,args,writes){
+  var chunks=[];for(var i=0;i<writes.length;i+=10)chunks.push(writes.slice(i,i+10));
+  if(!chunks.length)chunks=[[]];
+  return chunks.reduce(function(p,ch){return p.then(function(){
+    var b=LP.db.batch(),lg=rid();
+    b.set(col('adminLogs').doc(lg),{by:LP.mail,op:op,args:JSON.stringify(args).slice(0,1500),ts:FV().serverTimestamp()});
+    ch.forEach(function(w){b.set(col(w[0]).doc(w[1]),Object.assign({},w[2],{lg:lg}),{merge:!!w[3]})});
+    return b.commit()})},Promise.resolve())}
 function vAd(){
-  var h='<div class="card"><h3>🛠️ '+T('Administração','Administration')+'</h3><div class="chips">'+[['sets',T('Regras de XP e níveis','XP and level rules')],['cat',T('Catálogos','Catalogs')],['pl',T('Jogadores','Players')],['lg',T('Auditoria','Audit log')]].map(function(x){return'<button data-at="'+x[0]+'" class="'+(LP.at===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+  var h='<div class="card"><h3>🛠️ '+T('Administração','Administration')+'</h3>';
+  if(!LP.cat.ok)h+='<p>'+T('O sistema ainda não tem valores iniciais.','The system has no initial values yet.')+'</p><p><button class="btn2" id="adseed">'+T('Criar valores iniciais','Create initial values')+'</button></p></div>';
+  else{
+  h+='<div class="chips">'+[['sets',T('Regras de XP e níveis','XP and level rules')],['cat',T('Catálogos','Catalogs')],['pl',T('Jogadores','Players')],['lg',T('Auditoria','Audit log')]].map(function(x){return'<button data-at="'+x[0]+'" class="'+(LP.at===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
   var s=S();
-  if(LP.at==='sets')h+='<p class="muted">'+T('JSON com xp (por atividade), curve, dailyXpCap, levelRewards, streak, tz. O servidor valida tudo.','JSON with xp (per activity), curve, dailyXpCap, levelRewards, streak, tz. The server validates everything.')+'</p><textarea id="adset" rows="22">'+e(JS({xp:s.xp,curve:s.curve,dailyXpCap:s.dailyXpCap,levelRewards:s.levelRewards,streak:s.streak,tz:s.tz}))+'</textarea><p><button class="btn2" id="adsave">'+T('Guardar regras','Save rules')+'</button></p>';
+  if(LP.at==='sets')h+='<p class="muted">'+T('JSON com xp (por atividade), curve, dailyXpCap, levelRewards e streak. A tabela de níveis é recalculada ao guardar.','JSON with xp (per activity), curve, dailyXpCap, levelRewards and streak. The level table is recomputed on save.')+'</p><textarea id="adset" rows="22">'+e(JS({xp:s.xp,curve:s.curve,dailyXpCap:s.dailyXpCap,levelRewards:s.levelRewards,streak:s.streak}))+'</textarea><p><button class="btn2" id="adsave">'+T('Guardar regras','Save rules')+'</button></p>';
   else if(LP.at==='cat'){
     var C=LP.cc,src={rewardItems:LP.cat.items,achievements:LP.cat.achs,missions:LP.cat.missions,titles:LP.cat.titles}[C];
     h+='<div class="chips">'+[['rewardItems',T('Loja','Shop')],['achievements',T('Medalhas','Medals')],['missions',T('Missões','Missions')],['titles',T('Títulos','Titles')]].map(function(x){return'<button data-cc="'+x[0]+'" class="'+(C===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
@@ -2504,18 +2655,58 @@ function vAd(){
     Object.keys(src).forEach(function(i){var o=src[i];h+='<div class="rk" style="flex-wrap:wrap"><div class="nm" style="white-space:normal">'+e(i)+' — '+e(o.name||'')+(o.on===false?' <span class="st">'+T('desligado','off')+'</span>':'')+'</div><button class="btn2 alt" data-ed="'+e(i)+'">'+T('Editar','Edit')+'</button><button class="btn2 alt" data-off="'+e(i)+'" data-on="'+(o.on===false?1:0)+'">'+(o.on===false?T('Ligar','On'):T('Desligar','Off'))+'</button></div>'});
   }else if(LP.at==='pl'){
     h+='<div class="row"><input id="aduid" placeholder="uid" style="flex:1"><button class="btn2 alt" id="adfind">'+T('Consultar','Look up')+'</button></div><div id="adres"></div>';
-    h+=(LP.pl?'<table><tr><th>uid</th><th>Nv</th><th>XP</th><th></th></tr>'+LP.pl.map(function(p){return'<tr><td style="font-size:11px">'+e(p.id)+'</td><td>'+p.lv+'</td><td>'+fmt(p.xp)+'</td><td>'+(p.susp?'⛔':'')+' <button class="btn2 alt" data-pick="'+e(p.id)+'">▶</button></td></tr>'}).join('')+'</table>':'<p class="muted">…</p>');
+    h+=(LP.pl?'<table><tr><th>uid</th><th>Nv</th><th>XP</th><th></th></tr>'+LP.pl.map(function(p){return'<tr><td style="font-size:11px">'+e(p.id)+'</td><td>'+lvOf(p.xp)+'</td><td>'+fmt(p.xp)+'</td><td>'+(p.susp?'⛔':'')+' <button class="btn2 alt" data-pick="'+e(p.id)+'">▶</button></td></tr>'}).join('')+'</table>':'<p class="muted">…</p>');
   }else h+=(LP.lg?'<table>'+LP.lg.map(function(l){return'<tr><td class="muted">'+e(l.ts&&l.ts.toDate?l.ts.toDate().toLocaleString():'')+'</td><td><b>'+e(l.op)+'</b></td><td style="font-size:11px;word-break:break-all">'+e(String(l.args||'').slice(0,160))+'</td></tr>'}).join('')+'</table>':'<p class="muted">…</p>');
-  return h+'</div>'}
+  h+='</div>'}
+  return h}
 function adPlayer(uid){
-  return call('lpAdmin',{op:'player',d:{uid:uid}}).then(function(r){var x=document.getElementById('adres');if(!x)return;var P=r.P||{},W=r.W||{};
-    x.innerHTML='<div class="card" style="margin-top:10px"><b>'+e(uid)+'</b> '+(P.susp?'⛔ '+T('suspenso','suspended'):'')+'<br>'+T('Nível ','Level ')+(P.lv||0)+' · XP '+fmt(P.xp)+' · 🪙 '+fmt(W.bal)+'<div class="row" style="margin-top:8px"><input id="gxp" placeholder="XP (+/-)" style="width:110px"><input id="gco" placeholder="'+T('moedas (+/-)','coins (+/-)')+'" style="width:130px"><input id="gwy" placeholder="'+T('motivo (obrigatório)','reason (required)')+'" style="flex:1"><button class="btn2" id="ggo">'+T('Corrigir','Adjust')+'</button></div>'
-     +'<p><button class="btn2 alt" id="gsu">'+(P.susp?T('Reativar conta','Reactivate'):T('Suspender conta','Suspend'))+'</button></p><table>'+(r.tx||[]).slice(0,12).map(function(t){return'<tr><td class="muted">'+e(t.ts?new Date(t.ts).toLocaleString():'')+'</td><td>'+e(t.desc)+'</td><td>'+fmt(t.amt)+'</td></tr>'}).join('')+'</table></div>';
-    document.getElementById('ggo').onclick=function(){call('lpAdmin',{op:'grant',d:{uid:uid,xp:+document.getElementById('gxp').value||0,coins:+document.getElementById('gco').value||0,reason:document.getElementById('gwy').value}}).then(function(){toast('OK');adPlayer(uid)}).catch(function(x){toast(errMsg(x))})};
-    document.getElementById('gsu').onclick=function(){var w=P.susp?'':prompt(T('Motivo da suspensão:','Reason:'))||'';if(!P.susp&&w.length<4)return;call('lpAdmin',{op:'suspend',d:{uid:uid,on:!P.susp,reason:w}}).then(function(){toast('OK');adPlayer(uid)}).catch(function(x){toast(errMsg(x))})}}).catch(function(x){toast(errMsg(x))})}
+  col('playerProgress').doc(uid).get().then(function(d){var x=document.getElementById('adres');if(!x)return;if(!d.exists){x.innerHTML='<p class="muted">'+T('Jogador sem progresso.','Player has no progress.')+'</p>';return}
+    var R=d.data();
+    x.innerHTML='<div class="card" style="margin-top:10px"><b>'+e(uid)+'</b> '+(R.susp?'⛔ '+T('suspenso','suspended'):'')+'<br>'+T('Nível ','Level ')+lvOf(R.xp)+' · XP '+fmt(R.xp)+' · 🪙 '+fmt(R.bal)+'<div class="row" style="margin-top:8px"><input id="gxp" placeholder="XP (+/-)" style="width:110px"><input id="gco" placeholder="'+T('moedas (+/-)','coins (+/-)')+'" style="width:130px"><input id="gwy" placeholder="'+T('motivo (obrigatório)','reason (required)')+'" style="flex:1"><button class="btn2" id="ggo">'+T('Corrigir','Adjust')+'</button></div>'
+     +'<p><button class="btn2 alt" id="gsu">'+(R.susp?T('Reativar conta','Reactivate'):T('Suspender conta','Suspend'))+'</button></p></div>';
+    document.getElementById('ggo').onclick=function(){
+      var dx=Math.round(+document.getElementById('gxp').value||0),dc=Math.round(+document.getElementById('gco').value||0),why=document.getElementById('gwy').value.trim();
+      if(why.length<4){toast(T('Escreve o motivo.','Write the reason.'));return}
+      var nx=Math.max(0,R.xp+dx),ndc=dc;if(R.bal+dc<0){toast(T('O saldo ficaria negativo.','Balance would go negative.'));return}
+      var upd={xp:nx,bal:R.bal+dc,inn:R.inn+(dc>0?dc:0),out:R.out+(dc<0?-dc:0)};
+      var lg=rid(),b=LP.db.batch();b.set(col('adminLogs').doc(lg),{by:LP.mail,op:'grant',args:JSON.stringify({uid:uid,dx:dx,dc:dc,why:why}),ts:FV().serverTimestamp()});
+      b.update(col('playerProgress').doc(uid),Object.assign(upd,{lg:lg}));
+      b.commit().then(function(){toast('OK');adPlayer(uid)}).catch(function(z){toast(errMsg(z))})};
+    document.getElementById('gsu').onclick=function(){
+      var lg=rid(),b=LP.db.batch();b.set(col('adminLogs').doc(lg),{by:LP.mail,op:R.susp?'unsuspend':'suspend',args:JSON.stringify({uid:uid}),ts:FV().serverTimestamp()});
+      b.update(col('playerProgress').doc(uid),{susp:!R.susp,lg:lg});if(!R.susp)b.delete(col('leaderboard').doc(uid));
+      b.commit().then(function(){toast('OK');adPlayer(uid)}).catch(function(z){toast(errMsg(z))})}}).catch(function(x){toast(errMsg(x))})}
 function adLoad(){
   if(LP.at==='pl'&&!LP.pl)return col('playerProgress').orderBy('xp','desc').limit(50).get().then(function(s){LP.pl=s.docs.map(function(d){var o=d.data();o.id=d.id;return o});paint()}).catch(function(x){LP.pl=[];LP.err=errMsg(x);paint()});
   if(LP.at==='lg'&&!LP.lg)return col('adminLogs').orderBy('ts','desc').limit(40).get().then(function(s){LP.lg=s.docs.map(function(d){return d.data()});paint()}).catch(function(x){LP.lg=[];LP.err=errMsg(x);paint()})}
+function cleanDoc(c,d){
+  var str=function(v,m){v=String(v==null?'':v);if(v.length>m)fail(T('Texto demasiado longo.','Text too long.'));return v},
+      num=function(v,lo,hi){v=+v;if(!isFinite(v)||v<lo||v>hi)fail(T('Número fora do intervalo.','Number out of range.'));return v},
+      rar=function(v){if(!RC[v])fail(T('Raridade inválida.','Invalid rarity.'));return v};
+  var rw=function(r){r=r||{};var o={};if(r.coins)o.coins=num(r.coins,0,1e6);if(r.xp)o.xp=num(r.xp,0,1e6);if(r.title)o.title=str(r.title,40);if(r.item)o.item=str(r.item,40);return o};
+  if(c==='rewardItems'){if(!CATN[d.cat])fail(T('Categoria inválida.','Invalid category.'));var o={cat:d.cat,name:str(d.name,60),desc:str(d.desc,160),rarity:rar(d.rarity),price:num(d.price,0,1e7),on:d.on!==false};if(d.gift)o.gift=true;
+    ['ico','val','theme','fx','c1','c2'].forEach(function(k){if(d[k])o[k]=str(d[k],40)});if(d.minLv)o.minLv=num(d.minLv,1,500);return o}
+  if(c==='achievements'){var cn=d.cond||{};if(['level','streak','stat'].indexOf(cn.type)<0)fail(T('Condição inválida.','Invalid condition.'));var cc={type:cn.type,value:num(cn.value,1,1e6)};if(cn.type==='stat')cc.stat=str(cn.stat,30);
+    return{name:str(d.name,60),desc:str(d.desc,160),ico:str(d.ico,8),rarity:rar(d.rarity),cond:cc,reward:rw(d.reward),on:d.on!==false}}
+  if(c==='missions')return{kind:d.kind==='weekly'?'weekly':'daily',name:str(d.name,60),desc:str(d.desc,160),ev:str(d.ev,30),n:num(d.n,1,1000),xp:num(d.xp||0,0,1e5),coins:num(d.coins||0,0,1e5),on:d.on!==false};
+  if(c==='titles')return{name:str(d.name,40),rarity:rar(d.rarity),on:d.on!==false};
+  fail('?')}
+function cleanSettings(d){
+  var num=function(v,lo,hi){v=+v;if(!isFinite(v)||v<lo||v>hi)fail(T('Número fora do intervalo.','Number out of range.'));return v},o={};
+  var rw=function(r){r=r||{};var x={};if(r.coins)x.coins=num(r.coins,0,1e6);if(r.xp)x.xp=num(r.xp,0,1e6);if(r.title)x.title=String(r.title).slice(0,40);if(r.item)x.item=String(r.item).slice(0,40);return x};
+  var cur=d.curve||S().curve;o.curve={base:num(cur.base,1,1e6),lin:num(cur.lin,0,1e5),quad:num(cur.quad,0,1e3),over:{}};
+  Object.keys(cur.over||{}).slice(0,500).forEach(function(k){o.curve.over[num(k,1,499)]=num(cur.over[k],1,1e7)});
+  o.maxLevel=500;o.th=mkTh(o.curve,500);
+  o.dailyXpCap=num(d.dailyXpCap!=null?d.dailyXpCap:400,0,1e6);
+  o.xp={};Object.keys(d.xp||{}).forEach(function(k){var v=d.xp[k];o.xp[String(k).slice(0,20)]=Object.assign({xp:num(v.xp||0,0,1e5),coins:num(v.coins||0,0,1e5)},v.once?{once:true}:{perDay:num(v.perDay||1,1,1000)})});
+  o.levelRewards={};Object.keys(d.levelRewards||{}).forEach(function(k){o.levelRewards[num(k,1,500)]=rw(d.levelRewards[k])});
+  o.streak={};Object.keys(d.streak||{}).forEach(function(k){o.streak[num(k,1,3650)]=rw(d.streak[k])});
+  return o}
+function seed(){
+  var s=cp(DEF.settings);s.th=mkTh(s.curve,500);
+  var w=[['gameSettings','main',s],['gameSettings','meta',{seeded:true}]];
+  ['titles','achievements','missions','rewardItems'].forEach(function(c){Object.keys(DEF[c]).forEach(function(i){w.push([c,i,DEF[c][i]])})});
+  return admBatch('seed',{n:w.length},w)}
 /* ---------- desenho ---------- */
 function paint(){
   var r=document.getElementById('lproot');if(!r||ST.tab!=='niveis')return;
@@ -2523,52 +2714,68 @@ function paint(){
   if(isAdm())tabs.push(['ad','🛠️ Admin']);
   var h='<div class="nav" role="tablist">'+tabs.map(function(t){return'<button role="tab" data-v="'+t[0]+'" class="'+(LP.v===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>';
   if(LP.err)h+='<div class="err">'+e(LP.err)+'</div>';
-  if(!LP.cat||!LP.W){h+='<div class="card"><p class="muted">'+T('A ligar ao servidor…','Connecting to the server…')+'</p></div>';r.innerHTML=h;bindNav(r);return}
+  if(!LP.cat||!LP.W){h+='<div class="card"><p class="muted">'+T('A ligar…','Connecting…')+'</p></div>';r.innerHTML=h;bindNav(r);return}
+  if(!LP.cat.ok&&LP.v!=='ad'){h+='<div class="card"><h3>'+T('Ainda em preparação','Still being set up')+'</h3><p>'+T('O administrador ainda tem de criar os valores iniciais (separador Admin, com a conta Google do administrador).','The administrator still has to create the initial values (Admin tab, signed in with the admin Google account).')+'</p></div>';r.innerHTML=h;bindNav(r);return}
   h+=LP.v==='ov'?vOv():LP.v==='lv'?vLv():LP.v==='ms'?vMs():LP.v==='md'?vMd():LP.v==='sh'?vSh():LP.v==='rk'?vRk():isAdm()?vAd():'';
   r.innerHTML=h;bindNav(r);bind(r);
   if(LP.v==='rk'&&!LP.lb)loadLb().then(paint);
-  if(LP.v==='ad')adLoad()}
+  if(LP.v==='ad'&&LP.cat.ok)adLoad()}
 function bindNav(r){r.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){LP.v=b.getAttribute('data-v');LP.err='';if(LP.v==='rk')LP.lb=null;paint()}})}
-function wrap(p,ok){return p.then(function(r){upCheck(r);if(ok)toast(ok);return refresh()}).then(paint).catch(function(x){toast(errMsg(x))})}
+function run(p,ok){return p.then(function(){if(ok)toast(ok);return refresh()}).then(function(){pushLb()}).then(paint).catch(function(x){toast(errMsg(x));return refresh().then(paint).catch(function(){})})}
+function claimMis(id){
+  var m=LP.cat.missions[id],R=LP.R,per=m.kind==='weekly'?weekIdx():today();
+  NOTES={xp:0,coins:0,levelUps:[],ach:[],titles:[],items:[]};
+  var c=mk('mis',id,per,m.kind==='daily'?1:0,m.xp,m.coins);
+  return doClaim(c).then(settle).then(function(){var r={notes:NOTES};NOTES=null;upCheck(r)}).catch(function(x){NOTES=null;throw x})}
+function buy(id){
+  var it=LP.cat.items[id];NOTES={xp:0,coins:0,levelUps:[],ach:[],titles:[],items:[]};
+  return doClaim(mk('buy',id,0,0,0,-it.price)).then(settle).then(function(){var r={notes:NOTES};NOTES=null;upCheck(r)}).catch(function(x){NOTES=null;throw x})}
+function equip(slot,id){
+  return run(LP.db.runTransaction(function(tx){return tx.get(pref()).then(function(d){
+    var o=d.data(),eq=cp(o.eq||{});if(id)eq[slot]=id;else delete eq[slot];
+    tx.update(pref(),{eq:eq,es:slot,ev:id||''})})}),T('Atualizado.','Updated.')).then(function(){
+    var it=id&&LP.cat.items[id];
+    if(slot==='theme'&&it&&it.theme){ls('elementais-tema',it.theme);try{window.dispatchEvent(new Event('elementais-extra'))}catch(x){}}})}
 function bind(r){
   var q=function(s,f){r.querySelectorAll(s).forEach(f)};
   q('[data-sh]',function(b){b.onclick=function(){LP.sh=b.getAttribute('data-sh');paint()}});
   q('[data-lb]',function(b){b.onclick=function(){LP.lbf=b.getAttribute('data-lb');LP.lb=null;LP.err='';paint()}});
   q('[data-at]',function(b){b.onclick=function(){LP.at=b.getAttribute('data-at');LP.err='';paint()}});
   q('[data-cc]',function(b){b.onclick=function(){LP.cc=b.getAttribute('data-cc');paint()}});
-  q('[data-claim]',function(b){b.onclick=function(){b.disabled=true;wrap(call('lpClaimMission',{id:b.getAttribute('data-claim')}),T('Recompensa recebida!','Reward claimed!'))}});
-  q('[data-buy]',function(b){b.onclick=function(){var it=LP.cat.items[b.getAttribute('data-buy')];if(!confirm(T('Comprar ','Buy ')+it.name+' '+T('por ','for ')+it.price+' 🪙?'))return;b.disabled=true;wrap(call('lpBuy',{id:b.getAttribute('data-buy')}),T('Comprado!','Purchased!'))}});
+  q('[data-claim]',function(b){b.onclick=function(){b.disabled=true;run(claimMis(b.getAttribute('data-claim')),T('Recompensa recebida!','Reward claimed!'))}});
+  q('[data-buy]',function(b){b.onclick=function(){var it=LP.cat.items[b.getAttribute('data-buy')];if(!confirm(T('Comprar ','Buy ')+it.name+' '+T('por ','for ')+it.price+' 🪙?'))return;b.disabled=true;run(buy(b.getAttribute('data-buy')),T('Comprado!','Purchased!'))}});
   q('[data-eq1]',function(b){b.onclick=function(){equip(b.getAttribute('data-eq1'),b.getAttribute('data-id'))}});
   q('[data-uneq]',function(b){b.onclick=function(){equip(b.getAttribute('data-uneq'),null)}});
   q('select[data-eq]',function(s){s.onchange=function(){equip(s.getAttribute('data-eq'),s.value||null)}});
-  var sv=document.getElementById('adsave');if(sv)sv.onclick=function(){var o;try{o=JSON.parse(document.getElementById('adset').value)}catch(x){toast('JSON inválido');return}call('lpAdmin',{op:'settings',d:o}).then(function(){toast(T('Guardado.','Saved.'));return loadCat(true)}).then(paint).catch(function(x){toast(errMsg(x))})};
-  var up=document.getElementById('adup');if(up)up.onclick=function(){var o;try{o=JSON.parse(document.getElementById('addata').value)}catch(x){toast('JSON inválido');return}call('lpAdmin',{op:'upsert',d:{col:LP.cc,id:document.getElementById('adid').value,data:o}}).then(function(){toast(T('Guardado.','Saved.'));return loadCat(true)}).then(paint).catch(function(x){toast(errMsg(x))})};
-  q('[data-ed]',function(b){b.onclick=function(){var i=b.getAttribute('data-ed'),src={rewardItems:LP.cat.items,achievements:LP.cat.achs,missions:LP.cat.missions,titles:LP.cat.titles}[LP.cc];document.getElementById('adid').value=i;document.getElementById('addata').value=JS(src[i]);window.scrollTo(0,document.getElementById('adid').getBoundingClientRect().top+scrollY-80)}});
-  q('[data-off]',function(b){b.onclick=function(){call('lpAdmin',{op:'disable',d:{col:LP.cc,id:b.getAttribute('data-off'),on:b.getAttribute('data-on')==='1'}}).then(function(){return loadCat(true)}).then(paint).catch(function(x){toast(errMsg(x))})}});
+  var sd=document.getElementById('adseed');if(sd)sd.onclick=function(){sd.disabled=true;seed().then(function(){return loadCat(true)}).then(function(){toast(T('Valores iniciais criados.','Initial values created.'));paint()}).catch(function(x){toast(errMsg(x));sd.disabled=false})};
+  var sv=document.getElementById('adsave');if(sv)sv.onclick=function(){var o;try{o=JSON.parse(document.getElementById('adset').value);o=cleanSettings(o)}catch(x){toast(x.lp?x.message:'JSON inválido');return}
+    admBatch('settings',{keys:Object.keys(o)},[['gameSettings','main',o,true]]).then(function(){toast(T('Guardado.','Saved.'));return loadCat(true)}).then(paint).catch(function(x){toast(errMsg(x))})};
+  var up=document.getElementById('adup');if(up)up.onclick=function(){var o,id=document.getElementById('adid').value.replace(/[^A-Za-z0-9_]/g,'');if(!id){toast('id?');return}
+    try{o=cleanDoc(LP.cc,JSON.parse(document.getElementById('addata').value))}catch(x){toast(x.lp?x.message:'JSON inválido');return}
+    admBatch('upsert',{c:LP.cc,id:id},[[LP.cc,id,o]]).then(function(){toast(T('Guardado.','Saved.'));return loadCat(true)}).then(paint).catch(function(x){toast(errMsg(x))})};
+  q('[data-ed]',function(b){b.onclick=function(){var i=b.getAttribute('data-ed'),src={rewardItems:LP.cat.items,achievements:LP.cat.achs,missions:LP.cat.missions,titles:LP.cat.titles}[LP.cc],o=cp(src[i]);delete o.lg;document.getElementById('adid').value=i;document.getElementById('addata').value=JS(o);window.scrollTo(0,document.getElementById('adid').getBoundingClientRect().top+scrollY-80)}});
+  q('[data-off]',function(b){b.onclick=function(){admBatch('toggle',{c:LP.cc,id:b.getAttribute('data-off')},[[LP.cc,b.getAttribute('data-off'),{on:b.getAttribute('data-on')==='1'},true]]).then(function(){return loadCat(true)}).then(paint).catch(function(x){toast(errMsg(x))})}});
   var fd=document.getElementById('adfind');if(fd)fd.onclick=function(){var u=document.getElementById('aduid').value.trim();if(u)adPlayer(u)};
   q('[data-pick]',function(b){b.onclick=function(){document.getElementById('aduid').value=b.getAttribute('data-pick');adPlayer(b.getAttribute('data-pick'))}})}
-function equip(slot,id){
-  wrap(call('lpEquip',{slot:slot,id:id}),T('Atualizado.','Updated.')).then(function(){
-    var it=id&&LP.cat.items[id];
-    if(slot==='theme'&&it&&it.theme){ls('elementais-tema',it.theme);try{window.dispatchEvent(new Event('elementais-extra'))}catch(x){}}})}
 window.renderNiveis=function(list){
   list.innerHTML='<div class="lp" id="lproot"></div>';paint();
   if(LP.boot){refresh().then(paint).catch(function(x){LP.err=errMsg(x);paint()});return}
   LP.boot=true;LP.err='';
-  ident().then(function(){return act('open')}).then(function(){return refresh()}).then(function(){paint();
-    return[ 'profile','update','trade','likes'].reduce(function(p,a){return p.then(function(){return new Promise(function(ok){setTimeout(ok,850)})}).then(function(){return act(a)}).catch(function(){})},Promise.resolve())}).then(function(){return refresh()}).then(paint)
+  refresh().then(function(){paint();return act('first_open')}).then(function(){return act('open')}).then(function(){return refresh()}).then(function(){paint();
+    return['profile','update','trade','like'].reduce(function(p,a){return p.then(function(){return act(a)}).catch(function(){})},Promise.resolve())}).then(function(){return refresh()}).then(paint)
   .catch(function(x){LP.boot=null;LP.err=errMsg(x);paint()})};
-/* tarefa de fundo (so para quem ja abriu a pagina de Niveis): entrada diaria e consulta da colecao */
+/* tarefa de fundo (so para quem ja abriu a pagina de Niveis): entrada diaria e consulta da coleção */
 var lastView=0;
 function bg(){
-  if(!ls('lp-on')||document.hidden)return;
-  if(ST.tab==='niveis')return;
+  if(!ls('lp-on')||document.hidden||ST.tab==='niveis')return;
   var n=Date.now();
-  if(!LP.opened){LP.opened=1;ident().then(function(){return act('open')}).catch(function(){LP.opened=0})}
-  if(ST.tab==='todos'&&n-lastView>60000&&LP.uid){lastView=n;act('view').catch(function(){})}
-  if(LP.uid&&n-(LP.lastUp||0)>300000){LP.lastUp=n;act('update').then(function(){return new Promise(function(ok){setTimeout(ok,850)})}).then(function(){return act('trade')}).catch(function(){})}
+  if(!LP.opened){LP.opened=1;refresh().then(function(){return act('open')}).catch(function(){LP.opened=0})}
+  if(!LP.uid)return;
+  if(ST.tab==='todos'&&n-lastView>60000){lastView=n;act('view').catch(function(){})}
+  if(n-(LP.lastUp||0)>300000){LP.lastUp=n;act('update').then(function(){return act('trade')}).then(function(){return act('like')}).catch(function(){})}
 }
 setTimeout(function(){bg();setInterval(bg,20000)},5000);
+if(window.__lpTest===true)window.__lpTest={act:act,LP:LP,refresh:refresh,claimMis:claimMis,buy:buy,equip:equip,settle:settle,paint:paint};
 })();
 </script>
 </body></html>
