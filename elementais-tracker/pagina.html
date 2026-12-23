@@ -2663,7 +2663,8 @@ function adPlayer(uid){
   col('playerProgress').doc(uid).get().then(function(d){var x=document.getElementById('adres');if(!x)return;if(!d.exists){x.innerHTML='<p class="muted">'+T('Jogador sem progresso.','Player has no progress.')+'</p>';return}
     var R=d.data();
     x.innerHTML='<div class="card" style="margin-top:10px"><b>'+e(uid)+'</b> '+(R.susp?'⛔ '+T('suspenso','suspended'):'')+'<br>'+T('Nível ','Level ')+lvOf(R.xp)+' · XP '+fmt(R.xp)+' · 🪙 '+fmt(R.bal)+'<div class="row" style="margin-top:8px"><input id="gxp" placeholder="XP (+/-)" style="width:110px"><input id="gco" placeholder="'+T('moedas (+/-)','coins (+/-)')+'" style="width:130px"><input id="gwy" placeholder="'+T('motivo (obrigatório)','reason (required)')+'" style="flex:1"><button class="btn2" id="ggo">'+T('Corrigir','Adjust')+'</button></div>'
-     +'<p><button class="btn2 alt" id="grs">'+T('Repor nível e XP a 0','Reset level and XP to 0')+'</button> <small class="muted">'+T('Mantém as moedas. Precisa de motivo.','Keeps coins. Needs a reason.')+'</small></p><p><button class="btn2 alt" id="gsu">'+(R.susp?T('Reativar conta','Reactivate'):T('Suspender conta','Suspend'))+'</button></p></div>';
+     +'<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn2 alt" id="grl">'+T('Repor nível (para 1)','Reset level (to 1)')+'</button><button class="btn2 alt" id="grx">'+T('Repor XP do nível atual','Reset XP of current level')+'</button><button class="btn2 alt" id="grc">'+T('Repor moedas (para 0)','Reset coins (to 0)')+'</button></div><small class="muted">'+T('Cada botão faz só uma coisa. Precisa de motivo.','Each button does one thing only. Needs a reason.')+'</small>'
+     +'<p><button class="btn2 alt" id="gsu">'+(R.susp?T('Reativar conta','Reactivate'):T('Suspender conta','Suspend'))+'</button></p></div>';
     document.getElementById('ggo').onclick=function(){
       var dx=Math.round(+document.getElementById('gxp').value||0),dc=Math.round(+document.getElementById('gco').value||0),why=document.getElementById('gwy').value.trim();
       if(why.length<4){toast(T('Escreve o motivo.','Write the reason.'));return}
@@ -2672,13 +2673,16 @@ function adPlayer(uid){
       var lg=rid(),b=LP.db.batch();b.set(col('adminLogs').doc(lg),{by:LP.mail,op:'grant',args:JSON.stringify({uid:uid,dx:dx,dc:dc,why:why}),ts:FV().serverTimestamp()});
       b.update(col('playerProgress').doc(uid),Object.assign(upd,{lg:lg}));
       b.commit().then(function(){toast('OK');adPlayer(uid)}).catch(function(z){toast(errMsg(z))})};
-    document.getElementById('grs').onclick=function(){
+    var adReset=function(op,upd,msg){
       var why=document.getElementById('gwy').value.trim();
       if(why.length<4){toast(T('Escreve o motivo.','Write the reason.'));return}
-      if(!confirm(T('Repor o nível e o XP deste jogador a 0?','Reset this player\'s level and XP to 0?')))return;
-      var lg=rid(),b=LP.db.batch();b.set(col('adminLogs').doc(lg),{by:LP.mail,op:'reset',args:JSON.stringify({uid:uid,xp:R.xp,why:why}),ts:FV().serverTimestamp()});
-      b.update(col('playerProgress').doc(uid),{xp:0,lg:lg});
+      if(!confirm(msg))return;
+      var lg=rid(),b=LP.db.batch();b.set(col('adminLogs').doc(lg),{by:LP.mail,op:op,args:JSON.stringify({uid:uid,xp:R.xp,bal:R.bal,why:why}),ts:FV().serverTimestamp()});
+      b.update(col('playerProgress').doc(uid),Object.assign({lg:lg},upd));
       b.commit().then(function(){toast('OK');adPlayer(uid)}).catch(function(z){toast(errMsg(z))})};
+    document.getElementById('grl').onclick=function(){adReset('reset_level',{xp:0},T('Repor o nível deste jogador para 1 (XP a 0)? As moedas ficam.','Reset this player to level 1 (XP 0)? Coins stay.'))};
+    document.getElementById('grx').onclick=function(){adReset('reset_xp',{xp:TH()[lvOf(R.xp)-1]||0},T('Repor só o XP do nível atual? O nível fica.','Reset only the XP of the current level? Level stays.'))};
+    document.getElementById('grc').onclick=function(){adReset('reset_coins',{bal:0,out:R.out+R.bal},T('Repor as moedas deste jogador a 0? O nível e o XP ficam.','Reset this player\'s coins to 0? Level and XP stay.'))};
     document.getElementById('gsu').onclick=function(){
       var lg=rid(),b=LP.db.batch();b.set(col('adminLogs').doc(lg),{by:LP.mail,op:R.susp?'unsuspend':'suspend',args:JSON.stringify({uid:uid}),ts:FV().serverTimestamp()});
       b.update(col('playerProgress').doc(uid),{susp:!R.susp,lg:lg});if(!R.susp)b.delete(col('leaderboard').doc(uid));

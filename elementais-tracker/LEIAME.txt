@@ -815,3 +815,6 @@ NOVIDADES DA v1.45.6
 
 NOVIDADES DA v1.45.7
 - Partilhar > Infinito: a imagem mostra so os elementais Infinito da temporada (tira as variantes de Agua, Fantasma, Peeky Peerly, Ar, Seven, Aura, Ponto Zero).
+
+NOVIDADES DA v1.45.8
+- Admin: botoes separados para repor nivel, XP do nivel atual e moedas.
