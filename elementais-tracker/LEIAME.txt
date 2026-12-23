@@ -794,3 +794,6 @@ NOVIDADES DA v1.44.0
 
 NOVIDADES DA v1.45.0
 - Niveis e Recompensas agora funciona de graca, so com regras do Firestore (sem Cloud Functions). Ver NIVEIS-LEIA-ME.txt: publicar as regras novas, criar 5 indices e carregar em Admin > Criar valores iniciais.
+
+NOVIDADES DA v1.45.1
+- Corrigidas as regras: ler um recibo que ainda nao existe era recusado e impedia o XP. Publicar de novo o firestore.rules. A pagina mostra agora o erro em vez de o esconder.

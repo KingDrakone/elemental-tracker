@@ -2761,8 +2761,8 @@ window.renderNiveis=function(list){
   list.innerHTML='<div class="lp" id="lproot"></div>';paint();
   if(LP.boot){refresh().then(paint).catch(function(x){LP.err=errMsg(x);paint()});return}
   LP.boot=true;LP.err='';
-  refresh().then(function(){paint();return act('first_open')}).then(function(){return act('open')}).then(function(){return refresh()}).then(function(){paint();
-    return['profile','update','trade','like'].reduce(function(p,a){return p.then(function(){return act(a)}).catch(function(){})},Promise.resolve())}).then(function(){return refresh()}).then(paint)
+  refresh().then(function(){paint();return act('first_open').catch(function(x){LP.err=errMsg(x)+' [first_open]'})}).then(function(){return act('open').catch(function(x){LP.err=errMsg(x)+' [open]'})}).then(function(){return refresh()}).then(function(){paint();
+    return['profile','update','trade','like'].reduce(function(p,a){return p.then(function(){return act(a)}).catch(function(x){LP.err=errMsg(x)+' ['+a+']'})},Promise.resolve())}).then(function(){return refresh()}).then(paint)
   .catch(function(x){LP.boot=null;LP.err=errMsg(x);paint()})};
 /* tarefa de fundo (so para quem ja abriu a pagina de Niveis): entrada diaria e consulta da coleção */
 var lastView=0;

@@ -357,7 +357,7 @@ service cloud.firestore {
           && (it.get('minLv', 0) == 0 || P0().xp >= lpS().th[it.minLv - 1])
           && D().rt == '' && D().ri == '';
       }
-      allow read: if (signed() && resource.data.u == uid()) || admin();
+      allow read: if signed() && (resource == null || resource.data.u == uid() || admin());
       allow create: if member() && !banned() && D().u == uid() && !P0().get('susp', false)
         && D().keys().hasOnly(['u', 'k', 'i', 'p', 'x', 'rx', 'rc', 'rt', 'ri', 'tp', 'ts'])
         && D().keys().hasAll(['u', 'k', 'i', 'p', 'x', 'rx', 'rc', 'rt', 'ri', 'tp', 'ts'])
