@@ -806,3 +806,6 @@ NOVIDADES DA v1.45.3
 
 NOVIDADES DA v1.45.4
 - O botao "Entrar com Google" passa a "Entrar" e fica no topo da pagina.
+
+NOVIDADES DA v1.45.5
+- Partilhar imagem: so os elementais Infinito.
