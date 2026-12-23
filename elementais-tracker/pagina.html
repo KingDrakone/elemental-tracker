@@ -2663,7 +2663,7 @@ function adPlayer(uid){
   col('playerProgress').doc(uid).get().then(function(d){var x=document.getElementById('adres');if(!x)return;if(!d.exists){x.innerHTML='<p class="muted">'+T('Jogador sem progresso.','Player has no progress.')+'</p>';return}
     var R=d.data();
     x.innerHTML='<div class="card" style="margin-top:10px"><b>'+e(uid)+'</b> '+(R.susp?'⛔ '+T('suspenso','suspended'):'')+'<br>'+T('Nível ','Level ')+lvOf(R.xp)+' · XP '+fmt(R.xp)+' · 🪙 '+fmt(R.bal)+'<div class="row" style="margin-top:8px"><input id="gxp" placeholder="XP (+/-)" style="width:110px"><input id="gco" placeholder="'+T('moedas (+/-)','coins (+/-)')+'" style="width:130px"><input id="gwy" placeholder="'+T('motivo (obrigatório)','reason (required)')+'" style="flex:1"><button class="btn2" id="ggo">'+T('Corrigir','Adjust')+'</button></div>'
-     +'<p><button class="btn2 alt" id="gsu">'+(R.susp?T('Reativar conta','Reactivate'):T('Suspender conta','Suspend'))+'</button></p></div>';
+     +'<p><button class="btn2 alt" id="grs">'+T('Repor nível e XP a 0','Reset level and XP to 0')+'</button> <small class="muted">'+T('Mantém as moedas. Precisa de motivo.','Keeps coins. Needs a reason.')+'</small></p><p><button class="btn2 alt" id="gsu">'+(R.susp?T('Reativar conta','Reactivate'):T('Suspender conta','Suspend'))+'</button></p></div>';
     document.getElementById('ggo').onclick=function(){
       var dx=Math.round(+document.getElementById('gxp').value||0),dc=Math.round(+document.getElementById('gco').value||0),why=document.getElementById('gwy').value.trim();
       if(why.length<4){toast(T('Escreve o motivo.','Write the reason.'));return}
@@ -2671,6 +2671,13 @@ function adPlayer(uid){
       var upd={xp:nx,bal:R.bal+dc,inn:R.inn+(dc>0?dc:0),out:R.out+(dc<0?-dc:0)};
       var lg=rid(),b=LP.db.batch();b.set(col('adminLogs').doc(lg),{by:LP.mail,op:'grant',args:JSON.stringify({uid:uid,dx:dx,dc:dc,why:why}),ts:FV().serverTimestamp()});
       b.update(col('playerProgress').doc(uid),Object.assign(upd,{lg:lg}));
+      b.commit().then(function(){toast('OK');adPlayer(uid)}).catch(function(z){toast(errMsg(z))})};
+    document.getElementById('grs').onclick=function(){
+      var why=document.getElementById('gwy').value.trim();
+      if(why.length<4){toast(T('Escreve o motivo.','Write the reason.'));return}
+      if(!confirm(T('Repor o nível e o XP deste jogador a 0?','Reset this player\'s level and XP to 0?')))return;
+      var lg=rid(),b=LP.db.batch();b.set(col('adminLogs').doc(lg),{by:LP.mail,op:'reset',args:JSON.stringify({uid:uid,xp:R.xp,why:why}),ts:FV().serverTimestamp()});
+      b.update(col('playerProgress').doc(uid),{xp:0,lg:lg});
       b.commit().then(function(){toast('OK');adPlayer(uid)}).catch(function(z){toast(errMsg(z))})};
     document.getElementById('gsu').onclick=function(){
       var lg=rid(),b=LP.db.batch();b.set(col('adminLogs').doc(lg),{by:LP.mail,op:R.susp?'unsuspend':'suspend',args:JSON.stringify({uid:uid}),ts:FV().serverTimestamp()});

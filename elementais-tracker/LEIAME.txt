@@ -800,3 +800,6 @@ NOVIDADES DA v1.45.1
 
 NOVIDADES DA v1.45.2
 - Niveis: deixa de pedir indice no Firestore para detetar trocas e gostos.
+
+NOVIDADES DA v1.45.3
+- Admin: botao para repor o nivel e o XP de um jogador a 0 (fica no registo).
