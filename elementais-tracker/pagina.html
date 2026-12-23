@@ -2433,7 +2433,7 @@ function errMsg(x){var c=x&&x.code||'',m=String(x&&x.message||x);
   if(x&&x.lp)return m;
   if(/auth\/operation-not-allowed|admin-restricted/.test(c))return T('O login anónimo não está ligado no Firebase.','Anonymous sign-in is not enabled in Firebase.');
   if(c==='permission-denied')return T('As regras do Firebase recusaram (confirma que publicaste as regras novas e que o administrador criou os valores iniciais).','Firebase rules refused (check that the new rules are published and the admin created the initial values).');
-  if(c==='failed-precondition'&&/index/i.test(m))return T('Falta criar um índice no Firestore (ver functions/LEIA-ME.txt).','A Firestore index is missing (see LEIA-ME).');
+  if(c==='failed-precondition'&&/index/i.test(m))return T('Falta criar um índice no Firestore (ver NIVEIS-LEIA-ME.txt).','A Firestore index is missing (see LEIA-ME).');
   return m}
 function fail(m){var x=new Error(m);x.lp=1;throw x}
 function col(n){return LP.db.collection(n)}
@@ -2509,10 +2509,10 @@ function planAct(a,R){
   else if((sd?R.dx:0)+rx>Sx.dailyXpCap)return Promise.resolve(null);
   var base=function(tp,ctx){return{c:mk('act',a,td,xdone,rx,rc,rt,ri,tp),ctx:ctx||{}}};
   if(a==='update')return col('users').doc(LP.uid).get().then(function(d){var t=d.exists?+d.data().t||0:0;return t>R.lu?base('',{lu:t}):null});
-  if(a==='trade')return col('posts').where('a','==',LP.uid).orderBy('ts','desc').limit(1).get().then(function(s){
-    if(s.empty)return null;var d=s.docs[0],p=d.data(),t=p.ts&&p.ts.toMillis?p.ts.toMillis():0;return p.st==='ok'&&t>R.tt?base(d.id,{tt:t}):null});
-  if(a==='like')return col('posts').where('a','==',LP.uid).orderBy('ts','desc').limit(20).get().then(function(s){
-    var ds=s.docs.filter(function(d){return(+d.data().lk||0)>(R.lb[d.id]||0)});
+  if(a==='trade')return col('posts').where('a','==',LP.uid).limit(60).get().then(function(s){
+    if(s.empty)return null;var d=s.docs.slice().sort(function(a,b){var x=a.data().ts,y=b.data().ts;return(y&&y.toMillis?y.toMillis():0)-(x&&x.toMillis?x.toMillis():0)})[0],p=d.data(),t=p.ts&&p.ts.toMillis?p.ts.toMillis():0;return p.st==='ok'&&t>R.tt?base(d.id,{tt:t}):null});
+  if(a==='like')return col('posts').where('a','==',LP.uid).limit(60).get().then(function(s){
+    var ds=s.docs.slice().sort(function(a,b){var x=a.data().ts,y=b.data().ts;return(y&&y.toMillis?y.toMillis():0)-(x&&x.toMillis?x.toMillis():0)}).slice(0,20).filter(function(d){return(+d.data().lk||0)>(R.lb[d.id]||0)});
     return Promise.all(ds.map(function(d){return d.ref.collection('likes').doc(LP.uid).get()})).then(function(m){
       for(var i=0;i<ds.length;i++)if(!m[i].exists)return base(ds[i].id);return null})});
   return Promise.resolve(base(''))}
@@ -2627,7 +2627,7 @@ function vRk(){
 function loadLb(){
   var q=col('leaderboard'),n=Date.now();
   q=LP.lbf==='wk'?q.where('wk','==',weekIdx(n)).orderBy('wxp','desc'):LP.lbf==='mo'?q.where('mk','==',monthIdx(n)).orderBy('mxp','desc'):LP.lbf==='lv'?q.orderBy('lv','desc').orderBy('xp','desc'):q.orderBy('xp','desc');
-  var f=LP.lbf;return q.limit(50).get().then(function(s){if(f!==LP.lbf)return;LP.lb=s.docs.map(function(d){var o=d.data();o.id=d.id;return o})}).catch(function(x){LP.lb=[];LP.err=T('O ranking precisa dos índices do Firestore (ver functions/LEIA-ME.txt). ','The ranking needs the Firestore indexes (see functions/LEIA-ME.txt). ')+(x&&x.code||'')})}
+  var f=LP.lbf;return q.limit(50).get().then(function(s){if(f!==LP.lbf)return;LP.lb=s.docs.map(function(d){var o=d.data();o.id=d.id;return o})}).catch(function(x){LP.lb=[];LP.err=T('O ranking precisa dos índices do Firestore (ver NIVEIS-LEIA-ME.txt). ','The ranking needs the Firestore indexes (see NIVEIS-LEIA-ME.txt). ')+(x&&x.code||'')})}
 /* ---------- administracao (as regras do Firestore validam o administrador e exigem o registo de auditoria) ---------- */
 function isAdm(){return LP.mail===ADMIN_EMAIL}
 var JS=function(o){return JSON.stringify(o,null,1)};

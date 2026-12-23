@@ -797,3 +797,6 @@ NOVIDADES DA v1.45.0
 
 NOVIDADES DA v1.45.1
 - Corrigidas as regras: ler um recibo que ainda nao existe era recusado e impedia o XP. Publicar de novo o firestore.rules. A pagina mostra agora o erro em vez de o esconder.
+
+NOVIDADES DA v1.45.2
+- Niveis: deixa de pedir indice no Firestore para detetar trocas e gostos.
