@@ -812,3 +812,6 @@ NOVIDADES DA v1.45.5
 
 NOVIDADES DA v1.45.6
 - Partilhar imagem: voltam todos os botoes.
+
+NOVIDADES DA v1.45.7
+- Partilhar > Infinito: a imagem mostra so os elementais Infinito da temporada (tira as variantes de Agua, Fantasma, Peeky Peerly, Ar, Seven, Aura, Ponto Zero).
