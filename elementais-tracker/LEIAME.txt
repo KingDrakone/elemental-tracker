@@ -824,3 +824,6 @@ NOVIDADES DA v1.45.9
 
 NOVIDADES DA v1.46.0
 - Infinito: 13 elementais novos da raridade Congelado (Guerrilheiro, Piupiu, Médico, Sabichinho, Nevuxo, Pimento, Cavaleiro, Bugado, Mecânico, Fin, Durr, Sombrio, Pompom). Já são 83 no Infinito, na página e na sobreposição do jogo.
+
+NOVIDADES DA v1.46.1
+- Os 13 Congelado novos ficam escondidos ate 24 dez 2026 as 14:00 (Portugal). Depois dessa hora aparecem sozinhos (reinicia o programa do PC).

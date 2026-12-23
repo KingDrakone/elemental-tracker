@@ -64,7 +64,8 @@ var INFK=[0,1,0,1,0,1,0,1,0,1,0,1,0,1,2,0,1,0,1,0,1,0,3,4,5,6,7,8,0,3,4,5,6,0,3,
 var INFV=EN?['Normal','Infinite','Out of Time','Golden','Jelly','Galactic','Metallic','Quack','Gem','Cube','Frozen']:['Normal','Infinito','Fora do Tempo','Dourado','Gelatinoso','Galáctico','Metalizado','Quack','Gema','Cubo','Congelado'],INFC=['#9fb3d9','#ff6fd0','#8b6cff','#f0b429','#ec5aa6','#7a4fd8','#e9a7ff','#a98bff','#d7e6ee','#7fe0c8','#7fc8ff'];
 var TEMP=P0.get('temporada')||(window.CFG||{}).temporada||'infinito',INF=TEMP==='infinito';
 var INFO={},ORDEM=[];
-if(INF){var q=0;INFN.forEach(function(g){for(var k=0;k<g[1];k++){INFO[q]={n:g[0],k:INFK[q]};ORDEM.push(q);q++}});document.getElementById('grelha').style.gridTemplateColumns='repeat(7,44px)';}
+var LIMINF=Date.now()<Date.UTC(2026,11,24,14,0,0)?70:999;
+if(INF){var q=0;INFN.forEach(function(g){for(var k=0;k<g[1]&&q<LIMINF;k++){INFO[q]={n:g[0],k:INFK[q]};ORDEM.push(q);q++}});document.getElementById('grelha').style.gridTemplateColumns='repeat(7,44px)';}
 else RARS.forEach(function(r){r[1].forEach(function(g){g[1].forEach(function(i,k){INFO[i]={n:g[0],k:k,r:r[0]};ORDEM.push(i);});});});
 if(EN){document.getElementById('ntit').textContent='NEW — ADDED TO COLLECTION';document.getElementById('ttit').textContent=INF?'Infinite':'Sprites';}else if(INF)document.getElementById('ttit').textContent='Infinito';
 var PF=null,TOTAL=ORDEM.length,P=new URLSearchParams(location.search),vistos=null,vistosD=null,tm;

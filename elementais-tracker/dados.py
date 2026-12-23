@@ -52,6 +52,9 @@ INF_ORDEM += [(n, k) for n in ("Pepp", "Chiri", "Snowbud", "Glitch") for k in (0
 INF_ORDEM += [("Nox", 10)]                    # posição 69 = inf_70 (Nox Congelado, 19 dez)
 INF_ORDEM += [(n, 10) for n in ("Cammo", "Burdie", "Stitchup", "Specks", "Snowbud", "Pepp", "Maddival", "Glitch", "Fixem", "Fin", "Durrry", "Dirk", "Chiri")]   # posição 70..82 = inf_71..83 (Congelado dos restantes 13, 23 dez)
 # posição 61..68 = inf_62..69 (17 dez)      # posição 38..60 = inf_39..61 (Ar, Seven, Aura, Ponto Zero: chegaram a 12 dez)
+import time as _t
+if _t.time() < 1798120800:        # 24 dez 2026 14:00 (Portugal): os 13 Congelado novos só entram depois (reinicia o programa)
+    del INF_ORDEM[70:]
 TOTAL_INF = len(INF_ORDEM)
 # elementais exclusivos da temporada (cartão do Elementário): os 10 originais + os 4 novos (só o Normal) = 25
 _TEMP_N = {"Specks", "Stitchup", "Fixem", "Burdie", "Durrry", "Maddival", "Nox", "Cammo", "Dirk", "Fin"}
