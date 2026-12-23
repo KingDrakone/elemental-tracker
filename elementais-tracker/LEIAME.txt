@@ -821,3 +821,6 @@ NOVIDADES DA v1.45.8
 
 NOVIDADES DA v1.45.9
 - Programa do PC: botao "Entrar" tambem no cabecalho do painel.
+
+NOVIDADES DA v1.46.0
+- Infinito: 13 elementais novos da raridade Congelado (Guerrilheiro, Piupiu, Médico, Sabichinho, Nevuxo, Pimento, Cavaleiro, Bugado, Mecânico, Fin, Durr, Sombrio, Pompom). Já são 83 no Infinito, na página e na sobreposição do jogo.

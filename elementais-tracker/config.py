@@ -7,7 +7,7 @@ PADRAO = {
     "tamanho": 100,          # % do overlay do jogo
     "idioma": "pt",          # pt | en  (overlays)
     "overlay_jogo": True,
-    "temporada": "infinito",  # infinito (70, marcados na página) | tesouro (59, reconhecidos no ecrã)
+    "temporada": "infinito",  # infinito (83, marcados na página) | tesouro (59, reconhecidos no ecrã)
     "temp_v3": False,        # interno: passa uma vez o overlay para "infinito"
     "celular": False,        # True: a página fica acessível no celular pelo Wi-Fi de casa (http://IP-do-PC:8765/pagina)
     "replay": False,         # EXPERIMENTAL: ler o .replay quando a partida acaba
