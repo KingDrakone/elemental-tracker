@@ -448,6 +448,7 @@ if(skip){s.remove();return}setTimeout(function(){s.remove()},2400)})();</script>
           <button type="button" class="ibtn sm" id="pfedit">✎</button>
           <span id="pfform" hidden><input id="pfname" class="search" maxlength="24" autocomplete="off"><button type="button" class="btn main" id="pfok"></button></span>
         </div>
+        <button type="button" class="btn main" id="cloudbtn" style="padding:6px 14px"></button>
         <button type="button" class="codebtn" id="code" title="DRAKONE"><span id="codel"></span> <b>DRAKONE</b></button>
         <span class="sync" id="sync"><i></i><span id="synct"></span></span><span class="sync on" id="onl" style="display:none" title="Pessoas online / People online"><i></i><span id="onlt"></span></span>
       </div>
@@ -489,7 +490,6 @@ if(skip){s.remove();return}setTimeout(function(){s.remove()},2400)})();</script>
         <button class="btn" id="reset" type="button"></button>
         <button class="btn" id="xexp" type="button"></button>
         <button class="btn" id="ximp" type="button"></button>
-        <button class="btn" id="cloudbtn" type="button"></button>
       </div>
     </div>
   </div>
@@ -1280,7 +1280,7 @@ function xMergeU(a,b){
 }
 function clUi(){
   var t=CT(),on=window.FB&&FB.user;
-  var b=document.getElementById('cloudbtn');if(b)b.textContent=on?t.on:t.btn;
+  var b=document.getElementById('cloudbtn');if(b)b.textContent=on?t.on:(L==='en'?'Sign in':'Entrar');
   var h=document.getElementById('clt');if(h)h.textContent=t.t;
   var p=document.getElementById('clp');if(p)p.textContent=t.p0;
   var c=document.getElementById('clclose');if(c)c.textContent=L==='en'?'Close':'Fechar';
@@ -1297,7 +1297,7 @@ function fbT(){return L==='en'?{btn:'Sign in with Google',out:'Sign out',on:'Acc
 function fbUi(){
   var t=fbT(),on=!!FB.user,p=document.getElementById('fbstat');if(!p)return;
   p.textContent=on?(t.on+(FB.user.email||'')+' — '+(FB.err?FB.err:(FB.okAt?t.sync+new Date(FB.okAt).toLocaleTimeString():t.never))):(FB.msg||t.acct);
-  var g=document.getElementById('clgoogle'),o=document.getElementById('fbout');var cb=document.getElementById('cloudbtn');if(cb)cb.textContent=on?(L==='en'?'Google account':'Conta Google'):t.btn;g.textContent=t.btn;o.textContent=t.out;g.hidden=on;o.hidden=!on;
+  var g=document.getElementById('clgoogle'),o=document.getElementById('fbout');var cb=document.getElementById('cloudbtn');if(cb)cb.textContent=on?(L==='en'?'Google account':'Conta Google'):(L==='en'?'Sign in':'Entrar');g.textContent=t.btn;o.textContent=t.out;g.hidden=on;o.hidden=!on;
 }
 function fbScript(u){return new Promise(function(ok,no){var e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=function(){no(new Error(u))};document.head.appendChild(e)})}
 function fbLoad(){

@@ -803,3 +803,6 @@ NOVIDADES DA v1.45.2
 
 NOVIDADES DA v1.45.3
 - Admin: botao para repor o nivel e o XP de um jogador a 0 (fica no registo).
+
+NOVIDADES DA v1.45.4
+- O botao "Entrar com Google" passa a "Entrar" e fica no topo da pagina.
