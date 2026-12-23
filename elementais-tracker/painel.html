@@ -142,7 +142,7 @@ button:focus-visible,.tab:focus-visible,.sel:focus-visible,a:focus-visible{outli
     <div><h1 class="app pirate">Elementais do Fortnite</h1>
       <div class="sub"><div class="pf"><select id="perfil" class="sel" aria-label="Perfil"></select><button type="button" class="pfb" id="pfnew" title="Novo perfil">+</button><button type="button" class="pfb" id="pfedit" title="Mudar o nome">&#9998;</button><span id="pfform" hidden><input id="pfname" maxlength="24" autocomplete="off"><button type="button" class="pfok" id="pfok">OK</button></span></div><span id="ver"></span><span id="codigo"></span></div></div>
   </div>
-  <div class="sync" id="sync"><i></i><span id="synct">A ligar…</span></div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn main" id="entrar" style="padding:6px 14px">Entrar</button><div class="sync" id="sync"><i></i><span id="synct">A ligar…</span></div></div>
 </header>
 <nav class="tabs" id="tabs"></nav>
 <main id="main"></main>
@@ -177,6 +177,11 @@ function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function post(o){return fetch('/painel/acao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(){tick()}).catch(function(){})}
 function tabsRender(){var n=T().tabs;$('tabs').innerHTML=n.map(function(x,i){return '<button class="tab'+(i===tab?' on':'')+'" data-t="'+i+'">'+x+'</button>'}).join('')}
+var contaOn=false,entrarPend=false;
+function entrarLbl(){$('entrar').textContent=contaOn?(S&&S.en?'Google account':'Conta Google'):(S&&S.en?'Sign in':'Entrar')}
+function enviaEntrar(){var f=$('pag');if(f&&f.contentWindow){try{f.contentWindow.postMessage({elementais:'entrar'},'*');return true}catch(e){}}return false}
+$('entrar').onclick=function(){if(tab===1&&enviaEntrar())return;entrarPend=true;tab=1;ult={};tabsRender();draw();var n=0,t=setInterval(function(){if(!entrarPend||++n>20){clearInterval(t);return}if(enviaEntrar()){}},500)};
+window.addEventListener('message',function(e){var d=e.data;if(!d)return;if(d.elementais==='aberto'){entrarPend=false;return}if(d.elementais!=='conta')return;contaOn=!!d.on;entrarLbl()});
 $('tabs').onclick=function(e){var b=e.target.closest('.tab');if(!b)return;tab=+b.dataset.t;ult={};tabsRender();draw()};
 $('perfil').onchange=function(){post({perfil:this.value})};
 var pfModo='';
@@ -302,7 +307,7 @@ $('rstg').onclick=rstGo;$('rstl').onclick=$('rstx').onclick=function(){rstAdiado
 function tick(){
  fetch('/painel/estado',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
   falhas=0;$('off').classList.remove('on');S=d;var x=T(),l=d.en?'en':'pt';
-  if(l!==langAnt){langAnt=l;document.documentElement.lang=l;tabsRender();document.querySelector('h1.app').textContent=x.titulo;$('perfil').setAttribute('aria-label',x.prof);$('off').innerHTML='<div><h2>'+x.closed+'</h2><p>'+x.closedTx+'</p></div>';enviaIdioma()}
+  if(l!==langAnt){langAnt=l;entrarLbl();document.documentElement.lang=l;tabsRender();document.querySelector('h1.app').textContent=x.titulo;$('perfil').setAttribute('aria-label',x.prof);$('off').innerHTML='<div><h2>'+x.closed+'</h2><p>'+x.closedTx+'</p></div>';enviaIdioma()}
   var u=$('upd');if(rstUi(d)){}else if(d.atualizacao){$('updt').textContent=(d.en?'New version available: v':'Há uma versão nova: v')+d.atualizacao;$('updb').textContent=d.atualizando?T().bUpdIng:T().bUpd;u.classList.add('on')}else if(!rstFoi)u.classList.remove('on');
   $('ver').textContent='v'+d.versao;$('codigo').innerHTML=x.code+'<b class="hd2">DRAKONE</b>';
   var sel=$('perfil'),k=d.perfis.map(function(p){return p.id+p.nome}).join('|')+d.perfil.id;

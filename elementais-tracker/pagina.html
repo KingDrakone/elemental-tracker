@@ -1280,7 +1280,7 @@ function xMergeU(a,b){
 }
 function clUi(){
   var t=CT(),on=window.FB&&FB.user;
-  var b=document.getElementById('cloudbtn');if(b)b.textContent=on?t.on:(L==='en'?'Sign in':'Entrar');
+  var b=document.getElementById('cloudbtn');if(b)b.textContent=on?t.on:(L==='en'?'Sign in':'Entrar');try{if(window.parent!==window)window.parent.postMessage({elementais:'conta',on:!!on},'*')}catch(x){}
   var h=document.getElementById('clt');if(h)h.textContent=t.t;
   var p=document.getElementById('clp');if(p)p.textContent=t.p0;
   var c=document.getElementById('clclose');if(c)c.textContent=L==='en'?'Close':'Fechar';
@@ -1297,7 +1297,7 @@ function fbT(){return L==='en'?{btn:'Sign in with Google',out:'Sign out',on:'Acc
 function fbUi(){
   var t=fbT(),on=!!FB.user,p=document.getElementById('fbstat');if(!p)return;
   p.textContent=on?(t.on+(FB.user.email||'')+' — '+(FB.err?FB.err:(FB.okAt?t.sync+new Date(FB.okAt).toLocaleTimeString():t.never))):(FB.msg||t.acct);
-  var g=document.getElementById('clgoogle'),o=document.getElementById('fbout');var cb=document.getElementById('cloudbtn');if(cb)cb.textContent=on?(L==='en'?'Google account':'Conta Google'):(L==='en'?'Sign in':'Entrar');g.textContent=t.btn;o.textContent=t.out;g.hidden=on;o.hidden=!on;
+  var g=document.getElementById('clgoogle'),o=document.getElementById('fbout');var cb=document.getElementById('cloudbtn');if(cb)cb.textContent=on?(L==='en'?'Google account':'Conta Google'):(L==='en'?'Sign in':'Entrar');try{if(window.parent!==window)window.parent.postMessage({elementais:'conta',on:!!on},'*')}catch(x){}g.textContent=t.btn;o.textContent=t.out;g.hidden=on;o.hidden=!on;
 }
 function fbScript(u){return new Promise(function(ok,no){var e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=function(){no(new Error(u))};document.head.appendChild(e)})}
 function fbLoad(){
@@ -1472,7 +1472,8 @@ function setLang(l){L=l;try{localStorage.setItem(LKEY,l)}catch(e){}applyLang();
   try{if(window.parent!==window&&!fromParent)window.parent.postMessage({elementais:'idioma',v:l},'*')}catch(e){}}
 /* dentro do painel (iframe): o painel e a página partilham o idioma */
 window.addEventListener('message',function(e){var d=e.data;if(window.parent===window||e.source!==window.parent)return;
-  if(d&&d.elementais==='idioma'&&(d.v==='pt'||d.v==='en')&&d.v!==L){fromParent=true;setLang(d.v);fromParent=false}});
+  if(d&&d.elementais==='idioma'&&(d.v==='pt'||d.v==='en')&&d.v!==L){fromParent=true;setLang(d.v);fromParent=false}
+  if(d&&d.elementais==='entrar'){var cb=document.getElementById('cloudbtn');if(cb)cb.click();try{window.parent.postMessage({elementais:'aberto'},'*')}catch(x){}}});
 document.getElementById('lpt').onclick=function(){setLang('pt')};
 document.getElementById('len').onclick=function(){setLang('en')};
 applyLang();

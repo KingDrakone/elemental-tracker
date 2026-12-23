@@ -818,3 +818,6 @@ NOVIDADES DA v1.45.7
 
 NOVIDADES DA v1.45.8
 - Admin: botoes separados para repor nivel, XP do nivel atual e moedas.
+
+NOVIDADES DA v1.45.9
+- Programa do PC: botao "Entrar" tambem no cabecalho do painel.
