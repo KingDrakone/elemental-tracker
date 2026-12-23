@@ -809,3 +809,6 @@ NOVIDADES DA v1.45.4
 
 NOVIDADES DA v1.45.5
 - Partilhar imagem: so os elementais Infinito.
+
+NOVIDADES DA v1.45.6
+- Partilhar imagem: voltam todos os botoes.
