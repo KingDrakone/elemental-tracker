@@ -2911,7 +2911,8 @@ function startPoll(){
 function pay(){
   var v=amountNow();AP.err='';
   if(!isFinite(v)||v<=0){AP.err=T('Escolhe ou escreve um valor válido.','Pick or type a valid amount.');paint();return}
-  var w=null;try{w=window.open('about:blank','_blank')}catch(x){}
+  var w=null,pc=(window.parent!==window)||/^(127\.0\.0\.1|localhost)$/.test(location.hostname);/* no programa do PC uma janela em branco abre o Windows a pedir uma aplicação: só se abre depois, já com o endereço do PayPal */
+  if(!pc){try{w=window.open('about:blank','_blank')}catch(x){}}
   AP.busy=true;AP.paid=null;paint();
   var tok=AP.auth&&AP.auth.currentUser?AP.auth.currentUser.getIdToken().catch(function(){return ''}):Promise.resolve('');
   tok.then(function(t){var h={'content-type':'application/json'};if(t)h.authorization='Bearer '+t;

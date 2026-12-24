@@ -830,3 +830,6 @@ NOVIDADES DA v1.46.1
 
 NOVIDADES DA v1.47.0
 - Novo separador "Apoie" com doacoes por PayPal (Sandbox primeiro): valores, moeda, anonimo, meta mensal, historico publico e painel do administrador. Instrucoes em doacoes/LEIA-ME-DOACOES.txt. Publica as regras novas do Firebase (firestore.rules).
+
+NOVIDADES DA v1.47.1
+- Apoie: no programa do PC deixa de abrir uma janela em branco antes do PayPal.
