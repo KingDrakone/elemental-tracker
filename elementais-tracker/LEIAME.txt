@@ -863,3 +863,6 @@ NOVIDADES DA v1.51.4
 
 NOVIDADES DA v1.51.5
 - Um so botao "Perfil" (com a imagem) no cabecalho: abre uma janela com Entrar / Conta Google e a escolha da imagem. Texto "Imagem de perfil" passou a "Perfil".
+
+NOVIDADES DA v1.51.6
+- Cabecalho: so a imagem do elemental (sem fundo branco nem o texto Perfil).
