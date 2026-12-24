@@ -851,3 +851,6 @@ NOVIDADES DA v1.51.0
 
 NOVIDADES DA v1.51.1
 - Clicar na imagem do cabecalho (ao lado de Entrar) abre logo a escolha: aleatoria, elemental, foto propria ou remover. A imagem aparece sempre (ovo se ainda nao escolheste).
+
+NOVIDADES DA v1.51.2
+- Removido o cartao "Imagem de perfil" dos Niveis; a imagem escolhe-se so clicando no circulo do cabecalho.
