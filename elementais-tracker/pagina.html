@@ -2400,6 +2400,50 @@ var DEF={
   fx_faiscas:{cat:'fx',name:'Efeito Faíscas',desc:'Faíscas à volta do perfil.',fx:'spark',rarity:'raro',price:400,on:true},
   fx_lendario:{cat:'fx',name:'Efeito Lendário',desc:'Aura dourada.',fx:'gold',rarity:'lendario',price:0,on:true,gift:true}}
 };
+/* v1.48: 40 000 XP por nível, mais missões e recompensas em todos os níveis (sobrepõe os valores acima) */
+(function(){
+ var st=DEF.settings,I=DEF.rewardItems,TI=DEF.titles;
+ st.curve={base:40000,lin:0,quad:0,over:{}};st.dailyXpCap=500;
+ st.xp={first_open:{xp:2000,coins:30,once:true},profile:{xp:1500,coins:15,once:true},open:{xp:300,coins:3,perDay:1},view:{xp:100,coins:0,perDay:3},update:{xp:200,coins:0,perDay:3},trade:{xp:500,coins:6,perDay:2},like:{xp:40,coins:0,perDay:10}};
+ st.streak={1:{coins:5,xp:100},3:{coins:30,xp:300},7:{coins:70,xp:1000},14:{coins:150,xp:1500},30:{coins:300,xp:3000,title:'persistente'}};
+ var NT={aventureiro:['Aventureiro','incomum'],cacador:['Caçador de Elementais','incomum'],guardiao:['Guardião','raro'],campeao:['Campeão','raro'],heroi:['Herói','epico'],conquistador:['Conquistador','epico'],sabio:['Sábio','epico'],mitico:['Mítico','lendario'],imortal:['Imortal','lendario'],titan:['Titã','lendario'],soberano:['Soberano','mitico'],transcendente:['Transcendente','mitico'],celestial:['Celestial','mitico'],eterno:['Eterno','mitico']};
+ Object.keys(NT).forEach(function(k){TI[k]={name:NT[k][0],rarity:NT[k][1],on:true}});
+ var NI={
+  av_cristal:{cat:'avatar',name:'Avatar Cristal',desc:'Exclusivo do nível 25.',ico:'💎',rarity:'raro',price:0,on:true,gift:true},
+  fr_esmeralda:{cat:'frame',name:'Moldura Esmeralda',desc:'Exclusiva do nível 40.',c1:'#2ee6a6',c2:'#0b6b4a',rarity:'epico',price:0,on:true,gift:true},
+  av_fenix:{cat:'avatar',name:'Avatar Fénix',desc:'Exclusivo do nível 60.',ico:'🦅',rarity:'epico',price:0,on:true,gift:true},
+  fr_arcoiris:{cat:'frame',name:'Moldura Arco-íris',desc:'Exclusiva do nível 90.',c1:'#ff6b6b',c2:'#6b8bff',rarity:'lendario',price:0,on:true,gift:true},
+  emb_dragao:{cat:'emblem',name:'Emblema Dragão',desc:'Exclusivo do nível 125.',ico:'🐲',rarity:'lendario',price:0,on:true,gift:true},
+  av_titan:{cat:'avatar',name:'Avatar Titã',desc:'Exclusivo do nível 250.',ico:'🗿',rarity:'mitico',price:0,on:true,gift:true},
+  fr_cosmica:{cat:'frame',name:'Moldura Cósmica',desc:'Exclusiva do nível 350.',c1:'#7a5cff',c2:'#ff4fd8',rarity:'mitico',price:0,on:true,gift:true},
+  emb_eterno:{cat:'emblem',name:'Emblema Eterno',desc:'Exclusivo do nível 450.',ico:'♾️',rarity:'mitico',price:0,on:true,gift:true}};
+ Object.keys(NI).forEach(function(k){I[k]=NI[k]});
+ DEF.missions={
+  d_entrar:{kind:'daily',name:'Entrar no aplicativo',desc:'Abre o Elementais hoje.',ev:'open',n:1,xp:400,coins:5,on:true},
+  d_colecao:{kind:'daily',name:'Consultar a coleção',desc:'Vê a tua coleção 2 vezes.',ev:'view',n:2,xp:400,coins:5,on:true},
+  d_explorar:{kind:'daily',name:'Explorador do dia',desc:'Vê a tua coleção 5 vezes.',ev:'view',n:5,xp:300,coins:4,on:true},
+  d_atualizar:{kind:'daily',name:'Atualizar a coleção',desc:'Marca ou desmarca elementais e deixa sincronizar (precisa de conta Google).',ev:'update',n:1,xp:600,coins:6,on:true},
+  d_troca:{kind:'daily',name:'Participar na Troca',desc:'Faz uma publicação válida na Troca de Elementais.',ev:'trade',n:1,xp:900,coins:10,on:true},
+  d_gostos:{kind:'daily',name:'Gostos na Troca',desc:'Recebe 3 gostos nas tuas publicações da Troca.',ev:'like',n:3,xp:500,coins:6,on:true},
+  w_diarias:{kind:'weekly',name:'Missões diárias',desc:'Conclui 5 missões diárias esta semana.',ev:'missions_done',n:5,xp:2500,coins:40,on:true},
+  w_diarias2:{kind:'weekly',name:'Mestre das missões',desc:'Conclui 20 missões diárias esta semana.',ev:'missions_done',n:20,xp:2500,coins:60,on:true},
+  w_troca:{kind:'weekly',name:'Semana de trocas',desc:'Participa na Troca em 3 ocasiões esta semana.',ev:'trade',n:3,xp:2000,coins:40,on:true},
+  w_atividade:{kind:'weekly',name:'Meta de atividade',desc:'Entra no aplicativo em 5 dias desta semana.',ev:'open',n:5,xp:2000,coins:30,on:true},
+  w_semana:{kind:'weekly',name:'Semana completa',desc:'Entra no aplicativo todos os 7 dias da semana.',ev:'open',n:7,xp:2500,coins:50,on:true},
+  w_atualizar:{kind:'weekly',name:'Coleção em dia',desc:'Atualiza a coleção em 5 ocasiões esta semana.',ev:'update',n:5,xp:2000,coins:30,on:true},
+  w_gostos:{kind:'weekly',name:'Popular',desc:'Recebe 15 gostos nas tuas publicações esta semana.',ev:'like',n:15,xp:1500,coins:40,on:true}};
+ var bonusC={5:100,30:250,75:400,100:500,150:800,200:1000,300:1500,400:2500,500:5000};
+ var titleAt={1:'iniciante',10:'explorador',20:'aventureiro',30:'cacador',40:'guardiao',50:'veterano',60:'campeao',70:'heroi',80:'conquistador',90:'sabio',100:'lendario',120:'mitico',150:'imortal',200:'titan',250:'soberano',300:'mestre',350:'transcendente',400:'celestial',450:'eterno',500:'supremo'};
+ var itemAt={20:'emb_estrela',25:'av_cristal',40:'fr_esmeralda',60:'av_fenix',75:'emb_elite',90:'fr_arcoiris',125:'emb_dragao',150:'fx_brilho',200:'emb_epico',250:'av_titan',350:'fr_cosmica',400:'fx_lendario',450:'emb_eterno',500:'emb_supremo'};
+ var shop=Object.keys(I).filter(function(k){return !I[k].gift&&I[k].price>0&&I[k].cat!=='theme'&&I[k].cat!=='title'}).sort(function(a,b){return I[a].price-I[b].price}),si=0,lr={};
+ for(var L=1;L<=500;L++){
+  var r={coins:20+Math.floor(L*1.5)+(bonusC[L]||0)};
+  if(titleAt[L])r.title=titleAt[L];
+  if(itemAt[L])r.item=itemAt[L];
+  else if(L%5===0&&si<shop.length)r.item=shop[si++];
+  lr[L]=r}
+ st.levelRewards=lr;
+})();
 function T(a,b){return L==='en'?b:a}
 function e(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}return null}
@@ -2591,7 +2635,7 @@ function vOv(){
    +'<p class="muted" style="margin-top:8px">'+T('As Moedas Elementais não são dinheiro real e não podem ser convertidas em dinheiro.','Elemental Coins are not real money and cannot be converted to money.')+'</p></div>';
   return h}
 function vLv(){
-  var P=me(),p=prog(P.xp),r=S().levelRewards,ks=Object.keys(r).map(Number).sort(function(a,b){return a-b}),h='';
+  var P=me(),p=prog(P.xp),r=S().levelRewards,ks=Object.keys(r).map(Number).filter(function(k){return r[k]&&(r[k].title||r[k].item||r[k].xp)}).sort(function(a,b){return a-b}),h='';
   h+='<div class="card"><h3>'+T('Próximos níveis','Upcoming levels')+'</h3><table><tr><th>'+T('Nível','Level')+'</th><th>XP</th><th>'+T('Recompensa','Reward')+'</th></tr>';
   for(var n=p.lv;n<Math.min(p.lv+10,S().maxLevel+1);n++){var q=n<S().maxLevel?need(n):0;h+='<tr><td>'+(n+1>S().maxLevel?n:n+1)+'</td><td>'+(n<S().maxLevel?fmt(q):'—')+'</td><td>'+rwText(r[n+1])+'</td></tr>'}
   h+='</table></div><div class="card"><h3>'+T('Marcos de recompensa','Reward milestones')+'</h3><div class="grid">'+ks.map(function(k){var ok=P.lv>=k;
@@ -2660,7 +2704,7 @@ function vAd(){
   else{
   h+='<div class="chips">'+[['sets',T('Regras de XP e níveis','XP and level rules')],['cat',T('Catálogos','Catalogs')],['pl',T('Jogadores','Players')],['lg',T('Auditoria','Audit log')]].map(function(x){return'<button data-at="'+x[0]+'" class="'+(LP.at===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
   var s=S();
-  if(LP.at==='sets')h+='<p class="muted">'+T('JSON com xp (por atividade), curve, dailyXpCap, levelRewards e streak. A tabela de níveis é recalculada ao guardar.','JSON with xp (per activity), curve, dailyXpCap, levelRewards and streak. The level table is recomputed on save.')+'</p><textarea id="adset" rows="22">'+e(JS({xp:s.xp,curve:s.curve,dailyXpCap:s.dailyXpCap,levelRewards:s.levelRewards,streak:s.streak}))+'</textarea><p><button class="btn2" id="adsave">'+T('Guardar regras','Save rules')+'</button></p>';
+  if(LP.at==='sets')h+='<p class="muted">'+T('JSON com xp (por atividade), curve, dailyXpCap, levelRewards e streak. A tabela de níveis é recalculada ao guardar.','JSON with xp (per activity), curve, dailyXpCap, levelRewards and streak. The level table is recomputed on save.')+'</p><textarea id="adset" rows="22">'+e(JS({xp:s.xp,curve:s.curve,dailyXpCap:s.dailyXpCap,levelRewards:s.levelRewards,streak:s.streak}))+'</textarea><p><button class="btn2" id="adsave">'+T('Guardar regras','Save rules')+'</button></p><p class="muted">'+T('Nova versão dos valores: 40 000 XP por nível, mais missões, moedas em todos os níveis, itens e títulos novos. Substitui as regras de XP, missões, títulos e níveis (não apaga nada dos jogadores).','New values: 40,000 XP per level, more missions, coins at every level, new items and titles. Replaces XP rules, missions, titles and level rewards (player data is untouched).')+'</p><p><button class="btn2 alt" id="adnew">'+T('Aplicar valores novos (v1.48)','Apply new values (v1.48)')+'</button></p>';
   else if(LP.at==='cat'){
     var C=LP.cc,src={rewardItems:LP.cat.items,achievements:LP.cat.achs,missions:LP.cat.missions,titles:LP.cat.titles}[C];
     h+='<div class="chips">'+[['rewardItems',T('Loja','Shop')],['achievements',T('Medalhas','Medals')],['missions',T('Missões','Missions')],['titles',T('Títulos','Titles')]].map(function(x){return'<button data-cc="'+x[0]+'" class="'+(C===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
@@ -2731,6 +2775,13 @@ function seed(){
   var w=[['gameSettings','main',s],['gameSettings','meta',{seeded:true}]];
   ['titles','achievements','missions','rewardItems'].forEach(function(c){Object.keys(DEF[c]).forEach(function(i){w.push([c,i,DEF[c][i]])})});
   return admBatch('seed',{n:w.length},w)}
+function applyNew(){
+  var st=cp(DEF.settings);st.th=mkTh(st.curve,500);
+  var w=[['gameSettings','main',st]];
+  Object.keys(DEF.titles).forEach(function(i){w.push(['titles',i,DEF.titles[i]])});
+  Object.keys(DEF.missions).forEach(function(i){w.push(['missions',i,DEF.missions[i]])});
+  Object.keys(DEF.rewardItems).forEach(function(i){if(!LP.cat.items[i])w.push(['rewardItems',i,DEF.rewardItems[i]])});
+  return admBatch('apply_v148',{n:w.length},w)}
 /* ---------- desenho ---------- */
 function paint(){
   var r=document.getElementById('lproot');if(!r||ST.tab!=='niveis')return;
@@ -2772,6 +2823,7 @@ function bind(r){
   q('[data-uneq]',function(b){b.onclick=function(){equip(b.getAttribute('data-uneq'),null)}});
   q('select[data-eq]',function(s){s.onchange=function(){equip(s.getAttribute('data-eq'),s.value||null)}});
   var sd=document.getElementById('adseed');if(sd)sd.onclick=function(){sd.disabled=true;seed().then(function(){return loadCat(true)}).then(function(){toast(T('Valores iniciais criados.','Initial values created.'));paint()}).catch(function(x){toast(errMsg(x));sd.disabled=false})};
+  var nw=document.getElementById('adnew');if(nw)nw.onclick=function(){if(!confirm(T('Aplicar os valores novos? Os níveis dos jogadores vão ser recalculados com 40 000 XP por nível.','Apply the new values? Player levels will be recomputed at 40,000 XP per level.')))return;nw.disabled=true;applyNew().then(function(){return loadCat(true)}).then(function(){toast(T('Valores novos aplicados.','New values applied.'));paint()}).catch(function(x){toast(errMsg(x));nw.disabled=false})};
   var sv=document.getElementById('adsave');if(sv)sv.onclick=function(){var o;try{o=JSON.parse(document.getElementById('adset').value);o=cleanSettings(o)}catch(x){toast(x.lp?x.message:'JSON inválido');return}
     admBatch('settings',{keys:Object.keys(o)},[['gameSettings','main',o,true]]).then(function(){toast(T('Guardado.','Saved.'));return loadCat(true)}).then(paint).catch(function(x){toast(errMsg(x))})};
   var up=document.getElementById('adup');if(up)up.onclick=function(){var o,id=document.getElementById('adid').value.replace(/[^A-Za-z0-9_]/g,'');if(!id){toast('id?');return}

@@ -33,3 +33,11 @@ Limites (por nao haver servidor):
  - Nao testei as regras no Firebase de verdade (aqui nao ha emulador). Se alguma acao der "permission-denied", diz-me qual e eu corrijo.
 
 A pasta functions/ e uma alternativa paga (plano Blaze) que nao e usada agora.
+
+NOVIDADE v1.48.0 - NIVEIS REEQUILIBRADOS
+ - Cada nivel pede 40 000 XP (fixo) e todos os ganhos de XP foram multiplicados.
+ - Um jogador muito ativo (todas as missoes diarias e semanais) faz cerca de 40 000 XP por semana = 1 nivel por semana.
+ - 6 missoes diarias e 7 semanais (antes 4 e 3).
+ - Moedas em TODOS os niveis, item da loja de 5 em 5 niveis, titulos novos de 10 em 10 (ate ao 100) e itens exclusivos de nivel.
+ - PARA ATIVAR: Niveis > Admin > Regras de XP e niveis > "Aplicar valores novos (v1.48)" (uma vez, com a conta Google do administrador).
+   Os niveis dos jogadores sao recalculados pelo XP; recompensas de nivel ja recebidas ficam recebidas.

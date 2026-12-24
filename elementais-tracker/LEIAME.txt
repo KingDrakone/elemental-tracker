@@ -833,3 +833,6 @@ NOVIDADES DA v1.47.0
 
 NOVIDADES DA v1.47.1
 - Apoie: no programa do PC deixa de abrir uma janela em branco antes do PayPal.
+
+NOVIDADES DA v1.48.0
+- Niveis: 40 000 XP por nivel, mais missoes (6 diarias, 7 semanais), moedas em todos os niveis, itens e titulos novos. Admin: botao "Aplicar valores novos (v1.48)".
