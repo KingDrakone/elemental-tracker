@@ -142,7 +142,7 @@ button:focus-visible,.tab:focus-visible,.sel:focus-visible,a:focus-visible{outli
     <div><h1 class="app pirate">Elementais do Fortnite</h1>
       <div class="sub"><div class="pf"><select id="perfil" class="sel" aria-label="Perfil"></select><button type="button" class="pfb" id="pfnew" title="Novo perfil">+</button><button type="button" class="pfb" id="pfedit" title="Mudar o nome">&#9998;</button><span id="pfform" hidden><input id="pfname" maxlength="24" autocomplete="off"><button type="button" class="pfok" id="pfok">OK</button></span></div><span id="ver"></span><span id="codigo"></span></div></div>
   </div>
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" id="foto" title="Imagem de perfil" style="width:40px;height:40px;border-radius:50%;padding:0;border:3px solid #ffd34d;background:#150a3a;cursor:pointer;overflow:hidden;flex:none;font-size:20px;color:#fff"><img alt="" hidden style="width:100%;height:100%;object-fit:cover;display:block"><span>🥚</span></button><button type="button" class="btn main" id="entrar" style="padding:6px 14px">Entrar</button><div class="sync" id="sync"><i></i><span id="synct">A ligar…</span></div></div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn main" id="entrar" style="padding:5px 14px 5px 6px;display:inline-flex;align-items:center;gap:8px"><span id="foto" role="button" tabindex="0" title="Imagem de perfil" style="width:32px;height:32px;border-radius:50%;border:2px solid #ffd34d;background:#150a3a;overflow:hidden;flex:none;display:inline-grid;place-items:center;font-size:17px;color:#fff"><img alt="" hidden style="width:100%;height:100%;object-fit:cover;display:block"><span>🥚</span></span><span id="entrart">Entrar</span></button><div class="sync" id="sync"><i></i><span id="synct">A ligar…</span></div></div>
 </header>
 <nav class="tabs" id="tabs"></nav>
 <main id="main"></main>
@@ -178,9 +178,9 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function post(o){return fetch('/painel/acao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(){tick()}).catch(function(){})}
 function tabsRender(){var n=T().tabs;$('tabs').innerHTML=n.map(function(x,i){return '<button class="tab'+(i===tab?' on':'')+'" data-t="'+i+'">'+x+'</button>'}).join('')}
 var contaOn=false,entrarPend=false;
-function entrarLbl(){$('entrar').textContent=contaOn?(S&&S.en?'Google account':'Conta Google'):(S&&S.en?'Sign in':'Entrar')}
+function entrarLbl(){$('entrart').textContent=contaOn?(S&&S.en?'Google account':'Conta Google'):(S&&S.en?'Sign in':'Entrar')}
 function enviaEntrar(){var f=$('pag');if(f&&f.contentWindow){try{f.contentWindow.postMessage({elementais:'entrar'},'*');return true}catch(e){}}return false}
-$('foto').onclick=function(){var go=function(){var f=$('pag');if(f&&f.contentWindow)try{f.contentWindow.postMessage({elementais:'fotomenu'},'*')}catch(e){}};if(tab===1){go();return}tab=1;ult={};tabsRender();draw();setTimeout(go,800);setTimeout(go,1800)};
+$('foto').onclick=function(ev){ev.stopPropagation();ev.preventDefault();var go=function(){var f=$('pag');if(f&&f.contentWindow)try{f.contentWindow.postMessage({elementais:'fotomenu'},'*')}catch(e){}};if(tab===1){go();return}tab=1;ult={};tabsRender();draw();setTimeout(go,800);setTimeout(go,1800)};
 $('entrar').onclick=function(){if(tab===1&&enviaEntrar())return;entrarPend=true;tab=1;ult={};tabsRender();draw();var n=0,t=setInterval(function(){if(!entrarPend||++n>20){clearInterval(t);return}if(enviaEntrar()){}},500)};
 window.addEventListener('message',function(e){var d=e.data;if(!d)return;if(d.elementais==='foto'){var fb=$('foto'),im=fb.querySelector('img'),sp=fb.querySelector('span');im.hidden=!d.src;sp.hidden=!!d.src;if(d.src)im.src=d.src;return}if(d.elementais==='aberto'){entrarPend=false;return}if(d.elementais!=='conta')return;contaOn=!!d.on;entrarLbl()});
 $('tabs').onclick=function(e){var b=e.target.closest('.tab');if(!b)return;tab=+b.dataset.t;ult={};tabsRender();draw()};

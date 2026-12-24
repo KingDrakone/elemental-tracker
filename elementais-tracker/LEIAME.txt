@@ -854,3 +854,6 @@ NOVIDADES DA v1.51.1
 
 NOVIDADES DA v1.51.2
 - Removido o cartao "Imagem de perfil" dos Niveis; a imagem escolhe-se so clicando no circulo do cabecalho.
+
+NOVIDADES DA v1.51.3
+- A imagem de perfil fica dentro do botao "Entrar / Conta Google" (pagina e programa do PC). Clicar na imagem abre a escolha; clicar no texto abre a conta.

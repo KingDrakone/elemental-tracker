@@ -458,8 +458,7 @@ if(skip){s.remove();return}setTimeout(function(){s.remove()},2400)})();</script>
           <button type="button" class="ibtn sm" id="pfedit">✎</button>
           <span id="pfform" hidden><input id="pfname" class="search" maxlength="24" autocomplete="off"><button type="button" class="btn main" id="pfok"></button></span>
         </div>
-        <button type="button" id="hdpic" title="Imagem de perfil" style="width:40px;height:40px;border-radius:50%;padding:0;border:3px solid #ffd34d;background:#150a3a;cursor:pointer;overflow:hidden;flex:none;font-size:20px;color:#fff"><img alt="" hidden style="width:100%;height:100%;object-fit:cover;display:block"><span>🥚</span></button>
-        <button type="button" class="btn main" id="cloudbtn" style="padding:6px 14px"></button>
+        <button type="button" class="btn main" id="cloudbtn" style="padding:5px 14px 5px 6px;display:inline-flex;align-items:center;gap:8px"><span id="hdpic" role="button" tabindex="0" title="Imagem de perfil" style="width:32px;height:32px;border-radius:50%;border:2px solid #ffd34d;background:#150a3a;overflow:hidden;flex:none;display:inline-grid;place-items:center;font-size:17px;color:#fff"><img alt="" hidden style="width:100%;height:100%;object-fit:cover;display:block"><span>🥚</span></span><span id="cloudt"></span></button>
         <button type="button" class="codebtn" id="code" title="DRAKONE"><span id="codel"></span> <b>DRAKONE</b></button>
         <span class="sync" id="sync"><i></i><span id="synct"></span></span><span class="sync on" id="onl" style="display:none" title="Pessoas online / People online"><i></i><span id="onlt"></span></span>
       </div>
@@ -1295,7 +1294,7 @@ function xMergeU(a,b){
 }
 function clUi(){
   var t=CT(),on=window.FB&&FB.user;
-  var b=document.getElementById('cloudbtn');if(b)b.textContent=on?t.on:(L==='en'?'Sign in':'Entrar');try{if(window.parent!==window)window.parent.postMessage({elementais:'conta',on:!!on},'*')}catch(x){}
+  var b=document.getElementById('cloudbtn');if(b)document.getElementById('cloudt').textContent=on?t.on:(L==='en'?'Sign in':'Entrar');try{if(window.parent!==window)window.parent.postMessage({elementais:'conta',on:!!on},'*')}catch(x){}
   var h=document.getElementById('clt');if(h)h.textContent=t.t;
   var p=document.getElementById('clp');if(p)p.textContent=t.p0;
   var c=document.getElementById('clclose');if(c)c.textContent=L==='en'?'Close':'Fechar';
@@ -1307,7 +1306,7 @@ window.hdPic=function(){var k=null,ci='';try{k=localStorage.getItem('elementais-
   var A={r:window.RUNIMG,o:window.OVIMG,i:window.INFIMG,t:window.THIMG},src=k==='u'?ci:(k&&A[k.charAt(0)]&&A[k.charAt(0)][+k.slice(1)]||'');
   var b=document.getElementById('hdpic');if(b){var im=b.querySelector('img'),sp=b.querySelector('span');im.hidden=!src;sp.hidden=!!src;if(src)im.src=src}
   try{if(window.parent!==window)window.parent.postMessage({elementais:'foto',src:src},'*')}catch(x){}};
-document.getElementById('hdpic').onclick=function(){if(window.lpPicMenu)window.lpPicMenu()};
+document.getElementById('hdpic').onclick=function(ev){ev.stopPropagation();ev.preventDefault();if(window.lpPicMenu)window.lpPicMenu()};
 setTimeout(window.hdPic,300);
 document.getElementById('clclose').onclick=function(){document.getElementById('cloud').hidden=true};
 document.getElementById('cloud').onclick=function(e){if(e.target===this)this.hidden=true};
@@ -1319,7 +1318,7 @@ function fbT(){return L==='en'?{btn:'Sign in with Google',out:'Sign out',on:'Acc
 function fbUi(){
   var t=fbT(),on=!!FB.user,p=document.getElementById('fbstat');if(!p)return;
   p.textContent=on?(t.on+(FB.user.email||'')+' — '+(FB.err?FB.err:(FB.okAt?t.sync+new Date(FB.okAt).toLocaleTimeString():t.never))):(FB.msg||t.acct);
-  var g=document.getElementById('clgoogle'),o=document.getElementById('fbout');var cb=document.getElementById('cloudbtn');if(cb)cb.textContent=on?(L==='en'?'Google account':'Conta Google'):(L==='en'?'Sign in':'Entrar');try{if(window.parent!==window)window.parent.postMessage({elementais:'conta',on:!!on},'*')}catch(x){}g.textContent=t.btn;o.textContent=t.out;g.hidden=on;o.hidden=!on;
+  var g=document.getElementById('clgoogle'),o=document.getElementById('fbout');var cb=document.getElementById('cloudbtn');if(cb)document.getElementById('cloudt').textContent=on?(L==='en'?'Google account':'Conta Google'):(L==='en'?'Sign in':'Entrar');try{if(window.parent!==window)window.parent.postMessage({elementais:'conta',on:!!on},'*')}catch(x){}g.textContent=t.btn;o.textContent=t.out;g.hidden=on;o.hidden=!on;
 }
 function fbScript(u){return new Promise(function(ok,no){var e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=function(){no(new Error(u))};document.head.appendChild(e)})}
 function fbLoad(){
