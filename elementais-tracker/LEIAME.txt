@@ -857,3 +857,6 @@ NOVIDADES DA v1.51.2
 
 NOVIDADES DA v1.51.3
 - A imagem de perfil fica dentro do botao "Entrar / Conta Google" (pagina e programa do PC). Clicar na imagem abre a escolha; clicar no texto abre a conta.
+
+NOVIDADES DA v1.51.4
+- A janela da imagem de perfil tem agora tambem o botao Entrar / Conta Google.
