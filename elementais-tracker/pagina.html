@@ -9,6 +9,8 @@
 .lp .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .lp .av{position:relative;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:46px;border:5px solid transparent;background:linear-gradient(#150a3a,#150a3a) padding-box,linear-gradient(135deg,var(--c1),var(--c2)) border-box;flex:none;--c1:#ffd34d;--c2:#a8730a}
 
+.lp .av img,.lp .mini img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}.lp .mini{overflow:hidden}
+.pickbx.lp{position:fixed;inset:0;z-index:99999;background:rgba(8,4,28,.88);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}.pickbx.lp>div{background:#150a3a;border:1px solid #4a3b8f;border-radius:16px;max-width:760px;width:100%;padding:16px}.lp .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}.lp .pgrid button{background:#22134d;border:2px solid transparent;border-radius:12px;padding:4px;color:#fff;font:600 11px var(--body);cursor:pointer}.lp .pgrid button.on{border-color:#ffd34d}.lp .pgrid img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
 .lp .av.glow{box-shadow:0 0 22px 4px rgba(37,226,245,.65)}.lp .av.spark{box-shadow:0 0 22px 4px rgba(255,79,216,.65)}.lp .av.gold{box-shadow:0 0 26px 6px rgba(255,211,77,.8)}
 .lp .lvbadge{font-weight:900;font-size:34px;line-height:1;color:var(--lg);text-shadow:0 2px 0 #7a4a00}
 .lp .bar{height:16px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(255,211,77,.4)}
@@ -2534,7 +2536,7 @@ function claimText(c){var k=c.k,i=c.i,C=LP.cat||{items:{},achs:{},missions:{}};
   if(k==='buy')return T('Loja: ','Shop: ')+((C.items[i]||{}).name||i);var sk=i==='open'?T('Entrada diária','Daily visit'):i==='trade'?T('Troca de Elementais','Elemental Trade'):i==='view'?T('Consulta da coleção','Collection visit'):i==='update'?T('Atualização da coleção','Collection update'):i==='like'?T('Gostos recebidos','Likes received'):i==='first_open'?T('Primeira entrada','First visit'):i==='profile'?T('Perfil completo','Profile complete'):i;return T('Atividade: ','Activity: ')+sk}
 function refresh(){
   return ident().then(function(){return loadCat()}).then(function(){return Promise.all([ensureInit(),col('prof').doc(LP.uid).get(),
-    col('lpClaims').where('u','==',LP.uid).orderBy('ts','desc').limit(40).get().catch(function(){return{docs:[]}})])}).then(function(r){
+    col('lpClaims').where('u','==',LP.uid).orderBy('ts','desc').limit(40).get().catch(function(){return{docs:[]}})])}).then(function(r){return col('profilePics').doc(LP.uid).get().then(function(d){LP.pic=d.exists?(d.data().p||''):''},function(){}).then(function(){return r})}).then(function(r){
     LP.name=r[1].exists&&r[1].data().n?r[1].data().n:'';
     LP.tx=r[2].docs.map(function(d){var c=d.data();return{desc:claimText(c),amt:c.rc,xp:c.rx,ts:c.ts}}).filter(function(t){return t.amt||t.xp})})}
 /* ---------- recibos (o espelho das regras) ---------- */
@@ -2558,7 +2560,7 @@ function applyCl(o,c,ctx,now){
   if(isAct&&c.i==='trade')n.tt=ctx.tt;
   n.c=cid(c);
   return n}
-function lbDoc(R){var P=norm(R),eq=R.eq||{};return{n:LP.name||'Jogador',lv:P.lv,xp:R.xp,med:Object.keys(R.ach||{}).length,av:eq.avatar||'',fr:eq.frame||'',ti:eq.title||'',wk:R.w,wxp:R.wx,mk:R.m,mxp:R.mx,ts:FV().serverTimestamp()}}
+function lbDoc(R){var P=norm(R),eq=R.eq||{};return{n:LP.name||'Jogador',lv:P.lv,xp:R.xp,med:Object.keys(R.ach||{}).length,av:eq.avatar||'',fr:eq.frame||'',ti:eq.title||'',pic:LP.pic||'',wk:R.w,wxp:R.wx,mk:R.m,mxp:R.mx,ts:FV().serverTimestamp()}}
 function pushLb(){try{if(!LP.R||LP.R.susp)return;col('leaderboard').doc(LP.uid).set(lbDoc(LP.R)).catch(function(){})}catch(x){}}
 /* grava um recibo + o progresso no mesmo lote (as regras exigem os dois) */
 function commit(c,ctx){
@@ -2622,8 +2624,9 @@ function itemIco(it,big){if(!it)return'';if(it.cat==='frame')return'<div class="
   if(it.cat==='theme')return'<div class="ic">🎨</div>';if(it.cat==='fx')return'<div class="ic">'+(it.fx==='gold'?'🌟':it.fx==='spark'?'✨':'💫')+'</div>';
   if(it.cat==='title')return'<div class="ic">🏷️</div>';return'<div class="ic">'+e(it.ico||'🎁')+'</div>'}
 function titleName(id){var c=LP.cat;if(!id||!c)return'';if(c.titles[id])return c.titles[id].name;if(c.items[id])return c.items[id].val||c.items[id].name;return id}
-function avatarHtml(P,cls){var c=LP.cat,eq=(P&&P.eq)||{},a=c&&c.items[eq.avatar],f=c&&c.items[eq.frame],fx=c&&c.items[eq.fx];
-  return'<div class="av '+(fx?fx.fx:'')+'" style="'+(f?'--c1:'+e(f.c1)+';--c2:'+e(f.c2):'')+'">'+(a?e(a.ico):'🥚')+'</div>'}
+function picSrc(k){if(!k)return'';var i=+String(k).slice(1),t=String(k).charAt(0),A={r:window.RUNIMG,o:window.OVIMG,i:window.INFIMG,t:window.THIMG}[t];return(A&&A[i])||''}
+function avatarHtml(P,cls,pic){var c=LP.cat,eq=(P&&P.eq)||{},a=c&&c.items[eq.avatar],f=c&&c.items[eq.frame],fx=c&&c.items[eq.fx];
+  return'<div class="av '+(fx?fx.fx:'')+'" style="'+(f?'--c1:'+e(f.c1)+';--c2:'+e(f.c2):'')+'">'+(pic&&picSrc(pic)?'<img alt="" src="'+picSrc(pic)+'">':(a?e(a.ico):'🥚'))+'</div>'}
 function me(){return LP.P||{xp:0,lv:1,ach:{},titles:[],inv:{},eq:{},st:{cur:0,best:0},stats:{},day:{},wk:{}}}
 function nextReward(lv){var r=S().levelRewards,ks=Object.keys(r).map(Number).sort(function(a,b){return a-b});for(var i=0;i<ks.length;i++)if(ks[i]>lv)return{lv:ks[i],r:r[ks[i]]};return null}
 function rwText(r){var o=[];if(!r)return'';if(r.coins)o.push('🪙 '+fmt(r.coins));if(r.xp)o.push('✨ '+fmt(r.xp)+' XP');if(r.title)o.push('🏷️ '+e(titleName(r.title)));if(r.item){var it=LP.cat.items[r.item];o.push('🎁 '+e(it?it.name:r.item))}return o.join(' · ')}
@@ -2634,12 +2637,13 @@ function vOv(){
   var own=function(cat){return Object.keys(c.items).filter(function(k){return c.items[k].cat===cat&&P.inv[k]}).map(function(k){return[k,c.items[k].name]})};
   var tl=(P.titles||[]).filter(function(t){return c.titles[t]}).map(function(t){return[t,c.titles[t].name]}).concat(own('title'));
   var st=P.stats||{};
-  var h='<div class="card"><div class="row">'+avatarHtml(P)+'<div style="flex:1;min-width:200px"><div style="font-size:20px;font-weight:800">'+e(LP.name||T('Jogador','Player'))+'</div>'
+  var h='<div class="card"><div class="row">'+avatarHtml(P,'',LP.pic)+'<div style="flex:1;min-width:200px"><div style="font-size:20px;font-weight:800">'+e(LP.name||T('Jogador','Player'))+'</div>'
    +'<div class="muted">'+(eq.title?'🏷️ '+e(titleName(eq.title)):T('Sem título equipado','No title equipped'))+'</div>'
    +'<div class="row" style="gap:10px;margin-top:6px"><div class="lvbadge">'+p.lv+'</div><div style="flex:1;min-width:160px"><div class="bar"><i style="width:'+p.pct+'%"></i></div>'
    +'<div class="muted" style="margin-top:4px">'+(p.need?fmt(p.cur)+' / '+fmt(p.need)+' XP · '+p.pct+'%':T('Nível máximo!','Max level!'))+'</div></div></div></div>'
    +'<div style="text-align:center"><div class="muted">'+T('Moedas Elementais','Elemental Coins')+'</div><div style="font-weight:900;font-size:28px;line-height:1.2;color:#ffd34d">🪙 '+fmt(LP.W.bal)+'</div></div></div>'
    +(nx?'<p class="muted" style="margin:12px 0 0">'+T('Próxima recompensa no nível ','Next reward at level ')+'<b>'+nx.lv+'</b>: '+rwText(nx.r)+'</p>':'')+'</div>';
+  h+='<div class="card"><h3>🖼️ '+T('Imagem de perfil','Profile picture')+'</h3><p class="muted">'+T('Escolhe a imagem de qualquer elemental ou deixa a sorte decidir.','Pick the image of any elemental or let luck decide.')+'</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn2" id="picrnd">🎲 '+T('Imagem aleatória','Random picture')+'</button><button class="btn2 alt" id="picpick">🧩 '+T('Escolher um elemental','Choose an elemental')+'</button>'+(LP.pic?'<button class="btn2 alt" id="picnone">✖ '+T('Remover','Remove')+'</button>':'')+'</div></div>';
   h+='<div class="grid" style="margin-bottom:12px">'
    +[['🔥',T('Sequência','Streak'),(P.st.cur||0)+' '+T('dias','days')+' ('+T('recorde ','best ')+(P.st.best||0)+')'],['🏅',T('Medalhas','Medals'),Object.keys(P.ach||{}).length+' / '+Object.keys(c.achs).length],
      ['🏷️',T('Títulos','Titles'),(P.titles||[]).length],['🤝',T('Trocas','Trades'),st.trades||0],['📅',T('Dias de entrada','Days opened'),st.openDays||0],['🎯',T('Missões feitas','Missions done'),st.missions||0],['⭐','XP total',fmt(P.xp)],['🪙',T('Gasto / recebido','Spent / earned'),fmt(LP.W.out)+' / '+fmt(LP.W.inn)]]
@@ -2695,7 +2699,7 @@ function vRk(){
   if(!LP.lb)return h+'<p class="muted">'+T('A carregar…','Loading…')+'</p></div>';
   if(!LP.lb.length)return h+'<p class="muted">'+T('Ainda ninguém neste ranking.','Nobody on this ranking yet.')+'</p></div>';
   LP.lb.forEach(function(d,i){var a=LP.cat.items[d.av],x=LP.lbf==='wk'?d.wxp:LP.lbf==='mo'?d.mxp:d.xp;
-    h+='<div class="rk'+(i<3?' p'+(i+1):'')+(d.id===LP.uid?' me':'')+'"><div class="pos">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</div><div class="mini">'+(a?e(a.ico):'🥚')+'</div><div class="nm">'+e(d.n)+(d.ti?'<div class="muted" style="font-weight:400">'+e(titleName(d.ti))+'</div>':'')+'</div>'
+    h+='<div class="rk'+(i<3?' p'+(i+1):'')+(d.id===LP.uid?' me':'')+'"><div class="pos">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</div><div class="mini">'+(d.pic&&picSrc(d.pic)?'<img alt="" src="'+picSrc(d.pic)+'">':(a?e(a.ico):'🥚'))+'</div><div class="nm">'+e(d.n)+(d.ti?'<div class="muted" style="font-weight:400">'+e(titleName(d.ti))+'</div>':'')+'</div>'
      +'<div style="text-align:right"><b>'+T('Nv. ','Lv. ')+d.lv+'</b><div class="muted">'+fmt(x)+' XP · 🏅 '+d.med+'</div></div></div>'});
   return h+'</div>'}
 function loadLb(){
@@ -2827,8 +2831,25 @@ function equip(slot,id){
     tx.update(pref(),{eq:eq,es:slot,ev:id||''})})}),T('Atualizado.','Updated.')).then(function(){
     var it=id&&LP.cat.items[id];
     if(slot==='theme'&&it&&it.theme){ls('elementais-tema',it.theme);try{window.dispatchEvent(new Event('elementais-extra'))}catch(x){}}})}
+function picLists(){return[['i',T('Infinito','Infinity'),window.INF,window.INFIMG],['o','Override',window.OV,window.OVIMG],['r',T('Corredores','Runners'),window.RUN,window.RUNIMG],['t','Treasure Hunters',window.THD,window.THIMG]]}
+function savePic(k){
+  return ident().then(function(){return col('profilePics').doc(LP.uid).set({p:k,ts:FV().serverTimestamp()})}).then(function(){LP.pic=k;pushLb();toast(k?T('Imagem de perfil atualizada.','Profile picture updated.'):T('Imagem removida.','Picture removed.'));paint()}).catch(function(x){toast(errMsg(x))})}
+function picRandom(){var all=[];picLists().forEach(function(l){(l[3]||[]).forEach(function(im,i){if(im)all.push(l[0]+i)})});return all[Math.floor(Math.random()*all.length)]}
+function picPicker(tab){
+  var old=document.getElementById('lppick');if(old)old.remove();
+  var Ls=picLists(),cur=Ls.filter(function(l){return l[0]===tab})[0]||Ls[0],d=document.createElement('div');d.id='lppick';d.className='lp pickbx';
+  var h='<div><div class="row" style="justify-content:space-between"><b>'+T('Escolhe o elemental','Choose the elemental')+'</b><button class="btn2 alt" id="pkx">✖</button></div><div class="chips" style="margin-top:8px">'+Ls.map(function(l){return'<button data-pt="'+l[0]+'" class="'+(l[0]===cur[0]?'on':'')+'">'+e(l[1])+'</button>'}).join('')+'</div><div class="pgrid">';
+  (cur[2]||[]).forEach(function(x,i){if(!cur[3][i])return;var nm=(typeof cname==='function'?cname(x.c):x.c)||x.c;h+='<button data-pk="'+cur[0]+i+'" class="'+(LP.pic===cur[0]+i?'on':'')+'" title="'+e(nm)+'"><img alt="" loading="lazy" src="'+cur[3][i]+'"><span>'+e(nm)+'</span></button>'});
+  d.innerHTML=h+'</div></div>';document.body.appendChild(d);
+  d.querySelector('#pkx').onclick=function(){d.remove()};
+  d.onclick=function(ev){if(ev.target===d)d.remove()};
+  d.querySelectorAll('[data-pt]').forEach(function(b){b.onclick=function(){picPicker(b.getAttribute('data-pt'))}});
+  d.querySelectorAll('[data-pk]').forEach(function(b){b.onclick=function(){d.remove();savePic(b.getAttribute('data-pk'))}})}
 function bind(r){
   var q=function(s,f){r.querySelectorAll(s).forEach(f)};
+  var b1=document.getElementById('picrnd');if(b1)b1.onclick=function(){savePic(picRandom())};
+  var b2=document.getElementById('picpick');if(b2)b2.onclick=function(){picPicker('i')};
+  var b3=document.getElementById('picnone');if(b3)b3.onclick=function(){savePic('')};
   q('[data-sh]',function(b){b.onclick=function(){LP.sh=b.getAttribute('data-sh');paint()}});
   q('[data-lb]',function(b){b.onclick=function(){LP.lbf=b.getAttribute('data-lb');LP.lb=null;LP.err='';paint()}});
   q('[data-at]',function(b){b.onclick=function(){LP.at=b.getAttribute('data-at');LP.err='';paint()}});

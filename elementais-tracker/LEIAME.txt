@@ -839,3 +839,6 @@ NOVIDADES DA v1.48.0
 
 NOVIDADES DA v1.49.0
 - Niveis: nivel maximo 200 000, nova temporada a 3 de marco de 2027, 43 missoes semanais. Regras do Firestore atualizadas.
+
+NOVIDADES DA v1.50.0
+- Niveis > Visao geral: imagem de perfil. Sortear uma imagem aleatoria ou escolher a imagem de qualquer elemental (Infinito, Override, Corredores, Treasure Hunters). Aparece no perfil e no ranking. Regras do Firestore atualizadas (profilePics).
