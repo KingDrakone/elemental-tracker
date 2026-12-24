@@ -1,0 +1,14 @@
+name = "elementais-doacoes"
+main = "index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+PAYPAL_ENV = "sandbox"            # troca para "live" só quando fores para produção
+PAYPAL_CLIENT_ID = "COLA-AQUI-O-CLIENT-ID-SANDBOX"
+FIREBASE_PROJECT_ID = "elementais-19c92"
+# ALLOWED_CURRENCIES = "EUR,USD,BRL,GBP,CAD,CHF"   # opcional: limita as moedas oferecidas
+
+# Segredos (NÃO ficam neste ficheiro; são criados com "wrangler secret put ..."):
+#   PAYPAL_CLIENT_SECRET   - Client Secret do PayPal
+#   PAYPAL_WEBHOOK_ID      - ID do webhook criado no PayPal
+#   FIREBASE_SA            - conteúdo do JSON da conta de serviço do Firebase

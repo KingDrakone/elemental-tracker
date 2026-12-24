@@ -399,5 +399,19 @@ service cloud.firestore {
       allow create: if admin() && D().by == request.auth.token.email && D().ts == request.time;
       allow update, delete: if false;
     }
+
+    // ===== DOAÇÕES (PayPal). Só o servidor das doações (conta de serviço) escreve pagamentos; nenhum utilizador os pode alterar =====
+    match /donations/{d}      { allow read: if admin(); allow write: if false; }
+    match /donationStats/{d}  { allow read: if admin(); allow write: if false; }
+    match /paypalEvents/{d}   { allow read, write: if false; }
+    match /donationSettings/{d} {
+      allow read: if true;
+      allow create, update: if lpLogged() && d == 'main'
+        && D().keys().hasOnly(['api', 'goalAmount', 'goalCurrency', 'by', 'at', 'lg'])
+        && (!('api' in D()) || (D().api is string && D().api.size() <= 200 && (D().api == '' || D().api.matches('https://.*'))))
+        && (!('goalAmount' in D()) || ((D().goalAmount is int || D().goalAmount is float) && D().goalAmount >= 0 && D().goalAmount <= 10000000))
+        && (!('goalCurrency' in D()) || (D().goalCurrency is string && D().goalCurrency.size() == 3));
+      allow delete: if false;
+    }
   }
 }

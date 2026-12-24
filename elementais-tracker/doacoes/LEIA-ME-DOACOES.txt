@@ -1,0 +1,76 @@
+APOIE O ELEMENTAIS - DOAÇÕES COM PAYPAL
+=======================================
+
+O QUE É
+- Separador "💜 Apoie" na página (computador e telemóvel): valores 1, 3, 5, 10, 20, 50, valor livre, moeda,
+  doação anónima, botão PayPal, meta mensal, histórico público e (só para ti) painel de administração.
+- Um pequeno servidor grátis (Cloudflare Worker, pasta doacoes/servidor) que fala com o PayPal e escreve no Firebase.
+  O Client Secret do PayPal fica SÓ nesse servidor. A página nunca o vê.
+- Funcionamento: a página pede ao servidor "quero doar 10 EUR" -> o servidor valida e cria a encomenda no PayPal
+  (Orders API, intent CAPTURE) -> abre-se o PayPal para aprovares -> o PayPal volta ao servidor, que captura o pagamento,
+  confere valor e moeda, confirma o estado COMPLETED e só então soma aos totais. O webhook do PayPal (com assinatura
+  verificada) confirma e trata reembolsos, e nunca conta o mesmo pagamento duas vezes.
+
+O QUE JÁ FOI TESTADO / O QUE NÃO
+- Testado: o servidor com um PayPal e um Firestore SIMULADOS (22 testes: valores inválidos, captura, duplicação,
+  valor diferente, webhook com assinatura falsa, eventos repetidos, reembolsos, histórico público sem dados privados)
+  e a página com um servidor simulado. Para correr: "node doacoes/teste/worker.test.mjs" (precisa do Node 18+).
+- NÃO testado: o PayPal real, o Cloudflare real e as regras do Firebase reais (a rede do meu ambiente está bloqueada).
+  Por isso começa SEMPRE no Sandbox e só vai para produção depois de a doação de teste aparecer certa em tudo.
+
+PASSO A PASSO (Sandbox)
+1) PayPal Developer (developer.paypal.com) > Apps & Credentials > modo Sandbox > Create App.
+   Copia o Client ID e o Secret. Em Testing Tools > Sandbox Accounts há uma conta "Business" (recebe) e uma
+   "Personal" (paga nos testes).
+2) Firebase (console.firebase.google.com) > Definições do projeto > Contas de serviço > "Gerar nova chave privada".
+   Guarda o ficheiro JSON (NÃO o partilhes, NÃO o ponhas no GitHub). O plano grátis do Firebase serve.
+3) Cloudflare (dash.cloudflare.com): cria conta grátis. No computador, com Node instalado:
+      npm install -g wrangler
+      wrangler login
+      cd doacoes/servidor
+   Abre wrangler.toml e cola o Client ID Sandbox em PAYPAL_CLIENT_ID. Depois cria os segredos:
+      wrangler secret put PAYPAL_CLIENT_SECRET        (cola o Secret Sandbox)
+      wrangler secret put FIREBASE_SA < caminho\da\chave.json
+   Publica o servidor:
+      wrangler deploy
+   No fim aparece o endereço, por exemplo https://elementais-doacoes.TEUNOME.workers.dev
+4) Webhook no PayPal: Apps & Credentials > a tua app > Webhooks > Add Webhook.
+   URL: https://elementais-doacoes.TEUNOME.workers.dev/api/webhook
+   Eventos: PAYMENT.CAPTURE.COMPLETED, PAYMENT.CAPTURE.PENDING, PAYMENT.CAPTURE.DENIED, PAYMENT.CAPTURE.DECLINED,
+            PAYMENT.CAPTURE.REFUNDED, PAYMENT.CAPTURE.REVERSED
+   Copia o Webhook ID e corre:  wrangler secret put PAYPAL_WEBHOOK_ID
+5) Regras do Firebase: Firestore > Regras > apaga tudo, cola o ficheiro firestore.rules desta pasta e Publicar.
+   (As regras impedem qualquer utilizador de criar ou alterar pagamentos; só o servidor escreve.)
+6) Na página: entra com a tua conta Google (a do administrador) > 💜 Apoie > 🛠 Admin > Configuração.
+   Cola o endereço do servidor (passo 3), define a meta mensal e a moeda da meta, Guardar.
+7) Testa: no separador Apoie escolhe um valor, carrega em "Doar com PayPal", entra com a conta PERSONAL de sandbox
+   e aprova. A página deve mostrar "Obrigado". No Admin aparece como Confirmada e a meta sobe.
+   Se algo falhar: "wrangler tail" mostra o que o servidor está a fazer.
+
+PASSAR A PRODUÇÃO (só depois dos testes e de a conta de recebimento estar pronta)
+- A tua conta PayPal tem de ser Business, verificada, e com as moedas que queres receber ativas.
+- No PayPal Developer muda para o modo Live: cria uma app Live (Client ID e Secret novos) e um webhook Live novo.
+- Em wrangler.toml: PAYPAL_ENV = "live" e o Client ID Live. Segredos novos:
+      wrangler secret put PAYPAL_CLIENT_SECRET     (o Live)
+      wrangler secret put PAYPAL_WEBHOOK_ID        (o do webhook Live)
+  e "wrangler deploy". A faixa amarela "MODO DE TESTE" desaparece sozinha.
+- Doações de teste e reais nunca se misturam: cada doação guarda o ambiente e o painel e os totais só mostram o ativo.
+
+MOEDAS
+- Por defeito: EUR, USD, BRL, GBP, CAD, CHF, AUD, NZD, SEK, NOK, DKK, PLN, CZK, HUF, JPY, MXN, SGD, HKD.
+  Para limitar, descomenta ALLOWED_CURRENCIES no wrangler.toml. O PayPal só aceita as moedas que a tua conta tiver ativas.
+- Não há conversões: cada doação fica registada na moeda escolhida e a meta só conta a moeda da meta.
+  As outras moedas aparecem à parte. Os meses contam-se no horário de Lisboa.
+- Limites por doação: de 1 a 5000 (JPY/HUF/TWD: mínimo 100).
+
+PRIVACIDADE
+- Público: nome (ou "Anónimo"), valor, moeda e data. Nunca e-mails, IDs do PayPal ou do utilizador.
+- Só tu (Google do administrador) lês a coleção donations no Firebase (regras) e exportas o CSV.
+
+LIMITAÇÕES CONHECIDAS
+- O botão é amarelo com o logótipo "PayPal" desenhado por mim; o pagamento abre no site oficial do PayPal numa
+  nova janela. O botão do SDK do PayPal não funciona dentro da página/aplicação do PC, por isso não o usei.
+- No programa do PC a janela do PayPal pode não abrir sozinha: aparece o botão "Abrir o PayPal" para clicares.
+- Proteção contra abuso é básica (limites de valor, nome limpo). Se vires pedidos estranhos, liga as regras de
+  segurança do Cloudflare (Rate limiting) ao endereço do servidor.
+- Se uma doação ficar "Pendente" muito tempo, o PayPal ainda não a confirmou (ex.: eCheck). O webhook trata do resto.

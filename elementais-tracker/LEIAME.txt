@@ -827,3 +827,6 @@ NOVIDADES DA v1.46.0
 
 NOVIDADES DA v1.46.1
 - Os 13 Congelado novos ficam escondidos ate 24 dez 2026 as 14:00 (Portugal). Depois dessa hora aparecem sozinhos (reinicia o programa do PC).
+
+NOVIDADES DA v1.47.0
+- Novo separador "Apoie" com doacoes por PayPal (Sandbox primeiro): valores, moeda, anonimo, meta mensal, historico publico e painel do administrador. Instrucoes em doacoes/LEIA-ME-DOACOES.txt. Publica as regras novas do Firebase (firestore.rules).

@@ -22,6 +22,14 @@
 .lp .rar{display:inline-block;font-weight:800;font-size:10px;line-height:1;padding:3px 7px;border-radius:99px;background:var(--rc);color:#10061f;text-transform:uppercase;margin:4px 0}
 .lp .btn2{min-height:36px;padding:6px 14px;border-radius:10px;border:0;font-weight:800;cursor:pointer;background:linear-gradient(180deg,#ffd34d,#d99a1a);color:#2a1c0f}
 .lp .btn2[disabled]{opacity:.45;cursor:not-allowed}.lp .btn2.alt{background:rgba(255,255,255,.14);color:#fff}
+.lp .ap-amts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+@media(min-width:560px){.lp .ap-amts{grid-template-columns:repeat(6,1fr)}}
+.lp .ap-a{min-height:46px;border-radius:12px;border:1px solid rgba(255,211,77,.5);background:rgba(8,4,30,.6);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.lp .ap-a.on{background:linear-gradient(180deg,#ffd34d,#d99a1a);color:#2a1c0f;border-color:#ffd34d;box-shadow:0 0 0 3px rgba(255,211,77,.25)}
+.lp .ap-pp{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:10px;border:0;border-radius:999px;background:#ffc439;color:#111;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 3px 14px rgba(0,0,0,.35)}
+.lp .ap-pp:hover{filter:brightness(1.05)}.lp .ap-pp[disabled]{opacity:.55;cursor:wait}
+.lp .ap-ppt{font:italic 900 19px/1 Arial,sans-serif;letter-spacing:-.5px}.lp .ap-ppt b:first-child{color:#253b80}.lp .ap-ppt b:last-child{color:#179bd7}
+.lp label{font-size:12.5px;opacity:.95}
 .lp .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .lp .chips button{padding:4px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer}
 .lp .chips button.on{background:#fff;color:#3d008e;font-weight:700}
@@ -614,7 +622,7 @@ function renderCal(list){
 function renderTabs(){
   var el=document.getElementById('tabs');
   var h='<button type="button" role="tab" class="tab'+(ST.tab==='todos'?' on':'')+'" data-t="todos">'+tr('all')+' <b>'+INFT+'</b></button>';
-  h+='<button type="button" role="tab" class="tab'+(ST.tab==='livro'?' on':'')+'" data-t="livro">'+TX[L].sb.tab+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='niveis'?' on':'')+'" data-t="niveis">🏆 '+(L==='en'?'Levels':'Níveis')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='cal'?' on':'')+'" data-t="cal">'+(L==='en'?'Calendar':'Calendário')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='mercado'?' on':'')+'" data-t="mercado">⇄ '+(L==='en'?'Trade':'Troca')+'<span class="badgeN" id="mkbadge2" style="display:none;background:#a3361f;color:#fff;border-radius:999px;font:700 11px sans-serif;padding:1px 7px;margin-left:5px"></span></button>';
+  h+='<button type="button" role="tab" class="tab'+(ST.tab==='livro'?' on':'')+'" data-t="livro">'+TX[L].sb.tab+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='niveis'?' on':'')+'" data-t="niveis">🏆 '+(L==='en'?'Levels':'Níveis')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='apoie'?' on':'')+'" data-t="apoie">💜 '+(L==='en'?'Support':'Apoie')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='cal'?' on':'')+'" data-t="cal">'+(L==='en'?'Calendar':'Calendário')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='mercado'?' on':'')+'" data-t="mercado">⇄ '+(L==='en'?'Trade':'Troca')+'<span class="badgeN" id="mkbadge2" style="display:none;background:#a3361f;color:#fff;border-radius:999px;font:700 11px sans-serif;padding:1px 7px;margin-left:5px"></span></button>';
   el.innerHTML=h;
   var mb=document.getElementById('mbar');if(mb){if(ST.tab==='todos'){mb.innerHTML=gBar();gBind(mb,function(){renderTabs();render()})}else mb.innerHTML=''}
   el.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){ST.tab=b.getAttribute('data-t');ST.sb='';if(ST.tab!=='mercado'&&/^#mercado/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}renderTabs();render();};});
@@ -1151,8 +1159,8 @@ function bkBanner(){var tot=0,got=0;INF.forEach(function(x,i){if(BKEX[x.c])retur
  d.innerHTML='<div><b>'+(L==='en'?'Back this season':'De volta nesta temporada')+'</b><p>'+(L==='en'?'Sprites from previous seasons that you can get again':'Sprites de temporadas anteriores que você pode pegar de novo')+'</p><span class="bkd">\u23F1 '+(L==='en'?'Leaving in '+dl+' days '+hh+' h':'Saem em '+dl+' dias '+hh+' h')+'</span></div><div class="bkn">'+got+'/'+tot+'</div>';return d}
 function render(fresh){
   var list=document.getElementById('list');list.innerHTML='';
-  var lv=ST.tab==='livro'||ST.tab==='cal'||ST.tab==='mercado'||ST.tab==='niveis';['.hero','.panel'].forEach(function(s){var e=document.querySelector(s);if(e)e.hidden=lv;});
-  if(lv){if(ST.tab==='niveis'){if(window.renderNiveis)renderNiveis(list);return;}if(ST.tab==='mercado'){if(window.renderMercado)renderMercado(list);return;}if(ST.tab==='cal'){renderCal(list);return;}if(ST.sb==='runners')renderRunners(list);else if(ST.sb==='override')renderOverride(list);else if(ST.sb==='infinite')renderInfinite(list);else if(ST.sb==='th')renderTH(list);else if(ST.sb==='full')renderFull(list);else renderLivro(list);return;}
+  var lv=ST.tab==='livro'||ST.tab==='cal'||ST.tab==='mercado'||ST.tab==='niveis'||ST.tab==='apoie';['.hero','.panel'].forEach(function(s){var e=document.querySelector(s);if(e)e.hidden=lv;});
+  if(lv){if(ST.tab==='apoie'){if(window.renderApoie)renderApoie(list);return;}if(ST.tab==='niveis'){if(window.renderNiveis)renderNiveis(list);return;}if(ST.tab==='mercado'){if(window.renderMercado)renderMercado(list);return;}if(ST.tab==='cal'){renderCal(list);return;}if(ST.sb==='runners')renderRunners(list);else if(ST.sb==='override')renderOverride(list);else if(ST.sb==='infinite')renderInfinite(list);else if(ST.sb==='th')renderTH(list);else if(ST.sb==='full')renderFull(list);else renderLivro(list);return;}
   var shown=0;if(ST.ff==null)ST.ff=0;if(ST.fs==null)ST.fs=1;
   var RR=infRars();if(ST.fs===4)RR.reverse();
   var PASSES=ST.tab==='todos'&&!ST.q?[1,2]:[0],BKW=null;
@@ -2792,6 +2800,168 @@ function bg(){
 }
 setTimeout(function(){bg();setInterval(bg,20000)},5000);
 if(window.__lpTest===true)window.__lpTest={act:act,LP:LP,refresh:refresh,claimMis:claimMis,buy:buy,equip:equip,settle:settle,paint:paint};
+})();
+</script>
+<script>/* ===== Apoie o Elementais (doações PayPal) =====
+   A página nunca vê o Client Secret: pede ao servidor das doações (Cloudflare Worker) para criar e capturar o pagamento.
+   O endereço do servidor e a meta mensal ficam em donationSettings/main (leitura pública, escrita só do administrador). */
+(function(){
+var ADMIN_EMAIL='patrickmartinspecorari@gmail.com';
+var AP={api:'',goal:null,pub:null,sel:5,custom:'',cur:'',anon:false,name:'',busy:false,msg:'',err:'',don:'',poll:null,at:'don',adm:[],admErr:'',ready:null,db:null,auth:null,mail:'',uid:'',booted:false,paid:null,link:'',set:null,tick:0};
+var AMTS=[1,3,5,10,20,50];
+function T(a,b){return L==='en'?b:a}
+function e(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}return null}
+function script(u){return new Promise(function(ok,no){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){no(new Error('script'))};document.head.appendChild(s)})}
+function sdk(){var B='https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/',p=Promise.resolve();
+  [['app',function(){return window.firebase&&firebase.initializeApp}],['auth',function(){return window.firebase&&firebase.auth}],['firestore',function(){return window.firebase&&firebase.firestore}]].forEach(function(x){p=p.then(function(){if(!x[1]())return script(B+'firebase-'+x[0]+'-compat.min.js')})});return p}
+function money(a,c){var n=parseFloat(a);try{return new Intl.NumberFormat(L==='en'?'en-GB':'pt-PT',{style:'currency',currency:c}).format(n)}catch(x){return a+' '+c}}
+function dateS(s){if(!s)return '';var d=new Date(s);return isNaN(d)?String(s):d.toLocaleDateString(L==='en'?'en-GB':'pt-PT')}
+function isAdm(){return AP.mail===ADMIN_EMAIL}
+function api(p,o){return fetch(AP.api.replace(/\/+$/,'')+p,o).then(function(r){return r.json().then(function(j){if(!r.ok){var x=new Error(j&&j.message||'Erro');x.code=j&&j.error;throw x}return j})})}
+/* mesma identidade do resto da página: Google se existir, senão a anónima já criada */
+function ident(){
+  if(AP.ready)return AP.ready;
+  AP.ready=sdk().then(function(){
+    return(ls('elementais-g')&&window.fbLoad)?fbLoad().catch(function(){}).then(function(){return new Promise(function(ok){var n=0;(function t(){if((window.FB&&FB.ready)||n++>30)return ok();setTimeout(t,100)})()})}):0}).then(function(){
+    var g=window.FB&&FB.user&&!FB.user.isAnonymous&&FB.db?FB.user:null,app;
+    if(g){app=firebase.app();AP.auth=FB.auth;AP.mail=g.email||''}
+    else{try{app=firebase.app('mercado')}catch(x){app=firebase.initializeApp(FBC,'mercado')}AP.auth=firebase.auth(app);AP.mail=''}
+    AP.db=firebase.firestore(app);
+    return new Promise(function(ok){var d=false,t=setTimeout(function(){if(!d){d=true;ok()}},4000);AP.auth.onAuthStateChanged(function(){if(!d){d=true;clearTimeout(t);ok()}})})}).then(function(){
+    AP.uid=AP.auth.currentUser?AP.auth.currentUser.uid:''});
+  AP.ready.catch(function(){AP.ready=null});return AP.ready}
+function loadSet(){return ident().then(function(){return AP.db.collection('donationSettings').doc('main').get()}).then(function(d){AP.set=d.exists?d.data():{};AP.api=String(AP.set.api||'')}).catch(function(){AP.set={};AP.api=''})}
+function loadPub(){
+  if(!AP.api){AP.pub=null;return Promise.resolve()}
+  return api('/api/public').then(function(p){AP.pub=p;AP.goal=p.goal;if(!AP.cur||p.currencies.indexOf(AP.cur)<0)AP.cur=p.currencies.indexOf(ls('ap-cur'))>-1?ls('ap-cur'):p.currencies[0]}).catch(function(x){AP.pub=null;AP.err=T('Não consegui falar com o servidor das doações.','Could not reach the donation server.')})}
+/* ---------- desenho ---------- */
+function amountNow(){var v=AP.custom!==''?parseFloat(String(AP.custom).replace(',','.')):AP.sel;return isFinite(v)?v:NaN}
+function goalBlock(){
+  var p=AP.pub;if(!p)return '';var g=p.goal;
+  var h='<div class="card"><h3 style="margin:0 0 8px;color:#ffd34d">🎯 '+T('Meta de manutenção deste mês','Maintenance goal this month')+'</h3>';
+  if(g&&g.amount>0){var got=p.monthTotals[g.currency]?parseFloat(p.monthTotals[g.currency].amount):0,pc=Math.min(100,Math.floor(got*100/g.amount));
+    h+='<div class="bar"><i style="width:'+pc+'%"></i></div><div style="display:flex;justify-content:space-between;margin-top:6px;flex-wrap:wrap;gap:6px"><b>'+money(got.toFixed(2),g.currency)+'</b><span class="muted">'+T('Objetivo','Goal')+': '+money(String(g.amount),g.currency)+' · '+pc+'%</span></div>'}
+  else h+='<p class="muted" style="margin:0">'+T('Ainda não há meta definida para este mês.','No goal set for this month yet.')+'</p>';
+  var oth=Object.keys(p.monthTotals).filter(function(c){return !g||c!==g.currency});
+  if(oth.length)h+='<p class="muted" style="margin:8px 0 0">'+T('Também recebido este mês, noutras moedas (não somado à meta): ','Also received this month in other currencies (not added to the goal): ')+oth.map(function(c){return money(p.monthTotals[c].amount,c)}).join(' · ')+'</p>';
+  return h+'</div>'}
+function histBlock(){
+  var p=AP.pub;if(!p)return '';
+  var h='<div class="card"><h3 style="margin:0 0 8px;color:#ffd34d">💜 '+T('Quem já apoiou','Recent supporters')+'</h3>';
+  if(!p.recent.length)return h+'<p class="muted" style="margin:0">'+T('Ainda ninguém apoiou. Sê o primeiro!','Nobody yet. Be the first!')+'</p></div>';
+  return h+p.recent.map(function(r){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1)"><span>'+e(r.name||T('Anónimo','Anonymous'))+'</span><span><b>'+e(money(r.amount,r.currency))+'</b> <span class="muted">'+e(dateS(r.date))+'</span></span></div>'}).join('')+'</div>'}
+function formBlock(){
+  var p=AP.pub,on=!!(AP.api&&p),h='<div class="card" style="border-color:rgba(180,108,255,.6)">';
+  h+='<h2 style="margin:0 0 4px;color:#ffd34d">💜 '+T('Apoie o Elementais','Support Elementais')+'</h2><p style="margin:0 0 12px">'+T('Ajude-nos a manter o aplicativo online e a desenvolver novas funcionalidades.','Help us keep the app online and build new features.')+'</p>';
+  if(!AP.api)return h+'<p class="muted">'+T('As doações ainda não estão ativas.','Donations are not active yet.')+(isAdm()?' '+T('Define o endereço do servidor em Admin > Configuração.','Set the server address in Admin > Settings.'):'')+'</p></div>';
+  if(!p)return h+(AP.err?'<div class="err">'+e(AP.err)+'</div>':'<p class="muted">…</p>')+'<button class="btn2 alt" id="apretry">'+T('Tentar outra vez','Retry')+'</button></div>';
+  if(p.env==='sandbox')h+='<div class="err" style="background:#4a3a08;border-color:#ffd34d">🧪 '+T('MODO DE TESTE (Sandbox): nenhum dinheiro real é cobrado.','TEST MODE (Sandbox): no real money is charged.')+'</div>';
+  h+='<div class="ap-amts">'+AMTS.map(function(a){return '<button type="button" class="ap-a'+(AP.custom===''&&AP.sel===a?' on':'')+'" data-a="'+a+'">'+e(money(String(a),AP.cur))+'</button>'}).join('')+'</div>';
+  h+='<div class="row" style="margin:10px 0;align-items:flex-end"><label style="flex:1;min-width:130px">'+T('Outro valor','Other amount')+'<input id="apcus" inputmode="decimal" placeholder="0.00" value="'+e(AP.custom)+'"></label>'
+    +'<label style="flex:1;min-width:130px">'+T('Moeda','Currency')+'<select id="apcur">'+p.currencies.map(function(c){return '<option'+(c===AP.cur?' selected':'')+'>'+c+'</option>'}).join('')+'</select></label></div>';
+  h+='<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="apanon" style="width:auto"'+(AP.anon?' checked':'')+'> '+T('Doação anónima (o meu nome não aparece)','Anonymous donation (hide my name)')+'</label>';
+  if(!AP.anon)h+='<label style="display:block;margin:8px 0">'+T('Nome público (opcional)','Public name (optional)')+'<input id="apname" maxlength="30" value="'+e(AP.name)+'" placeholder="'+T('Anónimo se ficar vazio','Anonymous if left empty')+'"></label>';
+  var v=amountNow();
+  h+='<p class="muted" style="margin:6px 0">'+'<span id="appre">'+(isFinite(v)&&v>0?T('Vais doar ','You will donate ')+'<b>'+e(money(v.toFixed(2),AP.cur))+'</b>. ':'')+'</span>'+T('A doação fica registada em ','The donation is recorded in ')+e(AP.cur)+T('. O PayPal pode mostrar-te uma conversão na tua conta, mas nós só recebemos e registamos nesta moeda.','. PayPal may show a conversion on your account, but we only receive and record this currency.')+'</p>';
+  if(AP.err)h+='<div class="err">'+e(AP.err)+'</div>';
+  if(AP.paid)h+='<div class="card" style="background:#0f3b22;border-color:#4cd964;margin:10px 0"><b>💜 '+T('Obrigado pelo teu apoio!','Thank you for your support!')+'</b><br>'+T('Recebemos ','We received ')+e(money(AP.paid.amount,AP.paid.currency))+'. '+T('Ajudas-nos a manter o Elementais online.','You help keep Elementais online.')+'</div>';
+  else if(AP.don)h+='<div class="card" style="background:#1a2a55;margin:10px 0"><b>⏳ '+T('A aguardar a confirmação do PayPal…','Waiting for PayPal confirmation…')+'</b><br><span class="muted">'+T('Conclui o pagamento na janela do PayPal. Esta página atualiza sozinha.','Finish the payment in the PayPal window. This page updates by itself.')+'</span>'+(AP.link?'<br><a class="btn2" style="display:inline-block;margin-top:8px;text-decoration:none" target="_blank" rel="noopener" href="'+e(AP.link)+'">'+T('Abrir o PayPal','Open PayPal')+'</a>':'')+' <button class="btn2 alt" id="apchk" style="margin-top:8px">'+T('Já paguei: verificar','I paid: check')+'</button></div>';
+  h+='<button type="button" class="ap-pp" id="appay"'+(AP.busy?' disabled':'')+'><span class="ap-ppt"><b>Pay</b><b>Pal</b></span> <span>'+(AP.busy?T('A preparar…','Preparing…'):T('Doar com PayPal','Donate with PayPal'))+'</span></button>';
+  h+='<p class="muted" style="margin:10px 0 0">🔒 '+T('O pagamento é feito no site do PayPal. Nós nunca vemos os teus dados de pagamento.','Payment is made on PayPal\'s site. We never see your payment details.')+'</p></div>';
+  return h}
+/* ---------- painel do administrador ---------- */
+var ST_LBL={COMPLETED:['Confirmada','Confirmed'],CREATED:['Pendente','Pending'],PENDING:['Pendente','Pending'],REFUNDED:['Reembolsada','Refunded'],PARTIALLY_REFUNDED:['Reembolso parcial','Partly refunded'],FAILED:['Falhada','Failed']};
+function stl(s){var x=ST_LBL[s]||[s,s];return L==='en'?x[1]:x[0]}
+function admBlock(){
+  var env=AP.pub?AP.pub.env:null,list=AP.adm.filter(function(d){return !env||d.env===env}),ok=list.filter(function(d){return d.status==='COMPLETED'||d.status==='PARTIALLY_REFUNDED'});
+  var tot={},cnt=0;ok.forEach(function(d){var net=d.amountMinor-(d.refundedMinor||0),dc=/^(JPY|HUF|TWD)$/.test(d.currency)?1:100;tot[d.currency]=(tot[d.currency]||0)+net/dc;cnt++});
+  var h='<div class="card"><h3 style="margin:0 0 6px;color:#ffd34d">'+T('Painel de doações','Donations panel')+(env?' · '+(env==='live'?'🟢 LIVE':'🧪 SANDBOX'):'')+'</h3><div class="muted">'+T('Mostra só o ambiente ativo; as doações de teste não se misturam com as reais. Cada moeda é somada à parte.','Shows only the active environment; test donations never mix with real ones. Each currency is summed separately.')+'</div>';
+  h+='<div class="row" style="margin:10px 0">'+'<div><div class="muted">'+T('Doações confirmadas','Confirmed donations')+'</div><b style="font-size:22px">'+cnt+'</b></div>'+Object.keys(tot).map(function(c){return '<div><div class="muted">'+T('Total em ','Total in ')+c+'</div><b style="font-size:22px">'+e(money(tot[c].toFixed(2),c))+'</b></div>'}).join('')+'</div>';
+  var grp=function(t,f){var a=list.filter(f).slice(0,25);return '<h4 style="margin:12px 0 4px">'+t+' ('+list.filter(f).length+')</h4>'+(a.length?'<div style="overflow:auto"><table style="width:100%;font-size:12.5px;border-collapse:collapse">'+a.map(function(d){return '<tr style="border-top:1px solid rgba(255,255,255,.1)"><td>'+e(dateS(d.createdAt))+'</td><td>'+e(money(d.amount,d.currency))+'</td><td>'+e(d.anonymous?T('anónima','anonymous'):(d.publicName||'—'))+'</td><td>'+e(stl(d.status))+'</td></tr>'}).join('')+'</table></div>':'<div class="muted">—</div>')};
+  h+=grp(T('Recentes','Recent'),function(){return true})+grp(T('Confirmadas','Confirmed'),function(d){return d.status==='COMPLETED'})+grp(T('Pendentes','Pending'),function(d){return d.status==='CREATED'||d.status==='PENDING'})+grp(T('Reembolsadas','Refunded'),function(d){return d.status==='REFUNDED'||d.status==='PARTIALLY_REFUNDED'});
+  h+='<div class="row" style="margin-top:12px"><button class="btn2" id="apcsv">⬇ '+T('Exportar histórico (CSV)','Export history (CSV)')+'</button><button class="btn2 alt" id="apcopy">'+T('Copiar CSV','Copy CSV')+'</button><button class="btn2 alt" id="aprel">↻ '+T('Atualizar','Refresh')+'</button></div>';
+  if(AP.admErr)h+='<div class="err" style="margin-top:10px">'+e(AP.admErr)+'</div>';
+  h+='</div>';
+  var s=AP.set||{},g=AP.pub&&AP.pub.goal;
+  h+='<div class="card"><h3 style="margin:0 0 6px;color:#ffd34d">'+T('Configuração','Settings')+'</h3>'
+   +'<label style="display:block;margin:6px 0">'+T('Endereço do servidor das doações (Worker)','Donation server address (Worker)')+'<input id="adapi" placeholder="https://elementais-doacoes.xxx.workers.dev" value="'+e(s.api||'')+'"></label>'
+   +'<div class="row"><label style="flex:1;min-width:120px">'+T('Meta mensal','Monthly goal')+'<input id="adgoal" inputmode="decimal" value="'+e(s.goalAmount!=null?s.goalAmount:'')+'"></label>'
+   +'<label style="flex:1;min-width:120px">'+T('Moeda da meta','Goal currency')+'<select id="adgc">'+((AP.pub?AP.pub.currencies:['EUR','USD','BRL','GBP']).map(function(c){return '<option'+(c===(s.goalCurrency||'EUR')?' selected':'')+'>'+c+'</option>'}).join(''))+'</select></label></div>'
+   +'<p class="muted">'+T('A meta só conta doações na moeda escolhida (sem conversões).','The goal only counts donations in the chosen currency (no conversions).')+'</p>'
+   +'<button class="btn2" id="adsave">'+T('Guardar','Save')+'</button> <span id="adok" class="muted"></span></div>';
+  return h}
+function csv(){
+  var rows=[['donationId','paypalOrderId','paypalCaptureId','userId','amount','currency','status','anonymous','publicName','createdAt','completedAt','env']];
+  AP.adm.forEach(function(d){rows.push([d.donationId,d.paypalOrderId,d.paypalCaptureId,d.userId,d.amount,d.currency,d.status,d.anonymous,d.publicName,d.createdAt,d.completedAt,d.env])});
+  return rows.map(function(r){return r.map(function(c){c=c==null?'':String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\n')}
+function loadAdm(){
+  if(!isAdm())return Promise.resolve();
+  return AP.db.collection('donations').orderBy('createdAt','desc').limit(500).get().then(function(s){AP.adm=s.docs.map(function(d){var o=d.data();['createdAt','completedAt'].forEach(function(k){o[k]=o[k]&&o[k].toDate?o[k].toDate().toISOString():(o[k]||null)});return o});AP.admErr=''}).catch(function(x){AP.admErr=T('Não consegui ler as doações (as regras novas do Firebase estão publicadas?): ','Could not read donations (are the new Firebase rules published?): ')+(x&&x.code||x)})}
+/* ---------- ações ---------- */
+function stop(){if(AP.poll){clearInterval(AP.poll);AP.poll=null}}
+function startPoll(){
+  stop();var n=0;AP.poll=setInterval(function(){
+    if(ST.tab!=='apoie'&&n>0&&!AP.don){stop();return}
+    if(++n>300){stop();return}
+    api('/api/status?d='+encodeURIComponent(AP.don)).then(function(s){
+      if(s.status==='COMPLETED'||s.status==='PARTIALLY_REFUNDED'){stop();AP.paid={amount:s.amount,currency:s.currency};AP.don='';AP.link='';ls('ap-don','');loadPub().then(paint)}
+      else if(s.status==='FAILED'){stop();AP.don='';AP.link='';ls('ap-don','');AP.err=T('O pagamento não foi concluído. Não foi cobrado nada.','The payment was not completed. You were not charged.');paint()}
+    }).catch(function(){})},3000)}
+function pay(){
+  var v=amountNow();AP.err='';
+  if(!isFinite(v)||v<=0){AP.err=T('Escolhe ou escreve um valor válido.','Pick or type a valid amount.');paint();return}
+  var w=null;try{w=window.open('about:blank','_blank')}catch(x){}
+  AP.busy=true;AP.paid=null;paint();
+  var tok=AP.auth&&AP.auth.currentUser?AP.auth.currentUser.getIdToken().catch(function(){return ''}):Promise.resolve('');
+  tok.then(function(t){var h={'content-type':'application/json'};if(t)h.authorization='Bearer '+t;
+    return api('/api/orders',{method:'POST',headers:h,body:JSON.stringify({amount:v,currency:AP.cur,anonymous:AP.anon,name:AP.anon?'':AP.name})})}).then(function(o){
+    AP.busy=false;AP.don=o.donationId;AP.link=o.approveUrl;ls('ap-don',AP.don);
+    if(w&&!w.closed){try{w.location.href=o.approveUrl}catch(x){}}
+    else{try{var w2=window.open(o.approveUrl,'_blank');if(!w2)throw 0}catch(x){}}
+    paint();startPoll()}).catch(function(x){AP.busy=false;if(w&&!w.closed)try{w.close()}catch(y){}AP.err=(x&&x.message)||T('Não foi possível iniciar o pagamento.','Could not start the payment.');paint()})}
+function download(name,txt){try{var b=new Blob([txt],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);return true}catch(x){return false}}
+function rid(){return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function saveSet(){
+  var api0=document.getElementById('adapi').value.trim().replace(/\/+$/,''),ga=parseFloat(String(document.getElementById('adgoal').value).replace(',','.')),gc=document.getElementById('adgc').value;
+  var ok=document.getElementById('adok');
+  if(api0&&!/^https:\/\//.test(api0)){ok.textContent=T('O endereço tem de começar por https://','The address must start with https://');return}
+  if(document.getElementById('adgoal').value!==''&&(!isFinite(ga)||ga<0)){ok.textContent=T('Meta inválida.','Invalid goal.');return}
+  var lg=rid(),b=AP.db.batch(),FVv=firebase.firestore.FieldValue,data={api:api0,goalAmount:isFinite(ga)?ga:0,goalCurrency:gc,by:AP.mail,at:FVv.serverTimestamp(),lg:lg};
+  b.set(AP.db.collection('adminLogs').doc(lg),{by:AP.mail,op:'donation_settings',args:JSON.stringify({api:api0,goalAmount:data.goalAmount,goalCurrency:gc}).slice(0,1500),ts:FVv.serverTimestamp()});
+  b.set(AP.db.collection('donationSettings').doc('main'),data,{merge:true});
+  b.commit().then(function(){ok.textContent=T('Guardado.','Saved.');AP.set=Object.assign({},AP.set,{api:api0,goalAmount:data.goalAmount,goalCurrency:gc});AP.api=api0;return loadPub()}).then(paint).then(function(){var o=document.getElementById('adok');if(o)o.textContent=T('Guardado.','Saved.')}).catch(function(x){ok.textContent=T('Erro: ','Error: ')+(x&&x.code||x)})}
+function bind(){
+  var r=document.getElementById('aproot');if(!r)return;
+  var q=function(s,f){Array.prototype.forEach.call(r.querySelectorAll(s),f)};
+  q('.ap-a',function(b){b.onclick=function(){AP.sel=+b.getAttribute('data-a');AP.custom='';paint()}});
+  var c=document.getElementById('apcus');if(c)c.oninput=function(){AP.custom=c.value;var v=amountNow(),pv=document.getElementById('appre');if(pv)pv.innerHTML=isFinite(v)&&v>0?T('Vais doar ','You will donate ')+'<b>'+e(money(v.toFixed(2),AP.cur))+'</b>. ':'';q('.ap-a',function(b){b.classList.toggle('on',AP.custom===''&&AP.sel===+b.getAttribute('data-a'))})};
+  var cu=document.getElementById('apcur');if(cu)cu.onchange=function(){AP.cur=cu.value;ls('ap-cur',AP.cur);paint()};
+  var an=document.getElementById('apanon');if(an)an.onchange=function(){AP.anon=an.checked;paint()};
+  var nm=document.getElementById('apname');if(nm)nm.oninput=function(){AP.name=nm.value};
+  var p=document.getElementById('appay');if(p)p.onclick=pay;
+  var rt=document.getElementById('apretry');if(rt)rt.onclick=function(){AP.err='';loadSet().then(loadPub).then(paint)};
+  var ck=document.getElementById('apchk');if(ck)ck.onclick=function(){ck.disabled=true;api('/api/capture',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({donationId:AP.don})}).then(function(s){if(s.status==='COMPLETED'){stop();AP.paid={amount:s.amount,currency:s.currency};AP.don='';AP.link='';ls('ap-don','');return loadPub()}AP.err=T('O PayPal ainda não confirmou.','PayPal has not confirmed yet.')}).catch(function(x){AP.err=x.message}).then(paint)};
+  q('[data-at]',function(b){b.onclick=function(){AP.at=b.getAttribute('data-at');if(AP.at==='adm'){loadAdm().then(paint)}paint()}});
+  var cs=document.getElementById('apcsv');if(cs)cs.onclick=function(){if(!download('doacoes-'+new Date().toISOString().slice(0,10)+'.csv',csv())){AP.admErr=T('Não consegui descarregar; usa "Copiar CSV".','Download failed; use "Copy CSV".');paint()}};
+  var cp=document.getElementById('apcopy');if(cp)cp.onclick=function(){var t=csv();try{navigator.clipboard.writeText(t).then(function(){cp.textContent=T('Copiado!','Copied!')})}catch(x){}};
+  var rl=document.getElementById('aprel');if(rl)rl.onclick=function(){loadAdm().then(paint)};
+  var sv=document.getElementById('adsave');if(sv)sv.onclick=saveSet}
+function paint(){
+  var r=document.getElementById('aproot');if(!r||ST.tab!=='apoie')return;
+  var h='';
+  if(isAdm())h+='<div class="nav"><button data-at="don" class="'+(AP.at==='don'?'on':'')+'">💜 '+T('Doar','Donate')+'</button><button data-at="adm" class="'+(AP.at==='adm'?'on':'')+'">🛠 Admin</button></div>';
+  h+=(AP.at==='adm'&&isAdm())?admBlock():(formBlock()+goalBlock()+histBlock());
+  var act=document.activeElement&&document.activeElement.id,pos=null;if(act&&document.activeElement.selectionStart!=null)pos=document.activeElement.selectionStart;
+  r.innerHTML=h;bind();
+  if(act){var el=document.getElementById(act);if(el&&(el.tagName==='INPUT'||el.tagName==='SELECT')){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(x){}}}}
+window.renderApoie=function(list){
+  list.innerHTML='<div class="lp" id="aproot"></div>';paint();
+  var go=function(){return loadSet().then(loadPub).then(function(){return isAdm()?loadAdm():0}).then(paint)};
+  if(AP.booted){loadPub().then(paint);return}
+  AP.booted=true;go().catch(function(){AP.booted=false});
+  /* volta do PayPal: se havia uma doação a meio, retoma a verificação */
+  var d=ls('ap-don');if(d&&!AP.don){AP.don=d;startPoll()}};
 })();
 </script>
 </body></html>
