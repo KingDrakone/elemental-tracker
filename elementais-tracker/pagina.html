@@ -1303,8 +1303,8 @@ function clUi(){
 }
 document.getElementById('cloudbtn').onclick=function(){document.getElementById('cloud').hidden=false;clUi()};
 /* imagem de perfil fixa ao lado de "Entrar" (guardada neste aparelho; atualiza-se quando abres os Níveis) */
-window.hdPic=function(){var k=null;try{k=localStorage.getItem('elementais-pic')}catch(x){}
-  var A={r:window.RUNIMG,o:window.OVIMG,i:window.INFIMG,t:window.THIMG},src=k&&A[k.charAt(0)]&&A[k.charAt(0)][+k.slice(1)]||'';
+window.hdPic=function(){var k=null,ci='';try{k=localStorage.getItem('elementais-pic');ci=localStorage.getItem('elementais-picimg')||''}catch(x){}
+  var A={r:window.RUNIMG,o:window.OVIMG,i:window.INFIMG,t:window.THIMG},src=k==='u'?ci:(k&&A[k.charAt(0)]&&A[k.charAt(0)][+k.slice(1)]||'');
   var b=document.getElementById('hdpic');if(b){b.hidden=!src;if(src)b.firstChild.src=src}
   try{if(window.parent!==window)window.parent.postMessage({elementais:'foto',src:src},'*')}catch(x){}};
 document.getElementById('hdpic').onclick=function(){var t=document.querySelector('[data-t=niveis]');if(t)t.click()};
@@ -2545,7 +2545,7 @@ function claimText(c){var k=c.k,i=c.i,C=LP.cat||{items:{},achs:{},missions:{}};
   if(k==='buy')return T('Loja: ','Shop: ')+((C.items[i]||{}).name||i);var sk=i==='open'?T('Entrada diária','Daily visit'):i==='trade'?T('Troca de Elementais','Elemental Trade'):i==='view'?T('Consulta da coleção','Collection visit'):i==='update'?T('Atualização da coleção','Collection update'):i==='like'?T('Gostos recebidos','Likes received'):i==='first_open'?T('Primeira entrada','First visit'):i==='profile'?T('Perfil completo','Profile complete'):i;return T('Atividade: ','Activity: ')+sk}
 function refresh(){
   return ident().then(function(){return loadCat()}).then(function(){return Promise.all([ensureInit(),col('prof').doc(LP.uid).get(),
-    col('lpClaims').where('u','==',LP.uid).orderBy('ts','desc').limit(40).get().catch(function(){return{docs:[]}})])}).then(function(r){return col('profilePics').doc(LP.uid).get().then(function(d){LP.pic=d.exists?(d.data().p||''):'';syncPic()},function(){}).then(function(){return r})}).then(function(r){
+    col('lpClaims').where('u','==',LP.uid).orderBy('ts','desc').limit(40).get().catch(function(){return{docs:[]}})])}).then(function(r){return col('profilePics').doc(LP.uid).get().then(function(d){LP.pic=d.exists?(d.data().p||''):'';if(LP.pic==='u')PICU[LP.uid]=d.data().img||'';syncPic()},function(){}).then(function(){return r})}).then(function(r){
     LP.name=r[1].exists&&r[1].data().n?r[1].data().n:'';
     LP.tx=r[2].docs.map(function(d){var c=d.data();return{desc:claimText(c),amt:c.rc,xp:c.rx,ts:c.ts}}).filter(function(t){return t.amt||t.xp})})}
 /* ---------- recibos (o espelho das regras) ---------- */
@@ -2633,9 +2633,10 @@ function itemIco(it,big){if(!it)return'';if(it.cat==='frame')return'<div class="
   if(it.cat==='theme')return'<div class="ic">🎨</div>';if(it.cat==='fx')return'<div class="ic">'+(it.fx==='gold'?'🌟':it.fx==='spark'?'✨':'💫')+'</div>';
   if(it.cat==='title')return'<div class="ic">🏷️</div>';return'<div class="ic">'+e(it.ico||'🎁')+'</div>'}
 function titleName(id){var c=LP.cat;if(!id||!c)return'';if(c.titles[id])return c.titles[id].name;if(c.items[id])return c.items[id].val||c.items[id].name;return id}
-function picSrc(k){if(!k)return'';var i=+String(k).slice(1),t=String(k).charAt(0),A={r:window.RUNIMG,o:window.OVIMG,i:window.INFIMG,t:window.THIMG}[t];return(A&&A[i])||''}
-function avatarHtml(P,cls,pic){var c=LP.cat,eq=(P&&P.eq)||{},a=c&&c.items[eq.avatar],f=c&&c.items[eq.frame],fx=c&&c.items[eq.fx];
-  return'<div class="av '+(fx?fx.fx:'')+'" style="'+(f?'--c1:'+e(f.c1)+';--c2:'+e(f.c2):'')+'">'+(pic&&picSrc(pic)?'<img alt="" src="'+picSrc(pic)+'">':(a?e(a.ico):'🥚'))+'</div>'}
+var PICU={};
+function picSrc(k,uid){if(!k)return'';if(k==='u')return PICU[uid||LP.uid]||'';var i=+String(k).slice(1),t=String(k).charAt(0),A={r:window.RUNIMG,o:window.OVIMG,i:window.INFIMG,t:window.THIMG}[t];return(A&&A[i])||''}
+function avatarHtml(P,cls,pic,uid){var c=LP.cat,eq=(P&&P.eq)||{},a=c&&c.items[eq.avatar],f=c&&c.items[eq.frame],fx=c&&c.items[eq.fx];
+  return'<div class="av '+(fx?fx.fx:'')+'" style="'+(f?'--c1:'+e(f.c1)+';--c2:'+e(f.c2):'')+'">'+(pic&&picSrc(pic,uid)?'<img alt="" src="'+picSrc(pic,uid)+'">':(a?e(a.ico):'🥚'))+'</div>'}
 function me(){return LP.P||{xp:0,lv:1,ach:{},titles:[],inv:{},eq:{},st:{cur:0,best:0},stats:{},day:{},wk:{}}}
 function nextReward(lv){var r=S().levelRewards,ks=Object.keys(r).map(Number).sort(function(a,b){return a-b});for(var i=0;i<ks.length;i++)if(ks[i]>lv)return{lv:ks[i],r:r[ks[i]]};return null}
 function rwText(r){var o=[];if(!r)return'';if(r.coins)o.push('🪙 '+fmt(r.coins));if(r.xp)o.push('✨ '+fmt(r.xp)+' XP');if(r.title)o.push('🏷️ '+e(titleName(r.title)));if(r.item){var it=LP.cat.items[r.item];o.push('🎁 '+e(it?it.name:r.item))}return o.join(' · ')}
@@ -2652,7 +2653,7 @@ function vOv(){
    +'<div class="muted" style="margin-top:4px">'+(p.need?fmt(p.cur)+' / '+fmt(p.need)+' XP · '+p.pct+'%':T('Nível máximo!','Max level!'))+'</div></div></div></div>'
    +'<div style="text-align:center"><div class="muted">'+T('Moedas Elementais','Elemental Coins')+'</div><div style="font-weight:900;font-size:28px;line-height:1.2;color:#ffd34d">🪙 '+fmt(LP.W.bal)+'</div></div></div>'
    +(nx?'<p class="muted" style="margin:12px 0 0">'+T('Próxima recompensa no nível ','Next reward at level ')+'<b>'+nx.lv+'</b>: '+rwText(nx.r)+'</p>':'')+'</div>';
-  h+='<div class="card"><h3>🖼️ '+T('Imagem de perfil','Profile picture')+'</h3><p class="muted">'+T('Escolhe a imagem de qualquer elemental ou deixa a sorte decidir.','Pick the image of any elemental or let luck decide.')+'</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn2" id="picrnd">🎲 '+T('Imagem aleatória','Random picture')+'</button><button class="btn2 alt" id="picpick">🧩 '+T('Escolher um elemental','Choose an elemental')+'</button>'+(LP.pic?'<button class="btn2 alt" id="picnone">✖ '+T('Remover','Remove')+'</button>':'')+'</div></div>';
+  h+='<div class="card"><h3>🖼️ '+T('Imagem de perfil','Profile picture')+'</h3><p class="muted">'+T('Escolhe a imagem de qualquer elemental ou deixa a sorte decidir.','Pick the image of any elemental or let luck decide.')+'</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn2" id="picrnd">🎲 '+T('Imagem aleatória','Random picture')+'</button><button class="btn2 alt" id="picpick">🧩 '+T('Escolher um elemental','Choose an elemental')+'</button><button class="btn2 alt" id="picup">📷 '+T('Usar uma foto minha','Use my own photo')+'</button><input type="file" id="picfile" accept="image/*" hidden>'+(LP.pic?'<button class="btn2 alt" id="picnone">✖ '+T('Remover','Remove')+'</button>':'')+'</div></div>';
   h+='<div class="grid" style="margin-bottom:12px">'
    +[['🔥',T('Sequência','Streak'),(P.st.cur||0)+' '+T('dias','days')+' ('+T('recorde ','best ')+(P.st.best||0)+')'],['🏅',T('Medalhas','Medals'),Object.keys(P.ach||{}).length+' / '+Object.keys(c.achs).length],
      ['🏷️',T('Títulos','Titles'),(P.titles||[]).length],['🤝',T('Trocas','Trades'),st.trades||0],['📅',T('Dias de entrada','Days opened'),st.openDays||0],['🎯',T('Missões feitas','Missions done'),st.missions||0],['⭐','XP total',fmt(P.xp)],['🪙',T('Gasto / recebido','Spent / earned'),fmt(LP.W.out)+' / '+fmt(LP.W.inn)]]
@@ -2708,9 +2709,10 @@ function vRk(){
   if(!LP.lb)return h+'<p class="muted">'+T('A carregar…','Loading…')+'</p></div>';
   if(!LP.lb.length)return h+'<p class="muted">'+T('Ainda ninguém neste ranking.','Nobody on this ranking yet.')+'</p></div>';
   LP.lb.forEach(function(d,i){var a=LP.cat.items[d.av],x=LP.lbf==='wk'?d.wxp:LP.lbf==='mo'?d.mxp:d.xp;
-    h+='<div class="rk'+(i<3?' p'+(i+1):'')+(d.id===LP.uid?' me':'')+'"><div class="pos">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</div><div class="mini">'+(d.pic&&picSrc(d.pic)?'<img alt="" src="'+picSrc(d.pic)+'">':(a?e(a.ico):'🥚'))+'</div><div class="nm">'+e(d.n)+(d.ti?'<div class="muted" style="font-weight:400">'+e(titleName(d.ti))+'</div>':'')+'</div>'
+    h+='<div class="rk'+(i<3?' p'+(i+1):'')+(d.id===LP.uid?' me':'')+'"><div class="pos">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</div><div class="mini">'+(d.pic&&picSrc(d.pic,d.id)?'<img alt="" src="'+picSrc(d.pic,d.id)+'">':(a?e(a.ico):'🥚'))+'</div><div class="nm">'+e(d.n)+(d.ti?'<div class="muted" style="font-weight:400">'+e(titleName(d.ti))+'</div>':'')+'</div>'
      +'<div style="text-align:right"><b>'+T('Nv. ','Lv. ')+d.lv+'</b><div class="muted">'+fmt(x)+' XP · 🏅 '+d.med+'</div></div></div>'});
   return h+'</div>'}
+function loadPics(){var ids=(LP.lb||[]).filter(function(d){return d.pic==='u'&&!PICU[d.id]}).map(function(d){return d.id});return Promise.all(ids.map(function(u){return col('profilePics').doc(u).get().then(function(x){if(x.exists)PICU[u]=x.data().img||''},function(){})}))}
 function loadLb(){
   var q=col('leaderboard'),n=Date.now();
   q=LP.lbf==='wk'?q.where('wk','==',weekIdx(n)).orderBy('wxp','desc'):LP.lbf==='mo'?q.where('mk','==',monthIdx(n)).orderBy('mxp','desc'):LP.lbf==='lv'?q.orderBy('lv','desc').orderBy('xp','desc'):q.orderBy('xp','desc');
@@ -2751,7 +2753,8 @@ function adPlayer(uid){
     var R=d.data();
     x.innerHTML='<div class="card" style="margin-top:10px"><b>'+e(uid)+'</b> '+(R.susp?'⛔ '+T('suspenso','suspended'):'')+'<br>'+T('Nível ','Level ')+lvOf(R.xp)+' · XP '+fmt(R.xp)+' · 🪙 '+fmt(R.bal)+'<div class="row" style="margin-top:8px"><input id="gxp" placeholder="XP (+/-)" style="width:110px"><input id="gco" placeholder="'+T('moedas (+/-)','coins (+/-)')+'" style="width:130px"><input id="gwy" placeholder="'+T('motivo (obrigatório)','reason (required)')+'" style="flex:1"><button class="btn2" id="ggo">'+T('Corrigir','Adjust')+'</button></div>'
      +'<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn2 alt" id="grl">'+T('Repor nível (para 1)','Reset level (to 1)')+'</button><button class="btn2 alt" id="grx">'+T('Repor XP do nível atual','Reset XP of current level')+'</button><button class="btn2 alt" id="grc">'+T('Repor moedas (para 0)','Reset coins (to 0)')+'</button></div><small class="muted">'+T('Cada botão faz só uma coisa. Precisa de motivo.','Each button does one thing only. Needs a reason.')+'</small>'
-     +'<p><button class="btn2 alt" id="gsu">'+(R.susp?T('Reativar conta','Reactivate'):T('Suspender conta','Suspend'))+'</button></p></div>';
+     +'<p><button class="btn2 alt" id="gpic">🖼️ '+T('Remover foto de perfil','Remove profile photo')+'</button> <button class="btn2 alt" id="gsu">'+(R.susp?T('Reativar conta','Reactivate'):T('Suspender conta','Suspend'))+'</button></p></div>';
+    var gp=document.getElementById('gpic');if(gp)gp.onclick=function(){if(!confirm(T('Remover a foto deste jogador?','Remove this player\'s photo?')))return;var lg=rid(),b=LP.db.batch();b.set(col('adminLogs').doc(lg),{by:LP.mail,op:'remove_photo',args:JSON.stringify({uid:uid}),ts:FV().serverTimestamp()});b.delete(col('profilePics').doc(uid));b.commit().then(function(){delete PICU[uid];toast('OK')}).catch(function(z){toast(errMsg(z))})};
     document.getElementById('ggo').onclick=function(){
       var dx=Math.round(+document.getElementById('gxp').value||0),dc=Math.round(+document.getElementById('gco').value||0),why=document.getElementById('gwy').value.trim();
       if(why.length<4){toast(T('Escreve o motivo.','Write the reason.'));return}
@@ -2822,7 +2825,7 @@ function paint(){
   if(!LP.cat.ok&&LP.v!=='ad'){h+='<div class="card"><h3>'+T('Ainda em preparação','Still being set up')+'</h3><p>'+T('O administrador ainda tem de criar os valores iniciais (separador Admin, com a conta Google do administrador).','The administrator still has to create the initial values (Admin tab, signed in with the admin Google account).')+'</p></div>';r.innerHTML=h;bindNav(r);return}
   h+=LP.v==='ov'?vOv():LP.v==='lv'?vLv():LP.v==='ms'?vMs():LP.v==='md'?vMd():LP.v==='sh'?vSh():LP.v==='rk'?vRk():isAdm()?vAd():'';
   r.innerHTML=h;bindNav(r);bind(r);
-  if(LP.v==='rk'&&!LP.lb)loadLb().then(paint);
+  if(LP.v==='rk'&&!LP.lb)loadLb().then(function(){return loadPics()}).then(paint);
   if(LP.v==='ad'&&LP.cat.ok)adLoad()}
 function bindNav(r){r.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){LP.v=b.getAttribute('data-v');LP.err='';if(LP.v==='rk')LP.lb=null;paint()}})}
 function run(p,ok){return p.then(function(){if(ok)toast(ok);return refresh()}).then(function(){pushLb()}).then(paint).catch(function(x){toast(errMsg(x));return refresh().then(paint).catch(function(){})})}
@@ -2841,9 +2844,10 @@ function equip(slot,id){
     var it=id&&LP.cat.items[id];
     if(slot==='theme'&&it&&it.theme){ls('elementais-tema',it.theme);try{window.dispatchEvent(new Event('elementais-extra'))}catch(x){}}})}
 function picLists(){return[['i',T('Infinito','Infinity'),window.INF,window.INFIMG],['o','Override',window.OV,window.OVIMG],['r',T('Corredores','Runners'),window.RUN,window.RUNIMG],['t','Treasure Hunters',window.THD,window.THIMG]]}
-function savePic(k){
-  return ident().then(function(){return col('profilePics').doc(LP.uid).set({p:k,ts:FV().serverTimestamp()})}).then(function(){LP.pic=k;pushLb();syncPic();toast(k?T('Imagem de perfil atualizada.','Profile picture updated.'):T('Imagem removida.','Picture removed.'));paint()}).catch(function(x){toast(errMsg(x))})}
-function syncPic(){try{localStorage.setItem('elementais-pic',LP.pic||'')}catch(x){}if(window.hdPic)window.hdPic()}
+function savePic(k,img){
+  var doc={p:k,ts:FV().serverTimestamp()};if(k==='u')doc.img=img;
+  return ident().then(function(){return col('profilePics').doc(LP.uid).set(doc)}).then(function(){LP.pic=k;if(k==='u')PICU[LP.uid]=img;pushLb();syncPic();toast(k?T('Imagem de perfil atualizada.','Profile picture updated.'):T('Imagem removida.','Picture removed.'));paint()}).catch(function(x){toast(errMsg(x))})}
+function syncPic(){try{localStorage.setItem('elementais-pic',LP.pic||'');if(LP.pic==='u')localStorage.setItem('elementais-picimg',PICU[LP.uid]||'')}catch(x){}if(window.hdPic)window.hdPic()}
 function picRandom(){var all=[];picLists().forEach(function(l){(l[3]||[]).forEach(function(im,i){if(im)all.push(l[0]+i)})});return all[Math.floor(Math.random()*all.length)]}
 function picPicker(tab){
   var old=document.getElementById('lppick');if(old)old.remove();
@@ -2859,6 +2863,15 @@ function bind(r){
   var q=function(s,f){r.querySelectorAll(s).forEach(f)};
   var b1=document.getElementById('picrnd');if(b1)b1.onclick=function(){savePic(picRandom())};
   var b2=document.getElementById('picpick');if(b2)b2.onclick=function(){picPicker('i')};
+  var bu=document.getElementById('picup'),bf=document.getElementById('picfile');
+  if(bu&&bf){bu.onclick=function(){bf.click()};bf.onchange=function(){var f=bf.files&&bf.files[0];bf.value='';if(!f)return;
+    if(!/^image\//.test(f.type)){toast(T('Escolhe um ficheiro de imagem.','Choose an image file.'));return}
+    var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){
+      var c=document.createElement('canvas'),Z=160,m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;c.width=c.height=Z;
+      var x=c.getContext('2d');x.fillStyle='#150a3a';x.fillRect(0,0,Z,Z);x.drawImage(im,sx,sy,m,m,0,0,Z,Z);
+      var q=.85,u=c.toDataURL('image/jpeg',q);while(u.length>28000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q)}
+      if(u.length>28000){toast(T('A imagem é demasiado complexa.','The image is too complex.'));return}
+      savePic('u',u)};im.onerror=function(){toast(T('Não consegui abrir essa imagem.','Could not open that image.'))};im.src=rd.result};rd.readAsDataURL(f)}}
   var b3=document.getElementById('picnone');if(b3)b3.onclick=function(){savePic('')};
   q('[data-sh]',function(b){b.onclick=function(){LP.sh=b.getAttribute('data-sh');paint()}});
   q('[data-lb]',function(b){b.onclick=function(){LP.lbf=b.getAttribute('data-lb');LP.lb=null;LP.err='';paint()}});

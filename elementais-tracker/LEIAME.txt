@@ -845,3 +845,6 @@ NOVIDADES DA v1.50.0
 
 NOVIDADES DA v1.50.1
 - A imagem de perfil fica fixa no cabecalho, ao lado de "Entrar" (pagina e programa do PC). Clicar abre os Niveis.
+
+NOVIDADES DA v1.51.0
+- Imagem de perfil: botao "Usar uma foto minha" (foto do PC ou do telemovel, recortada e reduzida automaticamente). Admin pode remover a foto de um jogador (Niveis > Admin > Jogadores). Regras do Firestore atualizadas.
