@@ -458,7 +458,7 @@ if(skip){s.remove();return}setTimeout(function(){s.remove()},2400)})();</script>
           <button type="button" class="ibtn sm" id="pfedit">✎</button>
           <span id="pfform" hidden><input id="pfname" class="search" maxlength="24" autocomplete="off"><button type="button" class="btn main" id="pfok"></button></span>
         </div>
-        <button type="button" id="hdpic" title="Perfil" hidden style="width:40px;height:40px;border-radius:50%;padding:0;border:3px solid #ffd34d;background:#150a3a;cursor:pointer;overflow:hidden;flex:none"><img alt="" style="width:100%;height:100%;object-fit:cover;display:block"></button>
+        <button type="button" id="hdpic" title="Imagem de perfil" style="width:40px;height:40px;border-radius:50%;padding:0;border:3px solid #ffd34d;background:#150a3a;cursor:pointer;overflow:hidden;flex:none;font-size:20px;color:#fff"><img alt="" hidden style="width:100%;height:100%;object-fit:cover;display:block"><span>🥚</span></button>
         <button type="button" class="btn main" id="cloudbtn" style="padding:6px 14px"></button>
         <button type="button" class="codebtn" id="code" title="DRAKONE"><span id="codel"></span> <b>DRAKONE</b></button>
         <span class="sync" id="sync"><i></i><span id="synct"></span></span><span class="sync on" id="onl" style="display:none" title="Pessoas online / People online"><i></i><span id="onlt"></span></span>
@@ -1305,9 +1305,9 @@ document.getElementById('cloudbtn').onclick=function(){document.getElementById('
 /* imagem de perfil fixa ao lado de "Entrar" (guardada neste aparelho; atualiza-se quando abres os Níveis) */
 window.hdPic=function(){var k=null,ci='';try{k=localStorage.getItem('elementais-pic');ci=localStorage.getItem('elementais-picimg')||''}catch(x){}
   var A={r:window.RUNIMG,o:window.OVIMG,i:window.INFIMG,t:window.THIMG},src=k==='u'?ci:(k&&A[k.charAt(0)]&&A[k.charAt(0)][+k.slice(1)]||'');
-  var b=document.getElementById('hdpic');if(b){b.hidden=!src;if(src)b.firstChild.src=src}
+  var b=document.getElementById('hdpic');if(b){var im=b.querySelector('img'),sp=b.querySelector('span');im.hidden=!src;sp.hidden=!!src;if(src)im.src=src}
   try{if(window.parent!==window)window.parent.postMessage({elementais:'foto',src:src},'*')}catch(x){}};
-document.getElementById('hdpic').onclick=function(){var t=document.querySelector('[data-t=niveis]');if(t)t.click()};
+document.getElementById('hdpic').onclick=function(){if(window.lpPicMenu)window.lpPicMenu()};
 setTimeout(window.hdPic,300);
 document.getElementById('clclose').onclick=function(){document.getElementById('cloud').hidden=true};
 document.getElementById('cloud').onclick=function(e){if(e.target===this)this.hidden=true};
@@ -1495,7 +1495,7 @@ function setLang(l){L=l;try{localStorage.setItem(LKEY,l)}catch(e){}applyLang();
 /* dentro do painel (iframe): o painel e a página partilham o idioma */
 window.addEventListener('message',function(e){var d=e.data;if(window.parent===window||e.source!==window.parent)return;
   if(d&&d.elementais==='idioma'&&(d.v==='pt'||d.v==='en')&&d.v!==L){fromParent=true;setLang(d.v);fromParent=false}
-  if(d&&d.elementais==='niveis'){var tn=document.querySelector('[data-t=niveis]');if(tn)tn.click();return}
+  if(d&&d.elementais==='fotomenu'){if(window.lpPicMenu)window.lpPicMenu();return}
   if(d&&d.elementais==='entrar'){var cb=document.getElementById('cloudbtn');if(cb)cb.click();try{window.parent.postMessage({elementais:'aberto'},'*')}catch(x){}}});
 document.getElementById('lpt').onclick=function(){setLang('pt')};
 document.getElementById('len').onclick=function(){setLang('en')};
@@ -2848,6 +2848,27 @@ function savePic(k,img){
   var doc={p:k,ts:FV().serverTimestamp()};if(k==='u')doc.img=img;
   return ident().then(function(){return col('profilePics').doc(LP.uid).set(doc)}).then(function(){LP.pic=k;if(k==='u')PICU[LP.uid]=img;pushLb();syncPic();toast(k?T('Imagem de perfil atualizada.','Profile picture updated.'):T('Imagem removida.','Picture removed.'));paint()}).catch(function(x){toast(errMsg(x))})}
 function syncPic(){try{localStorage.setItem('elementais-pic',LP.pic||'');if(LP.pic==='u')localStorage.setItem('elementais-picimg',PICU[LP.uid]||'')}catch(x){}if(window.hdPic)window.hdPic()}
+function picFile(f){
+  if(!f)return;if(!/^image\//.test(f.type)){toast(T('Escolhe um ficheiro de imagem.','Choose an image file.'));return}
+  var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){
+    var c=document.createElement('canvas'),Z=160,m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;c.width=c.height=Z;
+    var x=c.getContext('2d');x.fillStyle='#150a3a';x.fillRect(0,0,Z,Z);x.drawImage(im,sx,sy,m,m,0,0,Z,Z);
+    var q=.85,u=c.toDataURL('image/jpeg',q);while(u.length>28000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q)}
+    if(u.length>28000){toast(T('A imagem é demasiado complexa.','The image is too complex.'));return}
+    savePic('u',u)};im.onerror=function(){toast(T('Não consegui abrir essa imagem.','Could not open that image.'))};im.src=rd.result};rd.readAsDataURL(f)}
+/* menu da imagem de perfil (abre ao clicar na imagem do cabecalho) */
+window.lpPicMenu=function(){
+  var old=document.getElementById('lpmenu');if(old)old.remove();
+  var d=document.createElement('div');d.id='lpmenu';d.className='lp pickbx';
+  d.innerHTML='<div style="max-width:420px"><div class="row" style="justify-content:space-between"><b>🖼️ '+T('Imagem de perfil','Profile picture')+'</b><button class="btn2 alt" id="mx">✖</button></div><p class="muted">'+T('Escolhe como queres aparecer.','Choose how you want to appear.')+'</p><div style="display:grid;gap:8px"><button class="btn2" id="mrnd">🎲 '+T('Imagem aleatória','Random picture')+'</button><button class="btn2 alt" id="mpk">🧩 '+T('Escolher um elemental','Choose an elemental')+'</button><button class="btn2 alt" id="mup">📷 '+T('Usar uma foto minha','Use my own photo')+'</button><input type="file" id="mfile" accept="image/*" hidden><button class="btn2 alt" id="mno">✖ '+T('Remover imagem','Remove picture')+'</button></div></div>';
+  document.body.appendChild(d);
+  var cl=function(){d.remove()};
+  d.querySelector('#mx').onclick=cl;d.onclick=function(ev){if(ev.target===d)cl()};
+  d.querySelector('#mrnd').onclick=function(){cl();savePic(picRandom())};
+  d.querySelector('#mpk').onclick=function(){cl();picPicker('i')};
+  d.querySelector('#mno').onclick=function(){cl();savePic('')};
+  var f=d.querySelector('#mfile');d.querySelector('#mup').onclick=function(){f.click()};
+  f.onchange=function(){var x=f.files&&f.files[0];cl();picFile(x)}};
 function picRandom(){var all=[];picLists().forEach(function(l){(l[3]||[]).forEach(function(im,i){if(im)all.push(l[0]+i)})});return all[Math.floor(Math.random()*all.length)]}
 function picPicker(tab){
   var old=document.getElementById('lppick');if(old)old.remove();

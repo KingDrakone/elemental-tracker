@@ -848,3 +848,6 @@ NOVIDADES DA v1.50.1
 
 NOVIDADES DA v1.51.0
 - Imagem de perfil: botao "Usar uma foto minha" (foto do PC ou do telemovel, recortada e reduzida automaticamente). Admin pode remover a foto de um jogador (Niveis > Admin > Jogadores). Regras do Firestore atualizadas.
+
+NOVIDADES DA v1.51.1
+- Clicar na imagem do cabecalho (ao lado de Entrar) abre logo a escolha: aleatoria, elemental, foto propria ou remover. A imagem aparece sempre (ovo se ainda nao escolheste).
