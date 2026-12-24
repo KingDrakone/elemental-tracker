@@ -860,3 +860,6 @@ NOVIDADES DA v1.51.3
 
 NOVIDADES DA v1.51.4
 - A janela da imagem de perfil tem agora tambem o botao Entrar / Conta Google.
+
+NOVIDADES DA v1.51.5
+- Um so botao "Perfil" (com a imagem) no cabecalho: abre uma janela com Entrar / Conta Google e a escolha da imagem. Texto "Imagem de perfil" passou a "Perfil".

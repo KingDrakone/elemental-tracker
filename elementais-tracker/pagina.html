@@ -1294,13 +1294,14 @@ function xMergeU(a,b){
 }
 function clUi(){
   var t=CT(),on=window.FB&&FB.user;
-  var b=document.getElementById('cloudbtn');if(b)document.getElementById('cloudt').textContent=on?t.on:(L==='en'?'Sign in':'Entrar');try{if(window.parent!==window)window.parent.postMessage({elementais:'conta',on:!!on},'*')}catch(x){}
+  var b=document.getElementById('cloudbtn');if(b)document.getElementById('cloudt').textContent=L==='en'?'Profile':'Perfil';try{if(window.parent!==window)window.parent.postMessage({elementais:'conta',on:!!on},'*')}catch(x){}
   var h=document.getElementById('clt');if(h)h.textContent=t.t;
   var p=document.getElementById('clp');if(p)p.textContent=t.p0;
   var c=document.getElementById('clclose');if(c)c.textContent=L==='en'?'Close':'Fechar';
   if(window.FB&&window.fbUi)fbUi();
 }
-document.getElementById('cloudbtn').onclick=function(){document.getElementById('cloud').hidden=false;clUi()};
+window.openAcct=function(){try{fbPre()}catch(x){}document.getElementById('cloud').hidden=false;clUi()};
+document.getElementById('cloudbtn').onclick=function(){if(window.lpPicMenu)window.lpPicMenu();else window.openAcct()};
 /* imagem de perfil fixa ao lado de "Entrar" (guardada neste aparelho; atualiza-se quando abres os Níveis) */
 window.hdPic=function(){var k=null,ci='';try{k=localStorage.getItem('elementais-pic');ci=localStorage.getItem('elementais-picimg')||''}catch(x){}
   var A={r:window.RUNIMG,o:window.OVIMG,i:window.INFIMG,t:window.THIMG},src=k==='u'?ci:(k&&A[k.charAt(0)]&&A[k.charAt(0)][+k.slice(1)]||'');
@@ -1318,7 +1319,7 @@ function fbT(){return L==='en'?{btn:'Sign in with Google',out:'Sign out',on:'Acc
 function fbUi(){
   var t=fbT(),on=!!FB.user,p=document.getElementById('fbstat');if(!p)return;
   p.textContent=on?(t.on+(FB.user.email||'')+' — '+(FB.err?FB.err:(FB.okAt?t.sync+new Date(FB.okAt).toLocaleTimeString():t.never))):(FB.msg||t.acct);
-  var g=document.getElementById('clgoogle'),o=document.getElementById('fbout');var cb=document.getElementById('cloudbtn');if(cb)document.getElementById('cloudt').textContent=on?(L==='en'?'Google account':'Conta Google'):(L==='en'?'Sign in':'Entrar');try{if(window.parent!==window)window.parent.postMessage({elementais:'conta',on:!!on},'*')}catch(x){}g.textContent=t.btn;o.textContent=t.out;g.hidden=on;o.hidden=!on;
+  var g=document.getElementById('clgoogle'),o=document.getElementById('fbout');var cb=document.getElementById('cloudbtn');if(cb)document.getElementById('cloudt').textContent=L==='en'?'Profile':'Perfil';try{if(window.parent!==window)window.parent.postMessage({elementais:'conta',on:!!on},'*')}catch(x){}g.textContent=t.btn;o.textContent=t.out;g.hidden=on;o.hidden=!on;
 }
 function fbScript(u){return new Promise(function(ok,no){var e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=function(){no(new Error(u))};document.head.appendChild(e)})}
 function fbLoad(){
@@ -1495,7 +1496,7 @@ function setLang(l){L=l;try{localStorage.setItem(LKEY,l)}catch(e){}applyLang();
 window.addEventListener('message',function(e){var d=e.data;if(window.parent===window||e.source!==window.parent)return;
   if(d&&d.elementais==='idioma'&&(d.v==='pt'||d.v==='en')&&d.v!==L){fromParent=true;setLang(d.v);fromParent=false}
   if(d&&d.elementais==='fotomenu'){if(window.lpPicMenu)window.lpPicMenu();return}
-  if(d&&d.elementais==='entrar'){var cb=document.getElementById('cloudbtn');if(cb)cb.click();try{window.parent.postMessage({elementais:'aberto'},'*')}catch(x){}}});
+  if(d&&d.elementais==='entrar'){if(window.openAcct)window.openAcct();try{window.parent.postMessage({elementais:'aberto'},'*')}catch(x){}}});
 document.getElementById('lpt').onclick=function(){setLang('pt')};
 document.getElementById('len').onclick=function(){setLang('en')};
 applyLang();
@@ -2858,14 +2859,14 @@ function picFile(f){
 window.lpPicMenu=function(){
   var old=document.getElementById('lpmenu');if(old)old.remove();
   var d=document.createElement('div');d.id='lpmenu';d.className='lp pickbx';
-  d.innerHTML='<div style="max-width:420px"><div class="row" style="justify-content:space-between"><b>🖼️ '+T('Imagem de perfil','Profile picture')+'</b><button class="btn2 alt" id="mx">✖</button></div><p class="muted">'+T('Escolhe como queres aparecer.','Choose how you want to appear.')+'</p><div style="display:grid;gap:8px"><button class="btn2" id="mrnd">🎲 '+T('Imagem aleatória','Random picture')+'</button><button class="btn2 alt" id="mpk">🧩 '+T('Escolher um elemental','Choose an elemental')+'</button><button class="btn2 alt" id="mup">📷 '+T('Usar uma foto minha','Use my own photo')+'</button><input type="file" id="mfile" accept="image/*" hidden><button class="btn2 alt" id="mno">✖ '+T('Remover imagem','Remove picture')+'</button><button class="btn2" id="mlogin" style="background:#fff;color:#0b5d2a">🔑 '+e((document.getElementById('cloudt')||{}).textContent||T('Entrar','Sign in'))+'</button></div></div>';
+  d.innerHTML='<div style="max-width:420px"><div class="row" style="justify-content:space-between"><b>🖼️ '+T('Perfil','Profile')+'</b><button class="btn2 alt" id="mx">✖</button></div><p class="muted">'+T('Entra na tua conta ou escolhe a tua imagem.','Sign in or choose your picture.')+'</p><div style="display:grid;gap:8px"><button class="btn2" id="mlogin" style="background:#fff;color:#0b5d2a">🔑 '+((window.FB&&FB.user)?T('Conta Google','Google account'):T('Entrar','Sign in'))+'</button><button class="btn2 alt" id="mrnd">🎲 '+T('Imagem aleatória','Random picture')+'</button><button class="btn2 alt" id="mpk">🧩 '+T('Escolher um elemental','Choose an elemental')+'</button><button class="btn2 alt" id="mup">📷 '+T('Usar uma foto minha','Use my own photo')+'</button><input type="file" id="mfile" accept="image/*" hidden><button class="btn2 alt" id="mno">✖ '+T('Remover imagem','Remove picture')+'</button></div></div>';
   document.body.appendChild(d);
   var cl=function(){d.remove()};
   d.querySelector('#mx').onclick=cl;d.onclick=function(ev){if(ev.target===d)cl()};
   d.querySelector('#mrnd').onclick=function(){cl();savePic(picRandom())};
   d.querySelector('#mpk').onclick=function(){cl();picPicker('i')};
   d.querySelector('#mno').onclick=function(){cl();savePic('')};
-  d.querySelector('#mlogin').onclick=function(){cl();var cb=document.getElementById('cloudbtn');if(cb)cb.click()};
+  d.querySelector('#mlogin').onclick=function(){cl();if(window.openAcct)window.openAcct()};
   var f=d.querySelector('#mfile');d.querySelector('#mup').onclick=function(){f.click()};
   f.onchange=function(){var x=f.files&&f.files[0];cl();picFile(x)}};
 function picRandom(){var all=[];picLists().forEach(function(l){(l[3]||[]).forEach(function(im,i){if(im)all.push(l[0]+i)})});return all[Math.floor(Math.random()*all.length)]}
