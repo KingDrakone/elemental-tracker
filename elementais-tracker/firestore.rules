@@ -214,6 +214,11 @@ service cloud.firestore {
     // do documento impede repetir) e o progresso so pode mudar exatamente pelo valor desse recibo, que por sua
     // vez tem de bater certo com o catalogo e com os limites diarios. O cliente nao consegue inventar XP ou moedas.
     function lpS()    { return get(/databases/$(db)/documents/gameSettings/main).data; }
+    // XP total para chegar ao nivel i: formula (need x (i-1)) nas definicoes novas; tabela th nas antigas
+    function lpXp(i)  { return 'need' in lpS() ? lpS().need * (i - 1) : lpS().th[i - 1]; }
+    function lpMax()  { return lpS().get('maxLevel', 500); }
+    // temporada em vigor (a nova so conta a partir de seasonAt)
+    function lpSeason() { return request.time.toMillis() >= lpS().get('seasonAt', 0) ? lpS().get('season', 0) : lpS().get('season', 0) - 1; }
     function lpDay()  { return math.floor(request.time.toMillis() / 86400000); }
     function lpWeek() { return math.floor((lpDay() + 3) / 7); }
     function lpMonth(){ return request.time.year() * 12 + request.time.month(); }
@@ -249,6 +254,7 @@ service cloud.firestore {
       let sk = isAct ? (cl.i == 'trade' ? 'trades' : (cl.i == 'open' ? 'openDays' : ((cl.i == 'update' && cl.x == 0) ? 'updateDays' : (cl.i == 'like' ? 'likes' : ''))))
                      : ((cl.k == 'mis' && cl.x == 1) ? 'missions' : '');
       return !exists(cp) && existsAfter(cp) && cl.u == uid() && n.c != o.c
+        && o.get('ss', 0) >= lpSeason()
         && n.diff(o).affectedKeys().hasOnly(['xp','bal','inn','out','d','dx','da','w','wa','wx','m','mx','st','tm','inv','ach','rl','cm','lb','sx','lu','tt','c'])
         && n.xp == o.xp + cl.rx
         && n.bal == o.bal + cl.rc && n.bal >= 0
@@ -273,6 +279,15 @@ service cloud.firestore {
         && (sk == '' ? n.sx == o.sx : (n.sx.diff(o.sx).affectedKeys().hasOnly([sk]) && n.sx.get(sk, 0) == o.sx.get(sk, 0) + 1))
         && ((isAct && cl.i == 'update') ? n.lu == get(/databases/$(db)/documents/users/$(uid())).data.t : n.lu == o.lu)
         && ((isAct && cl.i == 'trade') ? n.tt == get(/databases/$(db)/documents/posts/$(cl.tp)).data.ts.toMillis() : n.tt == o.tt);
+    }
+    // nova temporada: XP, nivel e moedas voltam a zero (titulos, itens e medalhas ficam)
+    function lpReset() {
+      let o = resource.data;
+      let n = request.resource.data;
+      return lpSeason() > o.get('ss', 0)
+        && n.diff(o).affectedKeys().hasOnly(['xp', 'bal', 'out', 'dx', 'wx', 'mx', 'rl', 'ss'])
+        && n.xp == 0 && n.bal == 0 && n.out == o.out + o.bal && n.dx == 0 && n.wx == 0 && n.mx == 0
+        && n.rl == {} && n.ss == lpSeason();
     }
     // equipar: so itens que o jogador possui
     function lpEquip() {
@@ -299,7 +314,7 @@ service cloud.firestore {
     match /playerProgress/{u} {
       allow read: if (signed() && uid() == u) || admin();
       allow create: if member() && uid() == u && lpInit();
-      allow update: if (member() && uid() == u && !resource.data.get('susp', false) && (lpApply() || lpEquip())) || lpAdm();
+      allow update: if (member() && uid() == u && !resource.data.get('susp', false) && (lpApply() || lpEquip() || lpReset())) || lpAdm();
       allow delete: if false;
     }
 
@@ -327,16 +342,17 @@ service cloud.firestore {
               : D().tp == '');
       }
       function okLvl() {
-        let r = lpS().levelRewards[D().i];
-        return int(D().i) >= 1 && int(D().i) <= 500 && D().p == 0 && D().x == 0 && D().tp == ''
-          && P0().xp >= lpS().th[int(D().i) - 1]
+        let k = string(int(D().i));
+        let r = (k in lpS().levelRewards) ? lpS().levelRewards[k] : {'coins': 20 + math.floor(int(D().i) * 1.5)};
+        return int(D().i) >= 1 && int(D().i) <= lpMax() && D().p == lpSeason() && D().x == 0 && D().tp == ''
+          && P0().xp >= lpXp(int(D().i))
           && D().rx == r.get('xp', 0) && D().rc == r.get('coins', 0) && D().rt == r.get('title', '') && D().ri == r.get('item', '');
       }
       function okAch() {
         let a = get(/databases/$(db)/documents/achievements/$(D().i)).data;
         let cn = a.cond;
         return a.on == true && D().p == 0 && D().x == 0 && D().tp == ''
-          && (cn.type == 'level' ? P0().xp >= lpS().th[cn.value - 1]
+          && (cn.type == 'level' ? P0().xp >= lpXp(cn.value)
               : cn.type == 'streak' ? P0().st.b >= cn.value
               : cn.type == 'stat' ? P0().sx.get(cn.stat, 0) >= cn.value : false)
           && D().rx == a.reward.get('xp', 0) && D().rc == a.reward.get('coins', 0)
@@ -354,7 +370,7 @@ service cloud.firestore {
         let it = get(/databases/$(db)/documents/rewardItems/$(D().i)).data;
         return it.on == true && it.get('gift', false) == false && D().p == 0 && D().x == 0 && D().tp == ''
           && it.price >= 0 && D().rc == -it.price && D().rx == 0 && P0().bal >= it.price
-          && (it.get('minLv', 0) == 0 || P0().xp >= lpS().th[it.minLv - 1])
+          && (it.get('minLv', 0) == 0 || P0().xp >= lpXp(it.minLv))
           && D().rt == '' && D().ri == '';
       }
       allow read: if signed() && (resource == null || resource.data.u == uid() || admin());
@@ -373,13 +389,12 @@ service cloud.firestore {
       function lbOk() {
         let p = getAfter(lpPath(u)).data;
         let n = request.resource.data;
-        let th = lpS().th;
         return n.keys().hasOnly(['n', 'lv', 'xp', 'med', 'av', 'fr', 'ti', 'wk', 'wxp', 'mk', 'mxp', 'ts'])
           && n.ts == request.time
           && n.xp == p.xp && n.wk == p.w && n.wxp == p.wx && n.mk == p.m && n.mxp == p.mx
           && n.med == p.ach.size()
           && n.av == p.eq.get('avatar', '') && n.fr == p.eq.get('frame', '') && n.ti == p.eq.get('title', '')
-          && n.lv >= 1 && n.lv <= 500 && th[n.lv - 1] <= n.xp && (n.lv == 500 || th[n.lv] > n.xp)
+          && n.lv >= 1 && n.lv <= lpMax() && lpXp(n.lv) <= n.xp && (n.lv == lpMax() || lpXp(n.lv + 1) > n.xp)
           && n.n is string && n.n.size() <= 30
           && (exists(/databases/$(db)/documents/prof/$(u)) ? n.n == get(/databases/$(db)/documents/prof/$(u)).data.n : n.n == 'Jogador');
       }

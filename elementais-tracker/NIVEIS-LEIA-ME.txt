@@ -41,3 +41,10 @@ NOVIDADE v1.48.0 - NIVEIS REEQUILIBRADOS
  - Moedas em TODOS os niveis, item da loja de 5 em 5 niveis, titulos novos de 10 em 10 (ate ao 100) e itens exclusivos de nivel.
  - PARA ATIVAR: Niveis > Admin > Regras de XP e niveis > "Aplicar valores novos (v1.48)" (uma vez, com a conta Google do administrador).
    Os niveis dos jogadores sao recalculados pelo XP; recompensas de nivel ja recebidas ficam recebidas.
+
+NOVIDADE v1.49.0 - NIVEL MAXIMO 200 000, TEMPORADA E MAIS MISSOES
+ - Nivel maximo 200 000 (40 000 XP por nivel). Depois do nivel 500 as moedas crescem por formula e ha premios grandes de 1000 em 1000 niveis (titulos e itens exclusivos).
+ - 43 missoes semanais (36 novas, de faceis a dificeis) e 6 diarias: quem faz mais, sobe mais (um jogador muito ativo faz ate ~180 000 XP por semana).
+ - NOVA TEMPORADA a 3 de marco de 2027 (00:00 UTC): XP, nivel e moedas de todos voltam a zero; titulos, itens e medalhas ficam. Cada jogador e reposto automaticamente ao abrir a pagina.
+ - ORDEM PARA ATIVAR: 1) Firebase > Firestore > Regras: colar o firestore.rules novo e Publicar. 2) So depois: Niveis > Admin > Regras de XP e niveis > "Aplicar valores novos (v1.48)".
+   (Se aplicares antes de publicar as regras, os Niveis deixam de gravar ate publicares.)
