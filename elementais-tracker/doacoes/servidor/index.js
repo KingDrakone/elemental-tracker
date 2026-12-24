@@ -95,8 +95,14 @@ const ppBase = (env) => env.PAYPAL_BASE || (env.PAYPAL_ENV === 'live' ? 'https:/
 let pTok = null;
 async function ppToken(env) {
   if (pTok && pTok.exp > Date.now() + 60000) return pTok.t;
-  const r = await fetch(ppBase(env) + '/v1/oauth2/token', { method: 'POST', headers: { authorization: 'Basic ' + btoa(env.PAYPAL_CLIENT_ID + ':' + env.PAYPAL_CLIENT_SECRET), 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials' });
-  if (!r.ok) throw new HttpErr(502, 'PayPal recusou as credenciais', 'paypal_auth');
+  const id = String(env.PAYPAL_CLIENT_ID || '').trim(), sec = String(env.PAYPAL_CLIENT_SECRET || '').trim();
+  if (!id || !sec) throw new HttpErr(500, 'Faltam o Client ID ou o Secret do PayPal no servidor (' + (!id ? 'PAYPAL_CLIENT_ID' : 'PAYPAL_CLIENT_SECRET') + ')', 'paypal_config');
+  const r = await fetch(ppBase(env) + '/v1/oauth2/token', { method: 'POST', headers: { authorization: 'Basic ' + btoa(id + ':' + sec), 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials' });
+  if (!r.ok) {
+    let j = {}; try { j = await r.json(); } catch (e) { /* */ }
+    console.log('paypal token', r.status, JSON.stringify(j));
+    throw new HttpErr(502, 'O PayPal recusou as credenciais [' + (env.PAYPAL_ENV === 'live' ? 'live' : 'sandbox') + ', ' + r.status + ', ' + (j.error || '?') + (j.error_description ? ': ' + j.error_description : '') + ', ID ' + id.slice(0, 6) + '…' + id.slice(-4) + ', tamanho do Secret ' + sec.length + ']', 'paypal_auth');
+  }
   const j = await r.json(); pTok = { t: j.access_token, exp: Date.now() + (j.expires_in || 300) * 1000 }; return pTok.t;
 }
 async function pp(env, method, path, body, reqId) {
