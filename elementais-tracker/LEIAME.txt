@@ -866,3 +866,6 @@ NOVIDADES DA v1.51.5
 
 NOVIDADES DA v1.51.6
 - Cabecalho: so a imagem do elemental (sem fundo branco nem o texto Perfil).
+
+NOVIDADES DA v1.52.0
+- A imagem de perfil aparece tambem nas publicacoes e comentarios da Troca de Elementais.
