@@ -869,3 +869,6 @@ NOVIDADES DA v1.51.6
 
 NOVIDADES DA v1.52.0
 - A imagem de perfil aparece tambem nas publicacoes e comentarios da Troca de Elementais.
+
+NOVIDADES DA v1.52.1
+- Apoie: botao Cancelar enquanto espera pela confirmacao do PayPal.
