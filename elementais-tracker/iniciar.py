@@ -38,7 +38,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.52.1"
+VERSAO = "1.53.0"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -48,6 +48,29 @@ INSTALADA = {"v": ""}           # versão já copiada para a pasta (falta só re
 
 def _vtuple(v):
     return tuple(int(x) for x in re.findall(r"\d+", v)[:4])
+
+
+VERIF = {"t": 0, "res": ""}      # resultado do botão "Procurar atualização" (res: nova / atual / erro)
+
+
+def verificar_agora(log=None):
+    """Pergunta já ao GitHub se há versão nova (botão das Definições)."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(URL_VERSAO + "?t=%d" % time.time(), timeout=10) as r:
+            nova = r.read(64).decode("utf-8", "ignore").strip()
+        if nova and _vtuple(nova) > _vtuple(VERSAO) and nova != INSTALADA.get("v"):
+            ATUALIZACAO.clear()
+            ATUALIZACAO.update({"v": nova})
+            res = "nova"
+        else:
+            ATUALIZACAO.clear()
+            res = "atual"
+    except Exception:
+        res = "erro"
+    VERIF.update({"t": time.time(), "res": res})
+    if log:
+        log("Procurar atualização: %s." % {"nova": "há versão nova", "atual": "já tens a última versão", "erro": "sem ligação ao GitHub"}[res])
 
 
 def vigiar_atualizacoes(log=None):
@@ -350,7 +373,7 @@ class Controlo:
             "overlay": ov, "visivel": bool(self.visivel), "bloqueado": bool(c["bloqueado"]),
             "obs": ENDERECO if c["obs"] else "desativado",
             "registo": registo, "definicoes": defs, "ajuda": ajuda,
-            "atualizacao": ATUALIZACAO.get("v", ""), "atualizando": bool(self.a_atualizar), "pid": os.getpid(), "reiniciar": self.atualizado, "replay_prop": self.propostas(), "online": (online.ESTADO["n"] if c.get("online", True) else None), "online_on": bool(c.get("online", True)), "pendentes": self.pendentes(), "novidades": self.novidades(), "versao_vista": c.get("versao_vista", ""),
+            "atualizacao": ATUALIZACAO.get("v", ""), "verif": VERIF["res"], "verif_t": VERIF["t"], "atualizando": bool(self.a_atualizar), "pid": os.getpid(), "reiniciar": self.atualizado, "replay_prop": self.propostas(), "online": (online.ESTADO["n"] if c.get("online", True) else None), "online_on": bool(c.get("online", True)), "pendentes": self.pendentes(), "novidades": self.novidades(), "versao_vista": c.get("versao_vista", ""),
             "stats": extras.estatisticas(a, en), "falta": extras.em_falta(a, en),
             "temas": ["auto", "roxo", "claro", "pascoa", "azul", "verde", "anonovo", "natal", "vermelho", "escuro", "infinito"],
         }
@@ -363,6 +386,9 @@ class Controlo:
         elif d.get("definir"):
             if str(d["definir"]) in [x[2] for x in pn.definicoes()]:
                 self.alterar(str(d["definir"]))
+        elif d.get("verificar_atualizacao"):
+            VERIF.update({"t": time.time(), "res": "a_ver"})
+            threading.Thread(target=verificar_agora, args=(self.log,), daemon=True).start()
         elif d.get("abrir_atualizacao"):
             webbrowser.open(URL_DOWNLOAD)
         elif d.get("atualizar_agora"):

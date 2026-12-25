@@ -257,8 +257,11 @@ function partilha(){
  post({partilha:c.toDataURL('image/png')});
 }
 function colecao(){return S.pagina_existe?'<iframe id="pag" src="/pagina" title="Coleção"></iframe>':'<div class="panel">'+T().noPag+'</div>'}
+function updIt(){var en=S.en,v=S.verif,m='';
+  if(v==='a_ver')m=en?'Checking…':'A procurar…';else if(v==='nova')m=(en?'New version available: v':'Há uma versão nova: v')+S.atualizacao;else if(v==='atual')m=en?'You have the latest version (v'+S.versao+').':'Já tens a última versão (v'+S.versao+').';else if(v==='erro')m=en?'Could not reach GitHub. Check your internet.':'Não consegui ligar ao GitHub. Vê a internet.';
+  return '<div class="it"><div class="tx"><div class="nm">'+(en?'Check for updates':'Procurar atualização')+'</div><div class="ds" id="verifm">'+esc(m||(en?'You have v'+S.versao:'Tens a v'+S.versao))+'</div></div><button class="btn val" id="verifb">'+(en?'Check now':'Procurar agora')+'</button></div>'}
 function defs(){var x=T();return '<div class="set">'+S.definicoes.map(function(d){var on=/^(ativado|ligado|enabled|on)$/.test(d.valor),off=/^(desativado|desligado|disabled|off)$/.test(d.valor);
- return '<div class="it"><div class="tx"><div class="nm">'+esc(d.rotulo)+'</div><div class="ds">'+esc(d.desc)+'</div></div><button class="btn val '+(on?'on':off?'off':'')+'" data-d="'+esc(d.chave)+'">'+esc(d.valor||x.run)+'</button></div>'}).join('')+'</div>'}
+ return '<div class="it"><div class="tx"><div class="nm">'+esc(d.rotulo)+'</div><div class="ds">'+esc(d.desc)+'</div></div><button class="btn val '+(on?'on':off?'off':'')+'" data-d="'+esc(d.chave)+'">'+esc(d.valor||x.run)+'</button></div>'}).join('')+updIt()+'</div>'}
 function ajuda(){var h='';S.ajuda.forEach(function(l){if(!l.trim()){return}if(l.charAt(0)!==' '&&!/^\d\./.test(l)){h+='<h3>'+esc(l)+'</h3>'}else{h+='<p>'+esc(l.trim())+'</p>'}});var nl=(S.novidades||[]).map(function(n){return '<h3>v'+esc(n.v)+'</h3>'+n.linhas.map(function(l){return '<p>• '+esc(l)+'</p>'}).join('')}).join('');return '<div class="hlp">'+h+(nl?'<h3>'+T().nvAll+'</h3>'+nl:'')+'</div>'}
 function draw(){
  if(!S)return;var h=[inicio,colecao,estat,defs,ajuda][tab]();
@@ -286,6 +289,7 @@ $('main').onclick=function(e){
   if(a==='sair'){if(!confirm(T().cQuit))return;post({acao:'sair'});return}
   post({acao:a});}
  else if(b.dataset.d){post({definir:b.dataset.d})}
+ else if(b.id==='verifb'){post({verificar_atualizacao:1})}
 };
 var langAnt=null;
 document.addEventListener('change',function(e){
