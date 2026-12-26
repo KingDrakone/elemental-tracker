@@ -891,3 +891,6 @@ NOVIDADES DA v1.54.3
 
 NOVIDADES DA v1.55.0
 - Assistente de primeira entrada: quando a colecao esta vazia (conta nova ou aparelho novo) abre uma janela para marcar de uma vez os elementais que ja tens (Infinito, Override, Corredores), com "Marcar todos" e "Limpar". Aparece so uma vez por conta; podes abri-lo quando quiseres no separador Surpresa.
+
+NOVIDADES DA v1.55.1
+- Spritebook > Infinito: os 14 elementais Congelado aparecem agora numa secao propria (antes so apareciam na lista "Todos").

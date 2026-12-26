@@ -694,7 +694,7 @@ INFST=INF.filter(function(x,i){return infSeas(i)}).length;
 function collCfg(k,full){full=full===true;
   var X=TX[L].sb;
   if(k==='th')return {k:'th',D:THD,I:THIMG,S:null,T:THT,load:thLoad,save:thSave,CR:THCR,TO:[0,1,2,3],rt:X.tt,cn:function(c){return c},logo:lg('th'),alt:'Treasure Hunters',sub:X.thSub,hint:X.thHint,card:true,fn:renderTH};
-  if(k==='inf')return {k:'inf',D:INF,I:INFIMG,S:null,T:full?INFT:INFST,N:full?INF.length:INFST,vis:full?null:infSeas,load:full?infLoad:function(){return infLoad().filter(infSeas)},save:full?infSave:function(a){infSave(infLoad().filter(function(i){return !infSeas(i)}).concat(a))},CR:full?INFCR:INFCR.filter(function(c){return INFSN.indexOf(c)>-1||INFSN2.indexOf(c)>-1}),TO:[0,3,4,5,6,7,8,9,1,2],rt:X.it,cn:cname,logo:lg('inf'),alt:'Infinite',sub:X.infSub,hint:X.infHint,card:true,fn:renderInfinite};
+  if(k==='inf')return {k:'inf',D:INF,I:INFIMG,S:null,T:full?INFT:INFST,N:full?INF.length:INFST,vis:full?null:infSeas,load:full?infLoad:function(){return infLoad().filter(infSeas)},save:full?infSave:function(a){infSave(infLoad().filter(function(i){return !infSeas(i)}).concat(a))},CR:full?INFCR:INFCR.filter(function(c){return INFSN.indexOf(c)>-1||INFSN2.indexOf(c)>-1}),TO:[0,3,4,5,6,7,8,9,1,2,10],rt:X.it,cn:cname,logo:lg('inf'),alt:'Infinite',sub:X.infSub,hint:X.infHint,card:true,fn:renderInfinite};
   if(k==='ov')return {k:'ov',D:OV,I:OVIMG,S:null,T:OVT,load:ovLoad,save:ovSave,CR:OVCR,TO:[0,1,2,3,4,5,6],rt:X.ot,cn:cn2,logo:lg('ov'),alt:'Override',sub:X.ovSub,hint:X.ovHint,card:true,fn:renderOverride};
   return {k:'ru',D:RUN,I:RUNIMG,S:null,T:RUNT,load:runLoad,save:runSave,CR:CREO,TO:[0,7,5,6,4,3,1,2],rt:X.rt,cn:cn,logo:lg('ru'),alt:'Runners',sub:X.runSub,hint:X.runHint,card:true,fn:renderRunners};
 }
