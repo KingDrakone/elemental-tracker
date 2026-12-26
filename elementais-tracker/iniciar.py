@@ -38,7 +38,7 @@ except Exception:            # sem tkinter: o painel e o rastreador funcionam, m
     tk = None
     sobreposicao = None
 
-VERSAO = "1.56.0"
+VERSAO = "1.56.1"
 URL_VERSAO = "https://raw.githubusercontent.com/KingDrakone/elemental-tracker/main/elementais-tracker/versao.txt"
 URL_DOWNLOAD = "https://github.com/KingDrakone/elemental-tracker/archive/refs/heads/main.zip"
 URL_REPO = "https://github.com/KingDrakone/elemental-tracker"
@@ -1363,7 +1363,24 @@ def ciclo_painel(painel, ctl):
             desenhar(painel)
 
 
+def baixa_prioridade():
+    """Windows: o programa corre com prioridade abaixo do normal, para nunca tirar CPU ao jogo."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)   # BELOW_NORMAL
+    except Exception:
+        pass
+
+
 def main():
+    baixa_prioridade()
+    try:
+        import cv2
+        cv2.setNumThreads(2)          # o reconhecimento não precisa de todos os núcleos
+    except Exception:
+        pass
     ctl = Controlo()
     if ctl.sem_consola:                    # modo programa: sem janela de comandos; os avisos vão para um ficheiro
         try:

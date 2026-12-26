@@ -1083,7 +1083,7 @@ class FonteImagem:
 
     def ler(self):
         if not self.camara:
-            return np.array(self.sct.grab(self.mon))[:, :, :3].copy()
+            return cv2.cvtColor(np.asarray(self.sct.grab(self.mon)), cv2.COLOR_BGRA2BGR)       # uma só cópia (antes eram duas)
         with self._lock:
             fr, t = self._ult, self._ult_t
         if fr is None or time.time() - t > 3.0:

@@ -47,7 +47,22 @@ def _limpa(c):
     return c
 
 
+_CACHE = {"sig": None, "c": None}
+
+
+def _assinatura():
+    try:
+        st = os.stat(CAMINHO)
+        return (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return None
+
+
 def ler():
+    """Definições. Só volta a ler o ficheiro quando ele muda (é chamada muitas vezes por segundo)."""
+    sig = _assinatura()
+    if _CACHE["c"] is not None and sig == _CACHE["sig"]:
+        return dict(_CACHE["c"])
     c = dict(PADRAO)
     try:
         with open(CAMINHO, encoding="utf-8") as f:
@@ -59,9 +74,11 @@ def ler():
     try:
         if not c.get("temp_v3"):         # atualização: o overlay volta a mostrar só a temporada atual (uma só vez)
             c["temporada"] = "infinito"
-        return _limpa(c)
+        c = _limpa(c)
     except Exception:
-        return dict(PADRAO)
+        c = dict(PADRAO)
+    _CACHE["sig"], _CACHE["c"] = sig, dict(c)
+    return c
 
 
 def guardar(**novos):
@@ -69,9 +86,11 @@ def guardar(**novos):
     c.update({k: v for k, v in novos.items() if k in PADRAO})
     c["temp_v3"] = True
     c = _limpa(c)
+    _CACHE["c"] = None
     try:
         with open(CAMINHO, "w", encoding="utf-8") as f:
             json.dump(c, f, indent=1)
     except Exception:
         pass
+    _CACHE["c"] = None
     return c

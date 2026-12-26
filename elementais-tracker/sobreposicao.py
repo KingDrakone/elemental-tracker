@@ -31,21 +31,46 @@ def ler_opacidade():
 
 
 _ULTIMO = {}
+_PERF = {}
+
+
+def _assin(caminho):
+    try:
+        st = os.stat(caminho)
+        return (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return None
 
 
 def _json_ok():
-    """elementais.json; se estiver a ser trocado/escrito (troca de perfil) usa a última leitura boa."""
+    """elementais.json; só é lido outra vez quando muda. Se estiver a ser trocado/escrito (troca de perfil) usa a última leitura boa."""
+    sig = _assin(SAIDA)
+    if sig is None:
+        _ULTIMO["d"], _ULTIMO["sig"] = {}, None
+        return {}
+    if "d" in _ULTIMO and sig == _ULTIMO.get("sig"):
+        return _ULTIMO["d"]
     for _ in range(3):
         try:
             with open(SAIDA, encoding="utf-8") as f:
                 _ULTIMO["d"] = json.load(f)
+            _ULTIMO["sig"] = sig
             break
         except FileNotFoundError:
-            _ULTIMO["d"] = {}
+            _ULTIMO["d"], _ULTIMO["sig"] = {}, None
             break
         except Exception:
             time.sleep(0.04)
     return _ULTIMO.get("d", {})
+
+
+def _perfil_ativo():
+    """Perfil ativo; só consulta o perfis.json quando ele muda."""
+    sig = _assin(perfis.INDICE)
+    if sig is None or sig != _PERF.get("sig") or "p" not in _PERF:
+        _PERF["p"] = perfis.ativo()
+        _PERF["sig"] = _assin(perfis.INDICE)
+    return _PERF["p"]
 
 
 def ler_inf():
@@ -301,26 +326,39 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
         if estado["fim"] and time.time() > estado["fim"]:
             cartao.pack_forget()
             estado["fim"] = 0.0
-        raiz.attributes("-topmost", True)
+        estado["t"] = estado.get("t", 0) + 1
+        if estado["t"] % 3 == 1:        # reafirmar "por cima do jogo" de 3 em 3 segundos chega
+            raiz.attributes("-topmost", True)
         raiz.after(1000, ciclo)
 
     def ciclo_agora():
-        pid = perfis.indice()["ativo"]
+        pf_ativo = _perfil_ativo()
+        pid = pf_ativo["id"]
         if estado.get("perfil") != pid:          # trocaste de conta: não é um elemental novo
             estado["perfil"] = pid
+            estado["sig"] = None
             for sc in secs.values():
                 sc["n"] = sc["nd"] = None
             estado["calma"] = time.time() + 3      # a troca de ficheiro pode demorar: sem cartões nem saltos
         try:
-            perfil_lb.configure(text="\U0001F464 " + perfis.ativo()["nome"])
+            tx = "\U0001F464 " + pf_ativo["nome"]
+            if estado.get("lbl") != tx:
+                estado["lbl"] = tx
+                perfil_lb.configure(text=tx)
         except Exception:
             pass
+        sig = _assin(SAIDA)
+        if sig is not None and sig == estado.get("sig") and time.time() >= estado.get("calma", 0):
+            return                      # nada mudou desde o último segundo: não refaz nada
         dados_sec = {}
         for m in modos:
             dados_sec[m] = (ler_inf() if m else ler(), ler_dominados("infdom" if m else "dominated"))
         tot_a = sum(len(x[0]) for x in dados_sec.values())
         tot_d = sum(len(x[1]) for x in dados_sec.values())
-        cont.configure(text="%d/%d" % (tot_a, total) + ("   \u265B %d" % tot_d if tot_d else ""))
+        tx = "%d/%d" % (tot_a, total) + ("   \u265B %d" % tot_d if tot_d else "")
+        if estado.get("cont") != tx:
+            estado["cont"] = tx
+            cont.configure(text=tx)
         for m in modos:
             achados, dom = dados_sec[m]
             sc = secs[m]
@@ -335,6 +373,7 @@ def criar(pai=None, x=20, y=140, tamanho=1.0, opacidade=None, idioma="pt", sem_g
                 mostra(achados[-1], m)
             sc["n"] = len(achados)
             sc["nd"] = len(dom)
+        estado["sig"] = sig
 
     ciclo()
     obj.bloquear(bloqueado)

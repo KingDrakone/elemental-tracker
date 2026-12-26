@@ -100,8 +100,10 @@ function aplicaFundo(){
     if(!LP&&(c.idioma==='en')!==EN)location.reload();
   }).catch(function(){});
 }
+var ULTTX='';
 function ciclo(){
-  fetch('/estado',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+  fetch('/estado',{cache:'no-store'}).then(function(r){return r.text()}).then(function(tx){
+    if(tx===ULTTX)return;ULTTX=tx;var d=JSON.parse(tx);
     if(PF!==d.perfil){PF=d.perfil;vistos=null;vistosD=null;}
     var pc=document.getElementById('pfchip');if(d.perfil_nome){pc.textContent='\uD83D\uDC64 '+(d.perfil_nome||PF);pc.classList.add('on')}else pc.classList.remove('on');
     var found=((INF?d.inf:d.found)||[]).map(function(n){return n-1}).filter(function(i){return INFO[i]});
@@ -116,6 +118,6 @@ function ciclo(){
     vistos=found.length;vistosD=dom.length;
   }).catch(function(){});
 }
-ciclo();aplicaFundo();setInterval(ciclo,1000);setInterval(aplicaFundo,2000);
+ciclo();aplicaFundo();setInterval(ciclo,1000);setInterval(aplicaFundo,5000);
 }
 </script></body></html>
