@@ -900,3 +900,6 @@ NOVIDADES DA v1.55.2
 
 NOVIDADES DA v1.55.3
 - Capitulo 7 - Temporada 7: os que ainda nao tens aparecem agora com a imagem e o fundo escurecidos (como no Infinito), em vez de silhueta preta. No Spritebook (Colecao completa) e na sobreposicao (OBS e janela do PC). Os que ja tens ficam a cores como antes.
+
+NOVIDADES DA v1.55.4
+- Sobreposicao do jogo (Infinito): os 13 elementais mais novos (71 a 83) que ainda nao tens aparecem agora com a imagem escurecida em vez de silhueta preta, como os outros.
