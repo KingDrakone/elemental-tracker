@@ -894,3 +894,6 @@ NOVIDADES DA v1.55.0
 
 NOVIDADES DA v1.55.1
 - Spritebook > Infinito: os 14 elementais Congelado aparecem agora numa secao propria (antes so apareciam na lista "Todos").
+
+NOVIDADES DA v1.55.2
+- Spritebook > Colecao completa > Temporada 1 Infinito: ja nao mostra os elementais do Capitulo 7 - Temporada 3 (Agua, Ar, Aura, Fantasma, Seven, Ponto Zero, Peeky Peely). Ficam so os 40 da temporada. A lista "Todos" nao muda.
