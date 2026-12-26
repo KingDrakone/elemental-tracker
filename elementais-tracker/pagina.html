@@ -1330,14 +1330,26 @@ function fbLoad(){
     FB.auth=firebase.auth(app);FB.db=firebase.firestore(app);
     try{FB.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
     FB.auth.onAuthStateChanged(function(u){FB.user=u||null;FB.ready=true;
-      if(u){var pv='';try{pv=JSON.parse(localStorage.getItem('elementais-g-mem')||'{}').u||''}catch(e){}FB.swap=!!pv&&pv!==u.uid;var st=fbMem(u.uid);FB.rts=st.rts;FB.first=!st.rts;FB.busy=false;FB.hash=st.hash;FB.dirty=(!st.rts)||JSON.stringify(xBundle())!==st.hash;FB.edit=Date.now();fbSync()}
-      else{/* sessão perdida (ex.: dados do navegador limpos): tenta voltar a entrar sozinho, sem janelas */
+      var ou=FB.luid||null,nu=u?u.uid:null,ch=!!FB.seen&&ou!==nu;FB.luid=nu;FB.seen=true;
+      if(ch&&ou)fbLeave(ou);   /* guarda o que a conta que sai tinha por sincronizar */
+      if(u){FB.reload=ch;picAcct(u.uid);var pv='';try{pv=JSON.parse(localStorage.getItem('elementais-g-mem')||'{}').u||''}catch(e){}FB.swap=!!pv&&pv!==u.uid;var st=fbMem(u.uid);FB.rts=st.rts;FB.first=!st.rts;FB.busy=false;FB.hash=st.hash;FB.dirty=(!st.rts)||JSON.stringify(xBundle())!==st.hash;FB.edit=Date.now();fbSync()}
+      else{if(ch){picClear();FB.swapmsg=L==='en'?'Signed out.':'Saíste da conta.';fbReload(700)}
+        /* sessão perdida (ex.: dados do navegador limpos): tenta voltar a entrar sozinho, sem janelas */
         var want=false,tried=false;try{want=localStorage.getItem('elementais-g')==='1';tried=sessionStorage.getItem('elementais-g-try')==='1'}catch(e){}
         var fr=false;try{fr=window.top!==window}catch(e){fr=true}
         if(want&&!tried&&!fr&&(SAMEO||location.hostname==='kingdrakone.github.io')){try{sessionStorage.setItem('elementais-g-try','1')}catch(e){}setTimeout(function(){gRed(null,'none')},400)}}
       fbUi()});  }).catch(function(e){FB.loading=null;throw e});
   return FB.loading;
 }
+function fbLeave(uid){try{if(FB.dirty||JSON.stringify(xBundle())!==FB.hash)localStorage.setItem('elementais-snap-'+uid,JSON.stringify({t:Date.now(),d:xBundle()}))}catch(e){}}
+function fbSnap(uid){try{var k='elementais-snap-'+uid,x=JSON.parse(localStorage.getItem(k)||'null');if(x)localStorage.removeItem(k);return x&&x.d?x:null}catch(e){return null}}
+/* foto de perfil: cada conta tem a sua (o cabeçalho segue a conta que está ligada) */
+function picClear(){try{localStorage.setItem('elementais-pic','');localStorage.setItem('elementais-picimg','')}catch(e){}if(window.hdPic)window.hdPic()}
+function picAcct(uid){if(!FB.db)return;FB.db.collection('profilePics').doc(uid).get().then(function(d){var p=d.exists?(d.data().p||''):'',im=p==='u'?(d.data().img||''):'';
+  try{localStorage.setItem('elementais-pic',p);localStorage.setItem('elementais-picimg',im)}catch(e){}if(window.hdPic)window.hdPic()}).catch(function(){})}
+/* depois de mudar de conta recarrega a página: Níveis, Troca e Apoie passam a usar a conta nova (só se o aparelho guardar o login) */
+function fbReload(ms){if(FB.rl)return;var ok=false;try{localStorage.setItem('elementais-probe','1');ok=localStorage.getItem('elementais-probe')==='1'}catch(e){}if(!ok)return;FB.rl=1;
+  setTimeout(function(){try{if(FB.swapmsg)sessionStorage.setItem('elementais-swap',FB.swapmsg)}catch(e){}try{location.reload()}catch(e){}},ms||1200)}
 function fbMem(uid){try{var o=JSON.parse(localStorage.getItem('elementais-g-mem')||'{}');return o.u===uid?{rts:+o.rts||0,hash:o.hash||''}:{rts:0,hash:''}}catch(e){return{rts:0,hash:''}}}
 function fbMemSave(){try{localStorage.setItem('elementais-g-mem',JSON.stringify({u:FB.user&&FB.user.uid,rts:FB.rts,hash:FB.hash}))}catch(e){}}
 function fbSync(){
@@ -1347,16 +1359,18 @@ function fbSync(){
   var up=function(){var ts=Date.now();return ref.set({d:JSON.stringify(xBundle()),t:ts}).then(function(){FB.rts=ts;FB.dirty=false;FB.first=false;FB.hash=JSON.stringify(xBundle());fbMemSave()})};
   ref.get().then(function(sn){
     var R=null;if(sn.exists){var o=sn.data();try{R={t:+o.t||0,d:JSON.parse(o.d)}}catch(e){}}
+    var SN=fbSnap(FB.user.uid);
+    if(SN&&(!R||SN.t>R.t)){FB.swap=false;FB.first=false;FB.swapmsg=L==='en'?'Back on this account: your collection is restored.':'Voltaste a esta conta: a tua coleção está como a deixaste.';xApply(SN.d);return up()}
     if(R&&R.d&&R.t>(FB.rts||0)){
-      if(FB.swap){FB.swap=false;xApply(R.d);FB.hash=JSON.stringify(xBundle());FB.rts=R.t;FB.dirty=false;FB.first=false;fbMemSave();render();toast(L==='en'?'Different account: loaded this account\'s elementals.':'Conta diferente: carreguei os elementais desta conta.');return}   /* outra conta Google: usa só os dados dela */
+      if(FB.swap){FB.swap=false;xApply(R.d);FB.hash=JSON.stringify(xBundle());FB.rts=R.t;FB.dirty=false;FB.first=false;fbMemSave();render();FB.swapmsg=L==='en'?'Different account: loaded this account\'s elementals.':'Conta diferente: carreguei os elementais desta conta.';toast(FB.swapmsg);return}   /* outra conta Google: usa só os dados dela */
       if(FB.first){xApply(xMergeU(xBundle(),R.d));return up()}          /* primeiro login neste aparelho: junta tudo */
       if(FB.dirty&&FB.edit>R.t)return up();                              /* a tua alteração é mais recente: vale ela (inclui tirar coroas) */
       xApply(R.d);FB.hash=JSON.stringify(xBundle());FB.rts=R.t;FB.dirty=false;fbMemSave();return;
     }
-    if(FB.swap&&!R){FB.swap=false;xApply({own:[],dom:[],inf:[],infdom:[],ov:[],run:[],sb:{},ovd:[],rund:[]});FB.hash=JSON.stringify(xBundle());render();toast(L==='en'?'New account: starting with an empty collection.':'Conta nova: começas com a coleção vazia.');return up()}
+    if(FB.swap&&!R){FB.swap=false;xApply({own:[],dom:[],inf:[],infdom:[],ov:[],run:[],sb:{},ovd:[],rund:[]});FB.hash=JSON.stringify(xBundle());render();FB.swapmsg=L==='en'?'New account: starting with an empty collection.':'Conta nova: começas com a coleção vazia.';toast(FB.swapmsg);return up()}
     if(FB.dirty||!R)return up();
     fbMemSave();
-  }).then(function(){FB.err='';FB.okAt=Date.now();fbUi()}).catch(function(e){FB.err=String(e&&e.message||e);fbUi()}).then(function(){FB.busy=false});
+  }).then(function(){FB.err='';FB.okAt=Date.now();fbUi()}).catch(function(e){FB.err=String(e&&e.message||e);fbUi()}).then(function(){FB.busy=false;if(FB.reload){FB.reload=false;fbReload(1600)}});
 }
 setInterval(function(){
   if(!FB.user)return;
@@ -1406,6 +1420,7 @@ document.getElementById('clgoogle').onclick=function(){
 document.getElementById('fbout').onclick=function(){try{localStorage.removeItem('elementais-g')}catch(e){}if(FB.auth)FB.auth.signOut();FB.user=null;FB.msg='';fbUi()};
 setTimeout(fbPre,2500);(function(){var on=false;try{on=localStorage.getItem('elementais-g')==='1'}catch(e){}if(on)setTimeout(function(){fbLoad().catch(function(){})},1500)})();
 fbUi();
+setTimeout(function(){try{var m=sessionStorage.getItem('elementais-swap');if(m){sessionStorage.removeItem('elementais-swap');toast(m)}}catch(e){}},1800);
 function toast(t){
   var el=document.getElementById('toast');el.textContent=t;el.classList.add('on');
   clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('on')},2200);
