@@ -2417,8 +2417,8 @@ var DEF={
 /* v1.48: 40 000 XP por nível, mais missões e recompensas em todos os níveis (sobrepõe os valores acima) */
 (function(){
  var st=DEF.settings,I=DEF.rewardItems,TI=DEF.titles;
- delete st.curve;st.need=40000;st.maxLevel=200000;st.season=1;st.seasonAt=Date.UTC(2027,2,3,0,0,0);st.dailyXpCap=500;
- st.xp={first_open:{xp:2000,coins:30,once:true},profile:{xp:1500,coins:15,once:true},open:{xp:300,coins:3,perDay:1},view:{xp:100,coins:0,perDay:3},update:{xp:200,coins:0,perDay:3},trade:{xp:500,coins:6,perDay:2},like:{xp:40,coins:0,perDay:10}};
+ delete st.curve;st.need=40000;st.maxLevel=200000;st.season=1;st.seasonAt=Date.UTC(2027,2,3,0,0,0);st.dailyXpCap=600;
+ st.xp={dia:{xp:100,coins:5,perDay:1},first_open:{xp:2000,coins:30,once:true},profile:{xp:1500,coins:15,once:true},open:{xp:300,coins:3,perDay:1},view:{xp:100,coins:0,perDay:3},update:{xp:200,coins:0,perDay:3},trade:{xp:500,coins:6,perDay:2},like:{xp:40,coins:0,perDay:10}};
  st.streak={1:{coins:5,xp:100},3:{coins:30,xp:300},7:{coins:70,xp:1000},14:{coins:150,xp:1500},30:{coins:300,xp:3000,title:'persistente'}};
  var NT={aventureiro:['Aventureiro','incomum'],cacador:['Caçador de Elementais','incomum'],guardiao:['Guardião','raro'],campeao:['Campeão','raro'],heroi:['Herói','epico'],conquistador:['Conquistador','epico'],sabio:['Sábio','epico'],mitico:['Mítico','lendario'],imortal:['Imortal','lendario'],titan:['Titã','lendario'],soberano:['Soberano','mitico'],transcendente:['Transcendente','mitico'],celestial:['Celestial','mitico'],eterno:['Eterno','mitico']};
  Object.keys(NT).forEach(function(k){TI[k]={name:NT[k][0],rarity:NT[k][1],on:true}});
@@ -2545,7 +2545,7 @@ function seasonReset(){
     var n=cp(o);n.out=o.out+o.bal;n.bal=0;n.xp=0;n.dx=0;n.wx=0;n.mx=0;n.rl={};n.ss=se;tx.update(pref(),n);return n})}).then(function(n){setRaw(n);toast(T('Nova temporada! O teu XP, nível e moedas voltaram a zero (títulos, itens e medalhas ficam).','New season! Your XP, level and coins were reset (titles, items and medals stay).'))})}
 function claimText(c){var k=c.k,i=c.i,C=LP.cat||{items:{},achs:{},missions:{}};
   if(k==='lvl')return T('Nível ','Level ')+i;if(k==='ach')return T('Medalha: ','Medal: ')+((C.achs[i]||{}).name||i);if(k==='mis')return T('Missão: ','Mission: ')+((C.missions[i]||{}).name||i);
-  if(k==='buy')return T('Loja: ','Shop: ')+((C.items[i]||{}).name||i);var sk=i==='open'?T('Entrada diária','Daily visit'):i==='trade'?T('Troca de Elementais','Elemental Trade'):i==='view'?T('Consulta da coleção','Collection visit'):i==='update'?T('Atualização da coleção','Collection update'):i==='like'?T('Gostos recebidos','Likes received'):i==='first_open'?T('Primeira entrada','First visit'):i==='profile'?T('Perfil completo','Profile complete'):i;return T('Atividade: ','Activity: ')+sk}
+  if(k==='buy')return T('Loja: ','Shop: ')+((C.items[i]||{}).name||i);var sk=i==='open'?T('Entrada diária','Daily visit'):i==='trade'?T('Troca de Elementais','Elemental Trade'):i==='view'?T('Consulta da coleção','Collection visit'):i==='update'?T('Atualização da coleção','Collection update'):i==='like'?T('Gostos recebidos','Likes received'):i==='first_open'?T('Primeira entrada','First visit'):i==='profile'?T('Perfil completo','Profile complete'):i==='dia'?T('Elemental do dia','Elemental of the day'):i;return T('Atividade: ','Activity: ')+sk}
 function refresh(){
   return ident().then(function(){return loadCat()}).then(function(){return Promise.all([ensureInit(),col('prof').doc(LP.uid).get(),
     col('lpClaims').where('u','==',LP.uid).orderBy('ts','desc').limit(40).get().catch(function(){return{docs:[]}})])}).then(function(r){return col('profilePics').doc(LP.uid).get().then(function(d){LP.pic=d.exists?(d.data().p||''):'';if(LP.pic==='u')PICU[LP.uid]=d.data().img||'';syncPic()},function(){}).then(function(){return r})}).then(function(r){
@@ -2613,6 +2613,7 @@ function settle(){
     if(!ok)return false;var r=a.reward||{};c=mk('ach',i,0,0,r.xp,r.coins,r.title,r.item);return true});
   if(!c)return Promise.resolve();
   return doClaim(c).then(settle)}
+window.lpAct=function(a){return act(a)};
 function act(a){
   if(!LP.cat||!LP.cat.ok)return Promise.resolve(null);
   NOTES={xp:0,coins:0,levelUps:[],ach:[],titles:[],items:[]};
@@ -3120,11 +3121,26 @@ window.renderSurp=function(list){
  var P=pool();if(!P.length){list.innerHTML='<div class="card">…</div>';return}
  var dia=P[hash('elementais-'+today())%P.length];
  list.innerHTML='<div class="lp"><div id="sdia"></div><div class="card"><h3 style="margin:0 0 6px">🎲 '+(PT?'Elemental surpresa':'Surprise elemental')+'</h3><p class="muted">'+(PT?'Carrega e descobre um elemental ao calhas. Se te falta, vai à caça!':'Tap to discover a random elemental. If you need it, go hunting!')+'</p><button class="btn2" id="srnd">🎲 '+(PT?'Sortear':'Draw')+'</button><div id="sres" style="margin-top:10px"></div></div>'
- +'<div class="card"><h3 style="margin:0 0 6px">🌌 '+(PT?'Jardim de elementos':'Element garden')+'</h3><p class="muted">'+(PT?'Mexe o dedo ou o rato. Toca para soltar uma rajada.':'Move your finger or mouse. Tap for a burst.')+'</p><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px" id="sel"></div><canvas id="sgar" style="width:100%;height:320px;border-radius:14px;background:#0b0a1a;touch-action:none;display:block"></canvas></div></div>';
- document.getElementById('sdia').innerHTML=card(dia,'✨ '+(PT?'Elemental do dia':'Elemental of the day'));
+ +'<div class="card" id="sfal"></div><div class="card"><h3 style="margin:0 0 6px">🌌 '+(PT?'Jardim de elementos':'Element garden')+'</h3><p class="muted">'+(PT?'Mexe o dedo ou o rato. Toca para soltar uma rajada.':'Move your finger or mouse. Tap for a burst.')+'</p><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px" id="sel"></div><canvas id="sgar" style="width:100%;height:320px;border-radius:14px;background:#0b0a1a;touch-action:none;display:block"></canvas></div></div>';
+ document.getElementById('sdia').innerHTML=card(dia,'✨ '+(PT?'Elemental do dia':'Elemental of the day'))+'<p class="muted" style="text-align:center;margin:-4px 0 10px">'+(PT?'Ver o elemental do dia dá XP e moedas em Níveis (1 vez por dia).':'Viewing the elemental of the day gives XP and coins in Levels (once a day).')+'</p>';
+ try{if(window.lpAct)lpAct('dia').catch(function(){})}catch(e){}
+ falta(document.getElementById('sfal'));
  document.getElementById('srnd').onclick=function(){var it=P[Math.floor(Math.random()*P.length)];document.getElementById('sres').innerHTML=card(it,'')};
  garden();
 };
+var fSel=0,fMax=48;
+function falta(box){
+ if(!box)return;var Ls=lists(),h='<h3 style="margin:0 0 6px">🎯 '+(PT?'Os que te faltam':'What you are missing')+'</h3><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">';
+ var miss=Ls.map(function(l){var hv=l.have(),m=[];(l.D||[]).forEach(function(x,i){if(l.I&&l.I[i]&&hv.indexOf(i)<0)m.push(i)});return m});
+ Ls.forEach(function(l,j){h+='<button class="btn2'+(j===fSel?'':' alt')+'" data-fs="'+j+'">'+l.n+' ('+miss[j].length+')</button>'});
+ h+='</div>';var l=Ls[fSel],m=miss[fSel];
+ if(!m.length)h+='<p class="muted">'+(PT?'🎉 Tens todos desta coleção!':'🎉 You have them all in this collection!')+'</p>';
+ else{h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px">';
+  m.slice(0,fMax).forEach(function(i){h+='<div style="text-align:center;font-size:11px"><img alt="" loading="lazy" src="'+l.I[i]+'" style="width:100%;aspect-ratio:1;object-fit:contain;display:block"><span>'+cn(l.D[i].c)+'</span></div>'});
+  h+='</div>';if(m.length>fMax)h+='<p><button class="btn2 alt" id="sfmore">'+(PT?'Ver mais':'Show more')+' ('+(m.length-fMax)+')</button></p>'}
+ box.innerHTML=h;
+ box.querySelectorAll('[data-fs]').forEach(function(b){b.onclick=function(){fSel=+b.getAttribute('data-fs');fMax=48;falta(box)}});
+ var mo=box.querySelector('#sfmore');if(mo)mo.onclick=function(){fMax+=96;falta(box)}}
 function garden(){
  var cv=document.getElementById('sgar');if(!cv)return;var x=cv.getContext('2d'),D=Math.min(devicePixelRatio||1,2),W,H;
  function fit(){var r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0)}fit();

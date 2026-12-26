@@ -878,3 +878,6 @@ NOVIDADES DA v1.53.0
 
 NOVIDADES DA v1.54.0
 - Novo separador "Surpresa": Elemental do dia (diz se ja tens ou se te falta), sorteio de elemental surpresa e o Jardim de Elementos (fogo, agua, terra e ar) para brincar.
+
+NOVIDADES DA v1.54.1
+- Surpresa: ver o Elemental do dia da XP e moedas em Niveis (1 vez por dia; ativar com "Aplicar valores novos" no Admin) e lista dos elementais que te faltam.

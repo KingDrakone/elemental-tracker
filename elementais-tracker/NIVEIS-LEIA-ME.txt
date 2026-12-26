@@ -48,3 +48,5 @@ NOVIDADE v1.49.0 - NIVEL MAXIMO 200 000, TEMPORADA E MAIS MISSOES
  - NOVA TEMPORADA a 3 de marco de 2027 (00:00 UTC): XP, nivel e moedas de todos voltam a zero; titulos, itens e medalhas ficam. Cada jogador e reposto automaticamente ao abrir a pagina.
  - ORDEM PARA ATIVAR: 1) Firebase > Firestore > Regras: colar o firestore.rules novo e Publicar. 2) So depois: Niveis > Admin > Regras de XP e niveis > "Aplicar valores novos (v1.48)".
    (Se aplicares antes de publicar as regras, os Niveis deixam de gravar ate publicares.)
+
+v1.54.1: nova atividade "dia" (elemental do dia): 100 XP + 5 moedas, 1 vez por dia. Limite diario de XP subiu para 600. Carregar de novo em "Aplicar valores novos" no Admin para ativar.
