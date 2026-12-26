@@ -3221,4 +3221,46 @@ function wizCheck(n){n=n||0;var gOn=false;try{gOn=localStorage.getItem('elementa
 setTimeout(wizCheck,3000);
 })();
 </script>
+<script>
+/* 🧪 Modo teste: só aparece para o administrador (conta Google do admin) ou na cópia privada de teste.
+   É só uma comodidade de interface: nunca decide permissões nem protege dados. As próximas novidades podem registar-se aqui com LAB.reg(chave,nome,descrição) e testam-se com LAB.on(chave). */
+(function(){
+ var ADM='patrickmartinspecorari@gmail.com',KEY='elementais-lab',ver='';
+ var EN=function(){return typeof L!=='undefined'&&L==='en'};
+ function T(p,e){return EN()?e:p}
+ function st(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
+ function sv(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+ function adm(){var u=window.FB&&FB.user;return !!(u&&u.email===ADM&&u.emailVerified===true)}
+ var LAB=window.LAB={feats:[],ok:function(){return window.ELEMENTAIS_TESTE===true||adm()},
+  reg:function(k,n,d){if(!LAB.feats.some(function(f){return f.k===k}))LAB.feats.push({k:k,n:n,d:d||''})},
+  on:function(k){return LAB.ok()&&!!st()[k]}};
+ function diag(){var u=window.FB&&FB.user,S0=window.SYNC||{},r=[];
+  r.push([T('Versão','Version'),ver||'?']);
+  r.push([T('Modo','Mode'),window.ELEMENTAIS_TESTE===true?T('cópia privada de teste','private test copy'):T('administrador','administrator')]);
+  r.push([T('Conta','Account'),u?(u.email||u.uid):T('sem sessão','signed out')]);
+  r.push([T('PC','PC'),S0.on?T('ligado','connected'):T('desligado','off')]);
+  r.push([T('Nuvem','Cloud'),window.FB&&FB.ready?(u?T('ligada','connected'):T('sem sessão','signed out')):T('a carregar','loading')]);
+  try{r.push([T('Coleção','Collection'),'Base '+owned.length+' · Infinito '+infLoad().length+' · Override '+ovLoad().length+' · '+T('Corredores','Runners')+' '+runLoad().length])}catch(e){}
+  r.push([T('Navegador','Browser'),(navigator.userAgent||'').slice(0,90)]);return r}
+ function close(){var b=document.getElementById('labbox');if(b)b.remove()}
+ function open(){if(!LAB.ok()||document.getElementById('labbox'))return;var d=document.createElement('div');d.id='labbox';d.className='xfer';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  var h='<div class="xbox" style="width:min(560px,100%);max-height:92vh"><h3>🧪 '+T('Modo teste','Test mode')+'</h3><p class="muted">'+T('Só tu vês isto. Aqui experimentas as novidades antes de chegarem a todos.','Only you can see this. Try new things here before everyone gets them.')+'</p>';
+  h+='<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px">'+diag().map(function(x){return '<b>'+x[0]+'</b><span style="word-break:break-word">'+String(x[1]).replace(/</g,'&lt;')+'</span>'}).join('')+'</div>';
+  h+='<h4 style="margin:12px 0 4px">'+T('Funções em teste','Features in testing')+'</h4>';
+  if(!LAB.feats.length)h+='<p class="muted">'+T('Ainda não há funções em teste. As próximas novidades aparecem aqui primeiro.','Nothing in testing yet. New features will show up here first.')+'</p>';
+  else{var o=st();LAB.feats.forEach(function(f){h+='<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" data-lk="'+f.k+'"'+(o[f.k]?' checked':'')+'><span><b>'+f.n+'</b><br><small class="muted">'+f.d+'</small></span></label>'})}
+  h+='<div class="xrow"><button type="button" class="btn" id="labcp">📋 '+T('Copiar diagnóstico','Copy diagnostics')+'</button><button type="button" class="btn main" id="labx">'+T('Fechar','Close')+'</button></div></div>';
+  d.innerHTML=h;document.body.appendChild(d);
+  d.querySelectorAll('[data-lk]').forEach(function(c){c.onchange=function(){var o=st();o[c.getAttribute('data-lk')]=c.checked;sv(o);if(window.toast)toast(T('Guardado. Recarrega a página para aplicar.','Saved. Reload the page to apply.'))}});
+  document.getElementById('labx').onclick=close;d.addEventListener('click',function(e){if(e.target===d)close()});
+  document.getElementById('labcp').onclick=function(){var t=diag().map(function(x){return x[0]+': '+x[1]}).join('\n');try{navigator.clipboard.writeText(t).then(function(){toast(T('Copiado!','Copied!'))},function(){toast(T('Não consegui copiar.','Could not copy.'))})}catch(e){toast(T('Não consegui copiar.','Could not copy.'))}}}
+ function badge(){var b=document.getElementById('labbtn'),ok=LAB.ok();
+  if(!ok){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='labbtn';b.type='button';b.style.cssText='position:fixed;left:10px;bottom:10px;z-index:9998;border:1px solid rgba(255,255,255,.4);background:rgba(20,0,60,.85);color:#fff;border-radius:999px;padding:5px 12px;font:600 12px system-ui,sans-serif;cursor:pointer';b.onclick=open;document.body.appendChild(b)}
+  b.textContent='🧪 '+(window.ELEMENTAIS_TESTE===true?T('VERSÃO DE TESTE','TEST VERSION'):T('TESTE','TEST'))}
+ function boot(){if(window.ELEMENTAIS_TESTE===true&&document.title.indexOf('🧪')<0)document.title='🧪 '+document.title;
+  badge();if(LAB.ok()&&!ver){try{fetch('versao.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){ver=String(t).trim().slice(0,20)}).catch(function(){})}catch(e){}}}
+ setTimeout(boot,1500);setInterval(boot,2500);
+})();
+</script>
 </body></html>

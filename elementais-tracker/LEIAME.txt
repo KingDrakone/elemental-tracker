@@ -903,3 +903,7 @@ NOVIDADES DA v1.55.3
 
 NOVIDADES DA v1.55.4
 - Sobreposicao do jogo (Infinito): os 13 elementais mais novos (71 a 83) que ainda nao tens aparecem agora com a imagem escurecida em vez de silhueta preta, como os outros.
+
+NOVIDADES DA v1.56.0
+- Modo teste so para o administrador: quando entras com a conta Google de administrador aparece o botao "TESTE" no canto da pagina (telemovel, PC e navegador). Abre o diagnostico (versao, conta, PC, nuvem, colecao) e a lista de funcoes em teste. Os outros jogadores nao veem nada.
+- Existe tambem uma copia privada de teste da pagina, com link so teu, para experimentar novidades antes de chegarem a todos. Usa os mesmos dados da app normal.
