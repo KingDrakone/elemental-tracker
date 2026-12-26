@@ -888,3 +888,6 @@ NOVIDADES DA v1.54.2
 NOVIDADES DA v1.54.3
 - Mudar de conta Google: a foto de perfil tambem passa a ser a da conta (e a coleccao volta como a deixaste ao regressar a uma conta).
 - A pagina recarrega sozinha ao mudar de conta para Niveis, Troca e Apoie usarem a conta nova.
+
+NOVIDADES DA v1.55.0
+- Assistente de primeira entrada: quando a colecao esta vazia (conta nova ou aparelho novo) abre uma janela para marcar de uma vez os elementais que ja tens (Infinito, Override, Corredores), com "Marcar todos" e "Limpar". Aparece so uma vez por conta; podes abri-lo quando quiseres no separador Surpresa.

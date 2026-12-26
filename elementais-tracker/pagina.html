@@ -3138,10 +3138,11 @@ window.renderSurp=function(list){
  var P=pool();if(!P.length){list.innerHTML='<div class="card">…</div>';return}
  var dia=P[hash('elementais-'+today())%P.length];
  list.innerHTML='<div class="lp"><div id="sdia"></div><div class="card"><h3 style="margin:0 0 6px">🎲 '+(PT?'Elemental surpresa':'Surprise elemental')+'</h3><p class="muted">'+(PT?'Carrega e descobre um elemental ao calhas. Se te falta, vai à caça!':'Tap to discover a random elemental. If you need it, go hunting!')+'</p><button class="btn2" id="srnd">🎲 '+(PT?'Sortear':'Draw')+'</button><div id="sres" style="margin-top:10px"></div></div>'
- +'<div class="card" id="sfal"></div><div class="card"><h3 style="margin:0 0 6px">🌌 '+(PT?'Jardim de elementos':'Element garden')+'</h3><p class="muted">'+(PT?'Mexe o dedo ou o rato. Toca para soltar uma rajada.':'Move your finger or mouse. Tap for a burst.')+'</p><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px" id="sel"></div><canvas id="sgar" style="width:100%;height:320px;border-radius:14px;background:#0b0a1a;touch-action:none;display:block"></canvas></div></div>';
+ +'<div class="card" id="sfal"></div><div class="card"><h3 style="margin:0 0 6px">🧭 '+(PT?'Marcar os que já tenho':'Mark what I already have')+'</h3><p class="muted">'+(PT?'Abre o assistente e marca de uma vez os elementais que já tens no jogo.':'Open the assistant and mark the elementals you already own in one go.')+'</p><button class="btn2" id="swiz">🧭 '+(PT?'Abrir assistente':'Open assistant')+'</button></div><div class="card"><h3 style="margin:0 0 6px">🌌 '+(PT?'Jardim de elementos':'Element garden')+'</h3><p class="muted">'+(PT?'Mexe o dedo ou o rato. Toca para soltar uma rajada.':'Move your finger or mouse. Tap for a burst.')+'</p><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px" id="sel"></div><canvas id="sgar" style="width:100%;height:320px;border-radius:14px;background:#0b0a1a;touch-action:none;display:block"></canvas></div></div>';
  document.getElementById('sdia').innerHTML=card(dia,'✨ '+(PT?'Elemental do dia':'Elemental of the day'))+'<p class="muted" style="text-align:center;margin:-4px 0 10px">'+(PT?'Ver o elemental do dia dá XP e moedas em Níveis (1 vez por dia).':'Viewing the elemental of the day gives XP and coins in Levels (once a day).')+'</p>';
  try{if(window.lpAct)lpAct('dia').catch(function(){})}catch(e){}
  falta(document.getElementById('sfal'));
+ document.getElementById('swiz').onclick=function(){window.wizOpen()};
  document.getElementById('srnd').onclick=function(){var it=P[Math.floor(Math.random()*P.length)];document.getElementById('sres').innerHTML=card(it,'')};
  garden();
 };
@@ -3186,6 +3187,38 @@ function garden(){
   if(P.length>700)P.splice(0,P.length-700);requestAnimationFrame(frame)}
  x.fillStyle='#0b0a1a';x.fillRect(0,0,W,H);frame();
 }
+/* 🧭 Assistente de primeira entrada: marcar de uma vez os elementais que a pessoa já tem */
+var WS={k:0};
+function wizKey(){var u=window.FB&&FB.user&&FB.user.uid;return 'elementais-wiz-'+(u||'guest')}
+function wizDone(){try{localStorage.setItem(wizKey(),'1')}catch(e){}}
+function wizItems(l){var r=[];(l.D||[]).forEach(function(x,i){if(l.I&&l.I[i])r.push(i)});return r}
+function wizSet(l,a){a=a.slice().sort(function(x,y){return x-y});if(l.k==='i')infSave(a);else if(l.k==='o')ovSave(a);else runSave(a)}
+function wizName(l,x){return l.k==='o'?cn2(x.c):cn(x.c)}
+function wizCount(){var Ls=lists();Ls.forEach(function(l,j){var b=document.querySelector('#wiz [data-wk="'+j+'"]');if(!b)return;var it=wizItems(l),hv=l.have().filter(function(i){return it.indexOf(i)>-1}).length;b.textContent=l.n+' ('+hv+'/'+it.length+')'})}
+function wizPaint(){
+ var box=document.getElementById('wiz');if(!box)return;var Ls=lists(),l=Ls[WS.k],it=wizItems(l),hv=l.have();
+ var h='<div class="xbox" style="width:min(640px,100%);max-height:92vh"><h3>🧭 '+(PT?'Marca os que já tens':'Mark the ones you already have')+'</h3><p>'+(PT?'Toca nos elementais que já tens no jogo. Podes mudar isto quando quiseres.':'Tap the elementals you already own in the game. You can change this any time.')+'</p><div class="xrow" style="flex-wrap:wrap">';
+ Ls.forEach(function(x,j){h+='<button type="button" class="btn'+(j===WS.k?' main':'')+'" data-wk="'+j+'"></button>'});
+ h+='</div><div class="xrow" style="flex-wrap:wrap"><button type="button" class="btn" id="wall">✅ '+(PT?'Marcar todos':'Mark all')+'</button><button type="button" class="btn" id="wnone">🧹 '+(PT?'Limpar':'Clear')+'</button></div>'
+  +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;overflow:auto;max-height:46vh;padding:2px">';
+ it.forEach(function(i){var on=hv.indexOf(i)>-1;h+='<button type="button" class="wt" data-wi="'+i+'" style="position:relative;border:2px solid '+(on?'#7ddc6a':'rgba(255,255,255,.2)')+';background:rgba(255,255,255,.08);border-radius:10px;padding:2px;color:inherit;font:inherit;cursor:pointer;opacity:'+(on?1:.45)+'"><img alt="" loading="lazy" src="'+l.I[i]+'" style="width:100%;aspect-ratio:1;object-fit:contain;display:block"><span style="display:block;font-size:10px;line-height:1.1">'+wizName(l,l.D[i])+'</span><b class="wk" style="position:absolute;top:2px;right:4px;color:#7ddc6a;font-size:14px">'+(on?'✔':'')+'</b></button>'});
+ h+='</div><div class="xrow"><button type="button" class="btn main" id="wok">'+(PT?'Concluído':'Done')+'</button><button type="button" class="btn" id="wno">'+(PT?'Agora não':'Not now')+'</button></div></div>';
+ box.innerHTML=h;wizCount();
+ box.querySelectorAll('[data-wk]').forEach(function(b){b.onclick=function(){WS.k=+b.getAttribute('data-wk');wizPaint()}});
+ box.querySelectorAll('.wt').forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-wi'),a=l.have().slice(),k=a.indexOf(i);if(k>-1)a.splice(k,1);else a.push(i);wizSet(l,a);var on=k<0;b.style.borderColor=on?'#7ddc6a':'rgba(255,255,255,.2)';b.style.opacity=on?1:.45;b.querySelector('.wk').textContent=on?'✔':'';wizCount()}});
+ document.getElementById('wall').onclick=function(){wizSet(l,l.have().concat(it.filter(function(i){return l.have().indexOf(i)<0})));wizPaint()};
+ document.getElementById('wnone').onclick=function(){wizSet(l,l.have().filter(function(i){return it.indexOf(i)<0}));wizPaint()};
+ document.getElementById('wok').onclick=function(){wizClose(true)};document.getElementById('wno').onclick=function(){wizClose(false)}}
+function wizClose(saved){wizDone();var b=document.getElementById('wiz');if(b)b.remove();try{if(typeof render==='function')render()}catch(e){}var f=document.getElementById('sfal');if(f)falta(f);if(saved)toast(PT?'Coleção guardada!':'Collection saved!')}
+window.wizOpen=function(){if(document.getElementById('wiz'))return;WS.k=0;var d=document.createElement('div');d.id='wiz';d.className='xfer';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d);wizPaint()};
+function wizCheck(n){n=n||0;var gOn=false;try{gOn=localStorage.getItem('elementais-g')==='1'}catch(e){}
+ var S0=window.SYNC||{};
+ if(((gOn&&!(window.FB&&FB.ready&&(FB.okAt||FB.err)))||(window.SAMEO&&!S0.on))&&n<16)return setTimeout(function(){wizCheck(n+1)},700);
+ try{if(localStorage.getItem(wizKey()))return}catch(e){return}
+ var empty=!owned.length&&!infLoad().length&&!ovLoad().length&&!runLoad().length;
+ if(!empty){wizDone();return}
+ if(!document.querySelector('.xfer:not([hidden])'))window.wizOpen()}
+setTimeout(wizCheck,3000);
 })();
 </script>
 </body></html>
