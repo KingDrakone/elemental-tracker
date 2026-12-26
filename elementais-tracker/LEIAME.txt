@@ -897,3 +897,6 @@ NOVIDADES DA v1.55.1
 
 NOVIDADES DA v1.55.2
 - Spritebook > Colecao completa > Temporada 1 Infinito: ja nao mostra os elementais do Capitulo 7 - Temporada 3 (Agua, Ar, Aura, Fantasma, Seven, Ponto Zero, Peeky Peely). Ficam so os 40 da temporada. A lista "Todos" nao muda.
+
+NOVIDADES DA v1.55.3
+- Capitulo 7 - Temporada 7: os que ainda nao tens aparecem agora com a imagem e o fundo escurecidos (como no Infinito), em vez de silhueta preta. No Spritebook (Colecao completa) e na sobreposicao (OBS e janela do PC). Os que ja tens ficam a cores como antes.
