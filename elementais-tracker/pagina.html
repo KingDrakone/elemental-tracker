@@ -624,7 +624,7 @@ function renderCal(list){
 function renderTabs(){
   var el=document.getElementById('tabs');
   var h='<button type="button" role="tab" class="tab'+(ST.tab==='todos'?' on':'')+'" data-t="todos">'+tr('all')+' <b>'+INFT+'</b></button>';
-  h+='<button type="button" role="tab" class="tab'+(ST.tab==='livro'?' on':'')+'" data-t="livro">'+TX[L].sb.tab+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='niveis'?' on':'')+'" data-t="niveis">🏆 '+(L==='en'?'Levels':'Níveis')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='apoie'?' on':'')+'" data-t="apoie">💜 '+(L==='en'?'Support':'Apoie')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='cal'?' on':'')+'" data-t="cal">'+(L==='en'?'Calendar':'Calendário')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='mercado'?' on':'')+'" data-t="mercado">⇄ '+(L==='en'?'Trade':'Troca')+'<span class="badgeN" id="mkbadge2" style="display:none;background:#a3361f;color:#fff;border-radius:999px;font:700 11px sans-serif;padding:1px 7px;margin-left:5px"></span></button>';
+  h+='<button type="button" role="tab" class="tab'+(ST.tab==='livro'?' on':'')+'" data-t="livro">'+TX[L].sb.tab+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='niveis'?' on':'')+'" data-t="niveis">🏆 '+(L==='en'?'Levels':'Níveis')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='apoie'?' on':'')+'" data-t="apoie">💜 '+(L==='en'?'Support':'Apoie')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='surp'?' on':'')+'" data-t="surp">✨ '+(L==='en'?'Surprise':'Surpresa')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='cal'?' on':'')+'" data-t="cal">'+(L==='en'?'Calendar':'Calendário')+'</button>'+'<button type="button" role="tab" class="tab'+(ST.tab==='mercado'?' on':'')+'" data-t="mercado">⇄ '+(L==='en'?'Trade':'Troca')+'<span class="badgeN" id="mkbadge2" style="display:none;background:#a3361f;color:#fff;border-radius:999px;font:700 11px sans-serif;padding:1px 7px;margin-left:5px"></span></button>';
   el.innerHTML=h;
   var mb=document.getElementById('mbar');if(mb){if(ST.tab==='todos'){mb.innerHTML=gBar();gBind(mb,function(){renderTabs();render()})}else mb.innerHTML=''}
   el.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){ST.tab=b.getAttribute('data-t');ST.sb='';if(ST.tab!=='mercado'&&/^#mercado/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}renderTabs();render();};});
@@ -1161,8 +1161,8 @@ function bkBanner(){var tot=0,got=0;INF.forEach(function(x,i){if(BKEX[x.c])retur
  d.innerHTML='<div><b>'+(L==='en'?'Back this season':'De volta nesta temporada')+'</b><p>'+(L==='en'?'Sprites from previous seasons that you can get again':'Sprites de temporadas anteriores que você pode pegar de novo')+'</p><span class="bkd">\u23F1 '+(L==='en'?'Leaving in '+dl+' days '+hh+' h':'Saem em '+dl+' dias '+hh+' h')+'</span></div><div class="bkn">'+got+'/'+tot+'</div>';return d}
 function render(fresh){
   var list=document.getElementById('list');list.innerHTML='';
-  var lv=ST.tab==='livro'||ST.tab==='cal'||ST.tab==='mercado'||ST.tab==='niveis'||ST.tab==='apoie';['.hero','.panel'].forEach(function(s){var e=document.querySelector(s);if(e)e.hidden=lv;});
-  if(lv){if(ST.tab==='apoie'){if(window.renderApoie)renderApoie(list);return;}if(ST.tab==='niveis'){if(window.renderNiveis)renderNiveis(list);return;}if(ST.tab==='mercado'){if(window.renderMercado)renderMercado(list);return;}if(ST.tab==='cal'){renderCal(list);return;}if(ST.sb==='runners')renderRunners(list);else if(ST.sb==='override')renderOverride(list);else if(ST.sb==='infinite')renderInfinite(list);else if(ST.sb==='th')renderTH(list);else if(ST.sb==='full')renderFull(list);else renderLivro(list);return;}
+  var lv=ST.tab==='livro'||ST.tab==='cal'||ST.tab==='mercado'||ST.tab==='niveis'||ST.tab==='apoie'||ST.tab==='surp';['.hero','.panel'].forEach(function(s){var e=document.querySelector(s);if(e)e.hidden=lv;});
+  if(lv){if(ST.tab==='surp'){if(window.renderSurp)renderSurp(list);return;}if(ST.tab==='apoie'){if(window.renderApoie)renderApoie(list);return;}if(ST.tab==='niveis'){if(window.renderNiveis)renderNiveis(list);return;}if(ST.tab==='mercado'){if(window.renderMercado)renderMercado(list);return;}if(ST.tab==='cal'){renderCal(list);return;}if(ST.sb==='runners')renderRunners(list);else if(ST.sb==='override')renderOverride(list);else if(ST.sb==='infinite')renderInfinite(list);else if(ST.sb==='th')renderTH(list);else if(ST.sb==='full')renderFull(list);else renderLivro(list);return;}
   var shown=0;if(ST.ff==null)ST.ff=0;if(ST.fs==null)ST.fs=1;
   var RR=infRars();if(ST.fs===4)RR.reverse();
   var PASSES=ST.tab==='todos'&&!ST.q?[1,2]:[0],BKW=null;
@@ -3101,6 +3101,58 @@ window.renderApoie=function(list){
   AP.booted=true;go().catch(function(){AP.booted=false});
   /* volta do PayPal: se havia uma doação a meio, retoma a verificação */
   var d=ls('ap-don');if(d&&!AP.don){AP.don=d;startPoll()}};
+})();
+</script>
+
+<script>
+/* ✨ Surpresa: elemental do dia + jardim de elementos (brinquedo) */
+(function(){
+var PT=L!=='en';
+function lists(){return[{k:'i',n:PT?'Infinito':'Infinity',D:window.INF,I:window.INFIMG,have:function(){return infLoad()}},{k:'o',n:'Override',D:window.OV,I:window.OVIMG,have:function(){return ovLoad()}},{k:'r',n:PT?'Corredores':'Runners',D:window.RUN,I:window.RUNIMG,have:function(){return runLoad()}}]}
+function pool(){var p=[];lists().forEach(function(l){(l.D||[]).forEach(function(x,i){if(l.I&&l.I[i])p.push({l:l,i:i,x:x})})});return p}
+function hash(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function card(it,title){
+ var has=it.l.have().indexOf(it.i)>=0,nm=cn(it.x.c);
+ return '<div class="card" style="text-align:center"><h3 style="margin:0 0 6px;color:#ffd34d">'+title+'</h3><img alt="" src="'+it.l.I[it.i]+'" style="display:block;margin:0 auto;width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(255,211,77,.45))"><div style="font-size:22px;font-weight:800;margin-top:4px">'+nm+'</div><div class="muted">'+it.l.n+'</div><div style="margin-top:8px;font-weight:700;color:'+(has?'#7ddc6a':'#ffd34d')+'">'+(has?(PT?'✅ Já tens este!':'✅ You have this one!'):(PT?'🎯 Ainda te falta este!':'🎯 You still need this one!'))+'</div></div>'}
+var sur=null;
+window.renderSurp=function(list){
+ var P=pool();if(!P.length){list.innerHTML='<div class="card">…</div>';return}
+ var dia=P[hash('elementais-'+today())%P.length];
+ list.innerHTML='<div class="lp"><div id="sdia"></div><div class="card"><h3 style="margin:0 0 6px">🎲 '+(PT?'Elemental surpresa':'Surprise elemental')+'</h3><p class="muted">'+(PT?'Carrega e descobre um elemental ao calhas. Se te falta, vai à caça!':'Tap to discover a random elemental. If you need it, go hunting!')+'</p><button class="btn2" id="srnd">🎲 '+(PT?'Sortear':'Draw')+'</button><div id="sres" style="margin-top:10px"></div></div>'
+ +'<div class="card"><h3 style="margin:0 0 6px">🌌 '+(PT?'Jardim de elementos':'Element garden')+'</h3><p class="muted">'+(PT?'Mexe o dedo ou o rato. Toca para soltar uma rajada.':'Move your finger or mouse. Tap for a burst.')+'</p><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px" id="sel"></div><canvas id="sgar" style="width:100%;height:320px;border-radius:14px;background:#0b0a1a;touch-action:none;display:block"></canvas></div></div>';
+ document.getElementById('sdia').innerHTML=card(dia,'✨ '+(PT?'Elemental do dia':'Elemental of the day'));
+ document.getElementById('srnd').onclick=function(){var it=P[Math.floor(Math.random()*P.length)];document.getElementById('sres').innerHTML=card(it,'')};
+ garden();
+};
+function garden(){
+ var cv=document.getElementById('sgar');if(!cv)return;var x=cv.getContext('2d'),D=Math.min(devicePixelRatio||1,2),W,H;
+ function fit(){var r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0)}fit();
+ var E={fogo:{c:[[255,122,61],[255,196,80],[255,70,60]],g:-.05,sz:[2,6],life:[60,130],dr:.985,n:PT?'Fogo':'Fire'},agua:{c:[[77,184,255],[140,220,255],[90,130,255]],g:.03,sz:[3,9],life:[90,180],dr:.99,ring:1,n:PT?'Água':'Water'},terra:{c:[[125,220,106],[196,160,90],[90,170,80]],g:.06,sz:[3,7],life:[90,170],dr:.985,leaf:1,n:PT?'Terra':'Earth'},ar:{c:[[215,199,255],[255,255,255],[170,190,255]],g:-.005,sz:[1.5,4],life:[120,240],dr:.992,sw:1,n:PT?'Ar':'Air'}};
+ var cur='fogo',P=[],m={x:0,y:0,px:0,py:0,on:false},t=0;
+ var sel=document.getElementById('sel');
+ Object.keys(E).forEach(function(k){var b=document.createElement('button');b.className='btn2'+(k===cur?'':' alt');b.textContent=E[k].n;b.onclick=function(){cur=k;[].forEach.call(sel.children,function(o,j){o.className='btn2'+(o===b?'':' alt')});spawn(W/2,H/2,50,1)};sel.appendChild(b)});
+ function rr(a,b){return a+Math.random()*(b-a)}
+ function spawn(px,py,n,bu,vx,vy){var e=E[cur];for(var i=0;i<n;i++){var a=Math.random()*6.283,s=bu?rr(1,6):rr(.1,1.2);P.push({x:px,y:py,vx:Math.cos(a)*s+(vx||0)*.3,vy:Math.sin(a)*s+(vy||0)*.3,l:0,L:rr(e.life[0],e.life[1]),s:rr(e.sz[0],e.sz[1]),c:e.c[Math.random()*e.c.length|0],k:cur,ph:Math.random()*6.28,rot:Math.random()*6.28})}}
+ function pos(ev){var r=cv.getBoundingClientRect();m.px=m.x;m.py=m.y;m.x=ev.clientX-r.left;m.y=ev.clientY-r.top;m.on=true}
+ cv.addEventListener('pointermove',pos);cv.addEventListener('pointerleave',function(){m.on=false});cv.addEventListener('pointerdown',function(ev){pos(ev);spawn(m.x,m.y,70,1)});
+ function frame(){
+  if(!document.body.contains(cv))return;t++;
+  x.globalCompositeOperation='source-over';x.fillStyle='rgba(11,10,26,.22)';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';
+  if(m.on)spawn(m.x,m.y,3,0,m.x-m.px,m.y-m.py);
+  if(P.length<110&&Math.random()<.5){spawn(rr(0,W),cur==='fogo'?H+8:cur==='terra'?-8:rr(0,H),1,0,0,cur==='fogo'?-1.5:cur==='terra'?1:0)}
+  for(var i=P.length-1;i>=0;i--){var p=P[i],e=E[p.k];p.l++;if(p.l>p.L){P.splice(i,1);continue}
+   if(m.on){var dx=m.x-p.x,dy=m.y-p.y,d=Math.hypot(dx,dy)+1;if(d<150){var f=(150-d)/150*.18;p.vx+=dx/d*f;p.vy+=dy/d*f}}
+   if(e.sw){p.vx+=Math.cos(p.y*.01+t*.01)*.03;p.vy+=Math.sin(p.x*.01+t*.012)*.03}
+   if(p.k==='fogo')p.vx+=Math.sin(t*.05+p.ph)*.03;if(p.k==='terra')p.vx+=Math.sin(t*.04+p.ph)*.05;
+   p.vy+=e.g;p.vx*=e.dr;p.vy*=e.dr;p.x+=p.vx;p.y+=p.vy;
+   var k=p.l/p.L,a=Math.sin(Math.PI*k)*.9,R=p.c[0],G=p.c[1],B=p.c[2];
+   if(e.ring){x.strokeStyle='rgba('+R+','+G+','+B+','+a*.8+')';x.lineWidth=1.2;x.beginPath();x.arc(p.x,p.y,p.s*(1+k*1.6),0,6.283);x.stroke()}
+   else if(e.leaf){x.save();x.translate(p.x,p.y);x.rotate(p.rot+t*.02);x.fillStyle='rgba('+R+','+G+','+B+','+a*.85+')';x.beginPath();x.ellipse(0,0,p.s*1.6,p.s*.7,0,0,6.283);x.fill();x.restore()}
+   else{var g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*3);g.addColorStop(0,'rgba('+R+','+G+','+B+','+a+')');g.addColorStop(1,'rgba('+R+','+G+','+B+',0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.s*3,0,6.283);x.fill()}}
+  if(P.length>700)P.splice(0,P.length-700);requestAnimationFrame(frame)}
+ x.fillStyle='#0b0a1a';x.fillRect(0,0,W,H);frame();
+}
 })();
 </script>
 </body></html>
