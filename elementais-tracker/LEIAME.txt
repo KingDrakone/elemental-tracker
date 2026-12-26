@@ -881,3 +881,6 @@ NOVIDADES DA v1.54.0
 
 NOVIDADES DA v1.54.1
 - Surpresa: ver o Elemental do dia da XP e moedas em Niveis (1 vez por dia; ativar com "Aplicar valores novos" no Admin) e lista dos elementais que te faltam.
+
+NOVIDADES DA v1.54.2
+- Ao mudar de conta Google, a colecao passa a ser a dessa conta (antes ficavam os elementais da conta anterior). Conta nova comeca vazia.

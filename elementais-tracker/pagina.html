@@ -1330,7 +1330,7 @@ function fbLoad(){
     FB.auth=firebase.auth(app);FB.db=firebase.firestore(app);
     try{FB.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
     FB.auth.onAuthStateChanged(function(u){FB.user=u||null;FB.ready=true;
-      if(u){var st=fbMem(u.uid);FB.rts=st.rts;FB.first=!st.rts;FB.busy=false;FB.hash=st.hash;FB.dirty=(!st.rts)||JSON.stringify(xBundle())!==st.hash;FB.edit=Date.now();fbSync()}
+      if(u){var pv='';try{pv=JSON.parse(localStorage.getItem('elementais-g-mem')||'{}').u||''}catch(e){}FB.swap=!!pv&&pv!==u.uid;var st=fbMem(u.uid);FB.rts=st.rts;FB.first=!st.rts;FB.busy=false;FB.hash=st.hash;FB.dirty=(!st.rts)||JSON.stringify(xBundle())!==st.hash;FB.edit=Date.now();fbSync()}
       else{/* sessão perdida (ex.: dados do navegador limpos): tenta voltar a entrar sozinho, sem janelas */
         var want=false,tried=false;try{want=localStorage.getItem('elementais-g')==='1';tried=sessionStorage.getItem('elementais-g-try')==='1'}catch(e){}
         var fr=false;try{fr=window.top!==window}catch(e){fr=true}
@@ -1348,10 +1348,12 @@ function fbSync(){
   ref.get().then(function(sn){
     var R=null;if(sn.exists){var o=sn.data();try{R={t:+o.t||0,d:JSON.parse(o.d)}}catch(e){}}
     if(R&&R.d&&R.t>(FB.rts||0)){
+      if(FB.swap){FB.swap=false;xApply(R.d);FB.hash=JSON.stringify(xBundle());FB.rts=R.t;FB.dirty=false;FB.first=false;fbMemSave();render();toast(L==='en'?'Different account: loaded this account\'s elementals.':'Conta diferente: carreguei os elementais desta conta.');return}   /* outra conta Google: usa só os dados dela */
       if(FB.first){xApply(xMergeU(xBundle(),R.d));return up()}          /* primeiro login neste aparelho: junta tudo */
       if(FB.dirty&&FB.edit>R.t)return up();                              /* a tua alteração é mais recente: vale ela (inclui tirar coroas) */
       xApply(R.d);FB.hash=JSON.stringify(xBundle());FB.rts=R.t;FB.dirty=false;fbMemSave();return;
     }
+    if(FB.swap&&!R){FB.swap=false;xApply({own:[],dom:[],inf:[],infdom:[],ov:[],run:[],sb:{},ovd:[],rund:[]});FB.hash=JSON.stringify(xBundle());render();toast(L==='en'?'New account: starting with an empty collection.':'Conta nova: começas com a coleção vazia.');return up()}
     if(FB.dirty||!R)return up();
     fbMemSave();
   }).then(function(){FB.err='';FB.okAt=Date.now();fbUi()}).catch(function(e){FB.err=String(e&&e.message||e);fbUi()}).then(function(){FB.busy=false});
