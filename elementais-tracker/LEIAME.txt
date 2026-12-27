@@ -932,3 +932,11 @@ NOVIDADES DA v1.56.3
 NOVIDADES DA v1.56.4
   O Python instala-se sozinho: ao instalar (ou abrir) o programa num PC sem Python, o instalador descarrega e instala o Python 3.12
   automaticamente (sem administrador, só da primeira vez, precisa de internet). Já não tens de instalar nada à parte.
+
+NOVIDADES DA v1.57.0
+  Nova aba "💬 Chat": mensagens privadas 1 a 1, como no Instagram.
+  - Precisas de entrar com a conta Google e de ter um nome público (o mesmo da aba Troca).
+  - Para falar com alguém: ✏️ > escreve o nome exato > a pessoa tem de aceitar o pedido.
+  - Envia texto, fotos e elementais; vês "Visto" e o aviso de mensagens novas no separador.
+  - Bloquear, denunciar e apagar conversa no menu ⋮. O administrador vê as denúncias no ⋯ do chat.
+  - IMPORTANTE (administrador): publica as regras novas (firestore.rules) no Firebase para o chat funcionar.

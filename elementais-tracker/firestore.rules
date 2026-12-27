@@ -90,8 +90,8 @@ service cloud.firestore {
       }
       allow read: if member() && uid() == u;
       allow create, update: if member() && uid() == u
-        && request.resource.data.keys().hasOnly(['p', 'c', 'r', 'e'])
-        && chk('p', 30) && chk('c', 15) && chk('r', 20) && chk('e', 5);
+        && request.resource.data.keys().hasOnly(['p', 'c', 'r', 'e', 'm', 'q'])
+        && chk('p', 30) && chk('c', 15) && chk('r', 20) && chk('e', 5) && chk('m', 2) && chk('q', 20);
     }
 
     // ---- publicacoes ----
@@ -198,6 +198,85 @@ service cloud.firestore {
         && D().r in ['falsa', 'spam', 'imagem', 'burla', 'abuso', 'ofensivo']
         && D().x is string && D().x.size() <= 300
         && D().s == 'open' && D().ts == request.time && lim('r', 20);
+      allow read, update, delete: if admin();
+    }
+
+
+    // ================= CHAT (mensagens privadas 1 a 1, so com conta Google) =================
+    // chats/{a_b}: a e b sao os dois uids por ordem alfabetica. O pedido (st = 'req') so passa a 'ok' quando o outro aceita.
+    function gsign() { return signed() && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    function cpath(c) { return /databases/$(db)/documents/chats/$(c); }
+    function blk(x, y) {
+      let p = /databases/$(db)/documents/blockLists/$(x);
+      return exists(p) && (y in get(p).data.l);
+    }
+    function blkPair(a, b) { return blk(a, b) || blk(b, a); }
+    function hasProf(u) { return exists(/databases/$(db)/documents/prof/$(u)); }
+
+    match /chats/{c} {
+      allow read: if gsign() && uid() in resource.data.m;
+      allow create: if gsign() && !banned()
+        && D().keys().hasOnly(['m', 'by', 'st', 'x', 'lt', 'ts0', 'lm', 'lu', 'rd'])
+        && D().m is list && D().m.size() == 2 && D().m[0] < D().m[1] && c == D().m[0] + '_' + D().m[1]
+        && uid() in D().m && D().by == uid() && D().st == 'req'
+        && D().x is string && D().x.size() <= 200 && D().lm == '' && D().lu == uid() && D().rd == {}
+        && D().lt == request.time && D().ts0 == request.time
+        && hasProf(D().m[0]) && hasProf(D().m[1])
+        && !blkPair(D().m[0], D().m[1])
+        && lim('q', 20);
+      allow update: if gsign() && !banned() && uid() in resource.data.m && (
+        // o outro aceita o pedido
+        (resource.data.st == 'req' && uid() != resource.data.by
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']) && D().st == 'ok'
+          && !blkPair(resource.data.m[0], resource.data.m[1]))
+        // nova mensagem: so atualiza a pre-visualizacao
+        || (resource.data.st == 'ok'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lt', 'lm', 'lu'])
+          && D().lu == uid() && D().lt == request.time && D().lm is string && D().lm.size() <= 80
+          && !blkPair(resource.data.m[0], resource.data.m[1]) && lim('m', 2))
+        // marcar como lida (so a propria marca)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rd'])
+          && D().rd.diff(resource.data.rd).affectedKeys().hasOnly([uid()]) && D().rd[uid()] == request.time));
+      allow delete: if gsign() && uid() in resource.data.m;
+
+      match /msgs/{id} {
+        function cd() { return get(cpath(c)).data; }
+        function other() { return cd().m[0] == uid() ? cd().m[1] : cd().m[0]; }
+        allow read: if gsign() && uid() in cd().m;
+        allow create: if gsign() && !banned() && uid() in cd().m && cd().st == 'ok'
+          && !blkPair(cd().m[0], cd().m[1])
+          && D().keys().hasOnly(['a', 'k', 't', 'd', 'e', 'ts'])
+          && D().keys().hasAll(['a', 'k', 't', 'ts'])
+          && D().a == uid() && D().ts == request.time && D().t is string && D().t.size() <= 1000
+          && (D().k == 't' ? (D().t.size() >= 1 && !('d' in D()) && !('e' in D()))
+              : D().k == 'i' ? (!('e' in D()) && D().d is string && D().d.size() < 220000
+                                && D().d.matches('data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+'))
+              : D().k == 'e' ? (!('d' in D()) && D().e is string && D().e.matches('[roit][0-9]{1,3}'))
+              : false)
+          && lim('m', 2);
+        allow delete: if gsign() && resource.data.a == uid() && uid() in cd().m;
+        allow update: if false;
+      }
+    }
+
+    // quem cada pessoa bloqueou: l = { uid: true }. So o dono le e escreve.
+    match /blockLists/{u} {
+      allow read: if gsign() && uid() == u;
+      allow create, update: if gsign() && uid() == u && D().keys().hasOnly(['l', 'ts']) && D().keys().hasAll(['l', 'ts'])
+        && D().l is map && D().l.size() <= 200 && D().ts == request.time;
+      allow delete: if false;
+    }
+
+    // denuncias do chat: uma por denunciante e alvo; leva as ultimas mensagens para o administrador avaliar
+    match /chatReports/{r} {
+      allow create: if gsign() && !banned()
+        && D().keys().hasOnly(['by', 'tg', 'c', 'r', 'x', 'ctx', 'ts', 's'])
+        && D().by == uid() && D().tg is string && D().tg != uid() && r == uid() + '_' + D().tg
+        && D().c is string && uid() in get(cpath(D().c)).data.m && D().tg in get(cpath(D().c)).data.m
+        && D().r in ['spam', 'abuso', 'ofensivo', 'imagem', 'burla']
+        && D().x is string && D().x.size() <= 300
+        && D().ctx is list && D().ctx.size() <= 6
+        && D().s == 'open' && D().ts == request.time;
       allow read, update, delete: if admin();
     }
 
