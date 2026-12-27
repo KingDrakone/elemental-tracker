@@ -3292,8 +3292,8 @@ setTimeout(wizCheck,3000);
 .chtop{display:flex;align-items:center;gap:10px;padding:6px 0 10px;border-bottom:1px solid rgba(255,255,255,.16)}
 .chtop .nm{flex:1;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chms{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:10px 2px}
-.chm{max-width:78%;padding:8px 13px;border-radius:20px;background:rgba(255,255,255,.16);align-self:flex-start;word-break:break-word;line-height:1.35}
-.chm.me{align-self:flex-end;background:linear-gradient(135deg,#7a3cff,#c04bff)}
+.chm{max-width:78%;padding:8px 13px;border-radius:20px;background:#2b2658;align-self:flex-start;word-break:break-word;line-height:1.35}
+.chm.me{align-self:flex-end;background:linear-gradient(135deg,#0b8a5e,#0a6b55)}
 .chm img.chi{display:block;max-width:100%;max-height:260px;border-radius:12px;cursor:zoom-in}
 .chm.ph{padding:4px;background:none}
 .chm.me.ph{background:none}
@@ -3309,7 +3309,7 @@ setTimeout(wizCheck,3000);
 .chmi{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;color:#fff;font:inherit;padding:10px 12px;cursor:pointer;border-radius:10px;text-align:left}.chmi:hover{background:rgba(255,255,255,.1)}.chmi span{width:22px;text-align:center}
 .chbar{display:flex;align-items:center;gap:8px;padding:8px 0 2px}
 .chbar button{min-width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:1.1rem;cursor:pointer}
-.chbar #chsend{background:linear-gradient(135deg,#7a3cff,#c04bff)}
+.chbar #chsend{background:linear-gradient(135deg,#0fb87a,#0a8a5f)}
 .chnote{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:8px;font-size:.92rem}
 .chnote .rw{display:flex;gap:8px;flex-wrap:wrap}
 .chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;max-height:46vh;overflow:auto}
@@ -3390,8 +3390,8 @@ function listen(){
     Promise.all(CH.chats.filter(function(c){return !c.g}).map(function(c){return getProf(other(c))}).concat(CH.inv.map(function(i){return getProf(i.by)}))).then(function(){
       badge();
       if(!live())return;
-      if(CH.view==='inbox')paintInbox();
-      else if(CH.view==='chat'){var c=CH.byId[CH.cur&&CH.cur.id];if(!c){CH.view='inbox';closeMsgs();paintInbox()}else{CH.cur=c;paintChatHead();paintMsgs();markRead()}}
+      if(CH.view==='inbox'||(wide()&&CH.view==='chat'))paintInbox();
+      if(CH.view==='chat'){var c=CH.byId[CH.cur&&CH.cur.id];if(!c){CH.view='inbox';closeMsgs();paintInbox()}else{CH.cur=c;paintChatHead();paintMsgs();markRead()}}
     });
   }
   var rd=function(s,g){return s.docs.map(function(d){var o=d.data({serverTimestamps:'estimate'});o.id=d.id;if(g)o.g=true;return o})};
@@ -3419,6 +3419,12 @@ function paint(){
     b.innerHTML='<div class="chw"><div class="chcard"><b>💬 '+M('Mensagens','Messages')+'</b><p>'+M('Para conversar precisas de um nome público. Cria-o na aba Troca (é o mesmo nome das tuas publicações) e volta aqui.','To chat you need a public name. Create it in the Trade tab (same name as your posts) and come back.')+'</p><button class="chbtn" id="chtr">'+M('Ir para a Troca','Go to Trade')+'</button></div></div>';
     b.querySelector('#chtr').onclick=function(){ST.tab='mercado';if(window.renderTabs)renderTabs();render()};return}
   if(CH.err){b.innerHTML='<div class="chw"><div class="chcard"><p>'+esc(CH.err)+'</p><p style="opacity:.7;font-size:.85rem">'+M('Se acabaste de atualizar a app, o administrador tem de publicar as regras novas do Firestore (firestore.rules).','If the app was just updated, the admin must publish the new Firestore rules (firestore.rules).')+'</p></div></div>';return}
+  if(wide()){
+    ensureSplit();
+    if(CH.view==='new')paintNew();else if(CH.view==='blocked')paintBlocked();else if(CH.view==='admin')paintAdmin();else paintInbox();
+    if(CH.cur&&CH.byId[CH.cur.id])openChat(CH.cur.id,true);else{CH.cur=null;paintPlaceholder()}
+    return}
+  unsplit();
   if(CH.view==='chat'&&CH.cur)return openChat(CH.cur.id,true);
   if(CH.view==='new')return paintNew();
   if(CH.view==='blocked')return paintBlocked();
@@ -3431,16 +3437,18 @@ function row(c){
   else if(c.st==='req')pv=c.by===CH.uid?M('Pedido enviado','Request sent'):M('Quer falar contigo','Wants to chat');
   else pv=(c.lu===CH.uid?M('Tu: ','You: '):'')+(c.lm||'');
   if(hid(c)&&tm(c.lt)<=hid(c))pv='';
-  return '<button class="chr'+(un?' un':'')+'" data-c="'+esc(c.id)+'">'+avC(c)+'<span class="cht"><b>'+(c.g?'👥 ':'')+esc(title(c))+'</b><small>'+esc(pv)+(tm(c.lt)?' · '+ago(tm(c.lt)):'')+'</small></span>'+(un?'<span class="dot"></span>':'')+'</button>';
+  var on=wide()&&CH.cur&&CH.cur.id===c.id;
+  return '<button class="chr'+(un?' un':'')+(on?' on':'')+'" data-c="'+esc(c.id)+'">'+avC(c)+'<span class="cht"><span class="chl1"><b>'+(c.g?'👥 ':'')+(isFav(c.id)?'⭐ ':'')+esc(title(c))+'</b><i>'+(tm(c.lt)?ago(tm(c.lt)):'')+'</i></span><span class="chl2"><small>'+esc(pv)+'</small>'+(un?'<span class="dot"></span>':'')+'</span></span></button>';
 }
 function paintInbox(){
-  var b=CH.box;if(!b)return;var q=CH.q.toLowerCase();
-  var keep=function(c){return !q||title(c).toLowerCase().indexOf(q)>-1};
+  var b=IB();if(!b)return;var q=CH.q.toLowerCase();
+  var fk=function(c){return CH.f==='un'?unread(c):CH.f==='fav'?isFav(c.id):CH.f==='gr'?!!c.g:true};var keep=function(c){return fk(c)&&(!q||title(c).toLowerCase().indexOf(q)>-1)};
   var vis=CH.chats.filter(function(c){return !hid(c)||tm(c.lt)>hid(c)});
   var req=vis.filter(function(c){return c.st==='req'&&c.by!==CH.uid&&keep(c)}),
       ok=vis.filter(function(c){return !(c.st==='req'&&c.by!==CH.uid)&&keep(c)});
   var h='<div class="chw"><div class="chh"><b>'+esc(CH.me)+'</b><span class="chb"><button id="chnew" title="'+M('Nova conversa','New chat')+'">✏️</button><button id="chmore" title="'+M('Mais','More')+'">⋯</button></span></div>';
-  h+='<input class="chs" id="chq" placeholder="'+M('Pesquisar','Search')+'" value="'+esc(CH.q)+'">';
+  h+='<input class="chs" id="chq" placeholder="'+M('Pesquisar ou começar nova conversa','Search or start a new chat')+'" value="'+esc(CH.q)+'">';
+  h+='<div class="chchips">'+[['all',M('Tudo','All')],['un',M('Não lidas','Unread')+(CH.chats.filter(unread).length?' '+CH.chats.filter(unread).length:'')],['fav',M('Favoritas','Favorites')],['gr',M('Grupos','Groups')]].map(function(x){return '<button data-f="'+x[0]+'" class="'+((CH.f||'all')===x[0]?'on':'')+'">'+esc(x[1])+'</button>'}).join('')+'</div>';
   if(req.length)h+='<div class="chsec">'+M('Pedidos de mensagem','Message requests')+' <span class="chbd">'+req.length+'</span></div>'+req.map(row).join('');
   if(CH.inv.length)h+='<div class="chsec">'+M('Convites para grupos','Group invitations')+' <span class="chbd">'+CH.inv.length+'</span></div>'+CH.inv.map(function(i){return '<div class="chr" style="cursor:default"><span class="chav" style="background:hsl('+hue(i.g)+',48%,42%)">👥</span><span class="cht"><b>'+esc(i.n)+'</b><small>'+M('Convidado por ','Invited by ')+esc(name(i.by))+'</small></span><button class="chbtn" data-ia="'+esc(i.id)+'">✓</button><button class="chbtn alt" data-id="'+esc(i.id)+'">✕</button></div>'}).join('');
   if(CH.gerr)h+='<div class="chcard"><p style="font-size:.85rem;opacity:.8">'+M('Os grupos precisam das regras novas do Firestore (o administrador tem de as publicar).','Groups need the new Firestore rules (the admin must publish them).')+'</p></div>';
@@ -3452,7 +3460,9 @@ function paintInbox(){
   b.querySelectorAll('[data-ia]').forEach(function(x){x.onclick=function(){acceptInv(x.getAttribute('data-ia'))}});
   b.querySelectorAll('[data-id]').forEach(function(x){x.onclick=function(){FB.db.collection('gInv').doc(x.getAttribute('data-id')).delete().catch(function(e){say(errT(e))})}});
   b.querySelector('#chmore').onclick=moreMenu;
-  b.querySelectorAll('.chr').forEach(function(r){r.onclick=function(){openChat(r.getAttribute('data-c'))}});
+  b.querySelectorAll('.chr[data-c]').forEach(function(r){r.onclick=function(){openChat(r.getAttribute('data-c'))}});
+  b.querySelectorAll('[data-f]').forEach(function(x){x.onclick=function(){CH.f=x.getAttribute('data-f');paintInbox()}});
+  if(wide()&&!CH.cur)paintPlaceholder();
 }
 function moreMenu(){
   var o=[{t:M('Pessoas bloqueadas','Blocked people'),f:function(){CH.view='blocked';paintBlocked()}}];
@@ -3469,7 +3479,7 @@ function sheet(opts){
   d.querySelectorAll('button').forEach(function(b){b.onclick=function(){var i=b.getAttribute('data-i');d.remove();if(i!=='x')opts[+i].f()}});
 }
 function paintNew(){
-  var b=CH.box;
+  var b=IB();
   b.innerHTML='<div class="chw"><div class="chtop"><button class="chbk" id="chback">←</button><span class="nm">'+M('Nova conversa','New chat')+'</span></div><div class="chcard"><p>'+M('Escreve o nome exato da pessoa (o nome que aparece na Troca). Ela tem de aceitar o pedido antes de conversarem.','Type the exact name of the person (the name shown in Trade). They must accept your request before you can chat.')+'</p><input class="chin" id="chnm" maxlength="24" placeholder="'+M('Nome da pessoa','Person\'s name')+'"><textarea class="chin" id="chx" maxlength="200" rows="3" style="border-radius:14px" placeholder="'+M('Mensagem de apresentação (opcional)','Intro message (optional)')+'"></textarea><button class="chbtn" id="chgo">'+M('Enviar pedido','Send request')+'</button></div></div>';
   b.querySelector('#chback').onclick=function(){CH.view='inbox';paintInbox()};
   b.querySelector('#chgo').onclick=function(){newChat(b.querySelector('#chnm').value.trim(),b.querySelector('#chx').value.trim())};
@@ -3489,7 +3499,7 @@ function newChat(nm,intro){
   }).catch(function(e){say(e&&e.code?errT(e):e.message)}).then(function(){CH.busy=false});
 }
 function paintBlocked(){
-  var b=CH.box,ids=Object.keys(CH.blocks);
+  var b=IB(),ids=Object.keys(CH.blocks);
   Promise.all(ids.map(getProf)).then(function(){
     b.innerHTML='<div class="chw"><div class="chtop"><button class="chbk" id="chback">←</button><span class="nm">'+M('Pessoas bloqueadas','Blocked people')+'</span></div>'+(ids.length?ids.map(function(u){return '<div class="chr" style="cursor:default">'+av(u)+'<span class="cht"><b>'+esc(name(u))+'</b></span><button class="chbtn alt" data-u="'+esc(u)+'">'+M('Desbloquear','Unblock')+'</button></div>'}).join(''):'<div class="chcard"><p>'+M('Ninguém bloqueado.','Nobody blocked.')+'</p></div>')+'</div>';
     b.querySelector('#chback').onclick=function(){CH.view='inbox';paintInbox()};
@@ -3503,8 +3513,8 @@ function openChat(id,keepView){
   var c=CH.byId[id];if(!c)return;closeMsgs();CH.cur=c;CH.view='chat';var u=other(c);
   return Promise.all(c.g?c.m.map(getProf):[getProf(u)]).then(function(){
     if(!live())return;
-    CH.box.innerHTML='<div class="chw"><div class="chcv"><div class="chtop" id="chhead"></div><div id="chnote"></div><div id="chpin"></div><div class="chms" id="chms"></div><div id="chbar"></div></div></div>';
-    paintChatHead();paintBar();
+    var cbx=CB();cbx.removeAttribute('data-ph');cbx.innerHTML='<div class="chw"><div class="chcv"><div class="chtop" id="chhead"></div><div id="chnote"></div><div id="chpin"></div><div class="chms" id="chms"></div><div id="chbar"></div></div></div>';
+    paintChatHead();paintBar();if(wide()){paintInbox();if(!keepView){try{CH.box.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}}
     if(!c.g){CH.pres=null;CH.uP=FB.db.collection('presence').doc(u).onSnapshot(function(sn){CH.pres=sn.exists?sn.data({serverTimestamps:'estimate'}):null;paintPres()},function(){});CH.pt=setInterval(paintPres,30000)}
     {
       var mq=cref(c).collection('msgs');var sc=since(c);if(sc)mq=mq.where('ts','>=',firebase.firestore.Timestamp.fromMillis(sc))   /* uma conversa nova não mostra mensagens de uma anterior apagada */
@@ -3527,13 +3537,14 @@ function paintChatHead(){
     h.innerHTML='<button class="chbk" id="chback">←</button>'+avC(c,'s')+'<span class="nm" id="chnm" style="cursor:pointer">'+esc(c.n)+'<small style="display:block;font-size:.7rem;font-weight:500;opacity:.75">'+c.m.length+' '+M('membros · toca para ver','members · tap for info')+'</small></span><button class="chbk" id="chdots">⋮</button>';
     h.querySelector('#chback').onclick=function(){closeMsgs();CH.view='inbox';CH.cur=null;paintInbox()};
     h.querySelector('#chnm').onclick=function(){groupInfo(c)};
-    h.querySelector('#chdots').onclick=function(){var o=[{t:M('Informação do grupo','Group info'),cls:'alt',f:function(){groupInfo(c)}},{t:M('Mensagens favoritas','Starred messages'),cls:'alt',f:starred},{t:M('Apagar conversa (só para mim)','Delete chat (just for me)'),cls:'red',f:delChat}];
+    h.querySelector('#chdots').onclick=function(){var o=[{t:favT(c.id),cls:'alt',f:function(){toggleFav(c.id)}},{t:M('Informação do grupo','Group info'),cls:'alt',f:function(){groupInfo(c)}},{t:M('Mensagens favoritas','Starred messages'),cls:'alt',f:starred},{t:M('Apagar conversa (só para mim)','Delete chat (just for me)'),cls:'red',f:delChat}];
       if(c.ow!==CH.uid)o.push({t:M('Sair do grupo','Leave group'),cls:'red',f:function(){leaveGroup(c)}});sheet(o)};
     var nn=document.getElementById('chnote');if(nn)nn.innerHTML='';
     paintBar();return}
   h.innerHTML='<button class="chbk" id="chback">←</button>'+av(u,'s')+'<span class="nm">'+esc(name(u))+'<small id="chst" style="display:block;font-size:.7rem;font-weight:500;opacity:.85"></small></span><button class="chbk" id="chdots">⋮</button>';paintPres();
   h.querySelector('#chback').onclick=function(){closeMsgs();CH.view='inbox';CH.cur=null;paintInbox()};
   h.querySelector('#chdots').onclick=function(){sheet([
+    {t:favT(c.id),cls:'alt',f:function(){toggleFav(c.id)}},
     {t:M('Mensagens favoritas','Starred messages'),cls:'alt',f:function(){starred()}},{t:M('Denunciar','Report'),f:function(){report(u)}},
     {t:M('Bloquear','Block'),cls:'red',f:function(){blockUser(u)}},
     {t:M('Apagar conversa (só para mim)','Delete chat (just for me)'),cls:'red',f:function(){delChat()}}])};
@@ -3569,7 +3580,7 @@ function paintBar(){
   if(!c||c.st!=='ok'){bar.innerHTML='';return}
   if(bar.firstChild&&!bar.getAttribute('data-bl')){paintCtx();return}
   bar.removeAttribute('data-bl');
-  bar.innerHTML='<div id="chctx"></div><div class="chbar"><button id="chpho" title="'+M('Foto','Photo')+'">📷</button><button id="chmic" title="'+M('Gravar áudio','Record audio')+'">🎤</button><button id="chel" title="Elemental">🥚</button>'+(c.g?'':'<button id="chtr" title="'+M('Propor troca','Propose trade')+'">🔁</button>')+'<input class="chin" id="chtx" maxlength="1000" placeholder="'+M('Mensagem…','Message…')+'" autocomplete="off"><button id="chsend" title="'+M('Enviar','Send')+'">➤</button></div><input type="file" id="chfile" accept="image/*" hidden>';
+  bar.innerHTML='<div id="chctx"></div><div class="chbar"><button id="chpho" title="'+M('Foto','Photo')+'">📷</button><button id="chel" title="Elemental">🥚</button>'+(c.g?'':'<button id="chtr" title="'+M('Propor troca','Propose trade')+'">🔁</button>')+'<input class="chin" id="chtx" maxlength="1000" placeholder="'+M('Mensagem…','Message…')+'" autocomplete="off"><button id="chsend" title="'+M('Enviar','Send')+'">➤</button><button id="chmic" title="'+M('Gravar áudio','Record audio')+'">🎤</button></div><input type="file" id="chfile" accept="image/*" hidden>';
   var tx=bar.querySelector('#chtx');
   function go(){var t=tx.value.trim();if(!t)return;
     if(CH.ed){var id=CH.ed;CH.ed=null;tx.value='';paintCtx();editMsg(id,t);return}
@@ -3577,7 +3588,7 @@ function paintBar(){
   bar.querySelector('#chsend').onclick=go;tx.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};
   bar.querySelector('#chpho').onclick=function(){bar.querySelector('#chfile').click()};
   bar.querySelector('#chfile').onchange=function(){var f=this.files[0];this.value='';if(f)photo(f)};
-  bar.querySelector('#chel').onclick=pickEl;bar.querySelector('#chmic').onclick=recAudio;var tb=bar.querySelector('#chtr');if(tb)tb.onclick=function(){proposeTrade({})};paintCtx();
+  bar.querySelector('#chel').onclick=pickEl;bar.querySelector('#chmic').onclick=recAudio;var tgl=function(){var e=tx.value.trim();bar.querySelector('#chsend').style.display=e?'':'none';bar.querySelector('#chmic').style.display=e?'none':''};tx.addEventListener('input',tgl);tx.addEventListener('keyup',tgl);bar.querySelector('#chsend').addEventListener('click',function(){setTimeout(tgl,30)});setTimeout(tgl,30);var tb=bar.querySelector('#chtr');if(tb)tb.onclick=function(){proposeTrade({})};paintCtx();
 }
 function paintCtx(){
   var x=document.getElementById('chctx');if(!x)return;
@@ -3751,7 +3762,7 @@ function report(u){
   };
 }
 function paintAdmin(){
-  var b=CH.box;
+  var b=IB();
   FB.db.collection('chatReports').where('s','==','open').limit(50).get().then(function(s){
     var ds=s.docs.map(function(d){var o=d.data();o.id=d.id;return o});
     return Promise.all(ds.map(function(o){return Promise.all([getProf(o.by),getProf(o.tg)])})).then(function(){
@@ -3764,6 +3775,45 @@ function paintAdmin(){
   }).catch(function(e){say(errT(e))});
 }
 /* ---------- grupos, trocas e cartões ---------- */
+
+function wide(){return window.innerWidth>=900}
+function IB(){return wide()&&CH.ib&&document.body.contains(CH.ib)?CH.ib:CH.box}
+function CB(){return wide()&&CH.cb&&document.body.contains(CH.cb)?CH.cb:CH.box}
+function ensureSplit(){var b=CH.box;if(!b.querySelector(':scope>.chsplit'))b.innerHTML='<div class="chsplit"><div id="chl"></div><div id="chr"></div></div>';CH.ib=b.querySelector('#chl');CH.cb=b.querySelector('#chr')}
+function unsplit(){if(CH.box&&CH.box.querySelector(':scope>.chsplit')){CH.box.innerHTML='';CH.ib=CH.cb=null}}
+function paintPlaceholder(){var c=CH.cb;if(!c||!document.body.contains(c)||c.getAttribute('data-ph')==='1')return;c.setAttribute('data-ph','1');c.innerHTML='<div class="chph"><div style="font-size:3.2rem">🥚</div><b>'+M('Elementais · Mensagens','Elementals · Messages')+'</b><p>'+M('Escolhe uma conversa à esquerda, ou carrega em ✏️ para falar com alguém ou criar um grupo de troca.','Pick a chat on the left, or tap ✏️ to talk to someone or create a trade group.')+'</p></div>'}
+function favs(){try{return JSON.parse(ls('ch-fav')||'[]')}catch(e){return []}}
+function isFav(id){return favs().indexOf(id)>-1}
+function favT(id){return isFav(id)?'⭐ '+M('Tirar das favoritas','Remove from favorites'):'☆ '+M('Adicionar às favoritas','Add to favorites')}
+function toggleFav(id){var l=favs(),i=l.indexOf(id);if(i>-1)l.splice(i,1);else l.push(id);ls('ch-fav',JSON.stringify(l.slice(-200)));if(live())paintInbox();say(i>-1?M('Removida das favoritas.','Removed from favorites.'):M('Adicionada às favoritas.','Added to favorites.'))}
+(function(){var tmr;window.addEventListener('resize',function(){clearTimeout(tmr);tmr=setTimeout(function(){var w=wide();if(w!==CH.lw){CH.lw=w;if(live()&&CH.uid&&CH.me&&!CH.err)paint()}},200)});CH.lw=wide();
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&live()&&wide()&&CH.cur&&![].slice.call(document.querySelectorAll('body>.xfer')).some(function(x){return x.getBoundingClientRect().height>0})){closeMsgs();CH.cur=null;CH.view='inbox';paintInbox()}})})();
+(function(){var st=document.createElement('style');st.textContent=`
+.chsplit{display:flex;height:calc(100vh - 110px);min-height:560px;background:rgba(10,6,34,.6);border:1px solid rgba(140,110,255,.35);border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.chsplit #chl{width:370px;flex:none;overflow-y:auto;border-right:1px solid rgba(255,255,255,.12);padding:4px 10px;background:rgba(14,9,44,.7)}
+.chsplit #chr{flex:1;min-width:0;display:flex;flex-direction:column;background-color:#0b0826;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='2'%3E%3Cpath d='M20 34c6-10 12-10 6-24 12 6 16 18 8 26-4 4-12 4-14-2z'/%3E%3Ccircle cx='88' cy='30' r='10'/%3E%3Cpath d='M74 98l9-15 9 15z'/%3E%3Cpath d='M30 96l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z'/%3E%3Cpath d='M100 70l6 6-6 6-6-6z'/%3E%3C/g%3E%3C/svg%3E")}
+.chsplit .chw{max-width:none}
+.chsplit #chr>.chw{flex:1;display:flex;flex-direction:column;min-height:0}
+.chsplit #chr .chcv{flex:1;height:auto;min-height:0;padding:0 18px 10px}
+.chsplit #chr #chback{display:none}
+.chsplit #chr .chtop{background:rgba(14,9,44,.85);margin:0 -18px;padding:8px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.chph{margin:auto;text-align:center;max-width:340px;color:#fff;display:flex;flex-direction:column;gap:8px;align-items:center;padding:20px}.chph p{margin:0;opacity:.75}
+.chchips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+.chchips button{border:1px solid rgba(255,255,255,.2);background:none;color:#fff;border-radius:18px;padding:5px 13px;font:700 .82rem system-ui;cursor:pointer}
+.chchips button.on{background:rgba(70,255,150,.2);border-color:#46ff96;color:#bfffd9}
+.chr.on{background:rgba(255,255,255,.14)}
+.chr .chl1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.chr .chl1 b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.chr .chl1 i{font-style:normal;font-size:.72rem;opacity:.65;flex:none}
+.chr.un .chl1 i{color:#5cff9d;opacity:1;font-weight:800}
+.chr .chl2{display:flex;align-items:center;gap:6px}.chr .chl2 small{flex:1;min-width:0;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chr .dot{background:#25d48a}
+.chm{background:#2b2658}
+.chm.me{background:linear-gradient(135deg,#0b8a5e,#0a6b55)}
+.chbar{background:rgba(14,9,44,.85);border-radius:28px;padding:6px 8px;margin-top:6px}
+.chbar .chin{background:rgba(255,255,255,.1)}
+.chbar #chsend,.chbar #chmic{background:linear-gradient(135deg,#0fb87a,#0a8a5f)}
+`;document.head.appendChild(st)})();
 
 function beat(force){if(!CH.uid||(document.hidden&&!force))return;var o={ts:fv().serverTimestamp()};if(ls('ch-hide')==='1')o.h=true;FB.db.collection('presence').doc(CH.uid).set(o).catch(function(){})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&CH.uC)beat()});
@@ -3970,9 +4020,9 @@ function joinLink(txt){
   b.commit().then(function(){say(M('Entraste no grupo!','You joined the group!'))}).catch(function(e){say(e&&e.code==='permission-denied'?M('Link inválido, expirado ou o grupo está cheio.','Invalid or expired link, or the group is full.'):errT(e))});
 }
 setTimeout(function(){var h=location.hash;if(!/^#chat\/join\//.test(h))return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  rdy().then(function(){if(!who())return say(M('Entra com a conta Google (aba Níveis) e abre o link outra vez.','Sign in with Google (Levels tab) and open the link again.'));
+  var tries=0;(function go(){rdy().then(function(){if(!who()){if(tries++<12)return setTimeout(go,500);return say(M('Entra com a conta Google (aba Níveis) e abre o link outra vez.','Sign in with Google (Levels tab) and open the link again.'))}
     if(window.ST){ST.tab='chat';if(window.renderTabs)renderTabs();render()}
-    return boot().then(function(){setTimeout(function(){joinLink(h)},800)})})},1800);
+    return boot().then(function(){setTimeout(function(){joinLink(h)},800)})})})()},1800);
 
 /* o contador de mensagens novas aparece no separador mesmo sem abrir o chat (depois da primeira vez) */
 setTimeout(function(){if(ls('ch-on')==='1')boot().catch(function(){})},4000);

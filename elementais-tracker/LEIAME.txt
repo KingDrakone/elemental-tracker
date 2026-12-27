@@ -986,3 +986,10 @@ NOVIDADES DA v1.60.0
 - TIQUES: ✓ enviada, ✓✓ entregue (a outra pessoa recebeu), ✓✓ azul lida.
 - Vídeos não estão incluídos (precisam do plano pago do Firebase).
 - IMPORTANTE: publica o firestore.rules novo no Firebase.
+
+
+NOVIDADES DA v1.61.0
+- CHAT NO PC com duas colunas: lista de conversas à esquerda e a conversa aberta à direita (ecrã largo). No telemóvel continua como antes.
+- Filtros: Tudo, Não lidas, Favoritas, Grupos. Favoritas: menu ⋮ da conversa.
+- Visual novo: fundo com símbolos de elementais, balões verdes para as tuas mensagens, barra de escrever arredondada com 🎤/➤.
+- Esc fecha a conversa aberta (no PC).
