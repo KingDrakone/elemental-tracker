@@ -928,3 +928,7 @@ NOVIDADES DA v1.56.3
   - Já não é preciso instalar o Python nem mais nada: instalas, abres e pronto (sem administrador).
   - Descarrega-o na página "Releases" do repositório (KingDrakone/elemental-tracker).
   - O Windows pode avisar "Windows protegeu o PC" porque o instalador não tem assinatura paga: Mais informações > Executar mesmo assim.
+
+NOVIDADES DA v1.56.4
+  O Python instala-se sozinho: ao instalar (ou abrir) o programa num PC sem Python, o instalador descarrega e instala o Python 3.12
+  automaticamente (sem administrador, só da primeira vez, precisa de internet). Já não tens de instalar nada à parte.

@@ -1,8 +1,7 @@
 @echo off
 cd /d "%~dp0"
-where python >nul 2>&1
+call "%~dp0python_auto.bat"
 if errorlevel 1 (
-  echo Python nao encontrado. Instala o Python 3 em python.org e marca "Add python.exe to PATH".
   pause
   exit /b 1
 )

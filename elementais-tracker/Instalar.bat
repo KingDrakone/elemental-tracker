@@ -2,11 +2,8 @@
 setlocal
 cd /d "%~dp0"
 title Instalar Elementais do Fortnite
-where python >nul 2>&1
+call "%~dp0python_auto.bat"
 if errorlevel 1 (
-  echo Python nao encontrado.
-  echo Instala o Python 3 em python.org ^(marca "Add python.exe to PATH"^) e corre este ficheiro outra vez.
-  start https://www.python.org/downloads/
   pause
   exit /b 1
 )

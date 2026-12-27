@@ -10,12 +10,10 @@ p{margin:6px 0}ul{margin:6px 0;padding-left:22px}li{margin:4px 0}code,kbd{backgr
 footer{margin-top:28px;color:#cdbcf2;font-size:.9em;text-align:center}</style></head><body><main>
 <h1>Instalar Elementais no PC</h1>
 <p class="s">O programa que deteta sozinho os elementais no Fortnite, mostra a sobreposição no jogo e sincroniza com o telemóvel. Demora uns 5 minutos.</p>
-<div class="top"><span class="chip">Windows 10 / 11</span><span class="chip">Precisa de Python 3</span><span class="chip">Grátis</span></div>
+<div class="top"><span class="chip">Windows 10 / 11</span><span class="chip">Python instala-se sozinho</span><span class="chip">Grátis</span></div>
 
-<section class="card"><h2><span class="n">1</span>Instala o Python (só uma vez)</h2>
-<p>Se já tens o Python 3, passa ao passo 2.</p>
-<ul><li>Abre <code>python.org/downloads</code> e descarrega o Python 3.</li><li><b>Importante:</b> no primeiro ecrã do instalador marca <b>"Add python.exe to PATH"</b> antes de carregar em Install.</li></ul>
-<a class="b" href="https://www.python.org/downloads/" target="_blank" rel="noopener">Abrir python.org</a></section>
+<section class="card"><h2><span class="n">1</span>Python: não precisas de fazer nada</h2>
+<p>Se o PC não tiver o Python 3, o instalador instala-o sozinho (precisa de internet, só da primeira vez, sem administrador). Passa ao passo 2.</p></section>
 
 <section class="card"><h2><span class="n">2</span>Descarrega o programa</h2>
 <ul><li>Carrega no botão e guarda o ficheiro <code>.zip</code>.</li><li>Clica com o botão direito no zip &rarr; <b>Extrair tudo</b>.</li><li>Abre a pasta <code>elementais-tracker</code> que ficou dentro.</li></ul>
@@ -45,7 +43,7 @@ footer{margin-top:28px;color:#cdbcf2;font-size:.9em;text-align:center}</style></
 <li><b>Desinstalar:</b> <code>Desinstalar.bat</code> na pasta instalada (<code>%LOCALAPPDATA%\Elementais</code>).</li></ul></section>
 
 <section class="card"><h2>Se algo falhar</h2>
-<details><summary>"Python não encontrado"</summary><p>Instala o Python 3 e marca "Add python.exe to PATH". Se já instalaste sem marcar, volta a correr o instalador do Python, escolhe "Modify" e ativa essa opção. Depois corre <code>Instalar.bat</code> outra vez.</p></details>
+<details><summary>"Não consegui instalar o Python sozinho"</summary><p>Verifica a ligação à internet e corre <code>Instalar.bat</code> outra vez. Se continuar a falhar, instala o Python 3 em <code>python.org/downloads</code>, marca "Add python.exe to PATH" e corre <code>Instalar.bat</code> de novo.</p></details>
 <details><summary>Não deteta os elementais no jogo</summary><p>Faz duplo clique em <code>Ver vigia.bat</code> (mostra se o programa vê o Fortnite) ou abre o ficheiro <code>vigia.log</code>. Confirma que o rastreador está ligado em Definições.</p></details>
 <details><summary>A sobreposição não aparece</summary><p>Carrega em <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>. Em Definições confirma o monitor certo e a opacidade.</p></details>
 <details><summary>A janela não abre</summary><p>Os erros ficam em <code>elementais.log</code>, na pasta instalada. Se o modo janela não funcionar, abre <code>iniciar.bat</code> (versão com janela de comandos).</p></details></section>
