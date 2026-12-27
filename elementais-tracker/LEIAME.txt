@@ -997,3 +997,7 @@ NOVIDADES DA v1.61.0
 
 NOVIDADES DA v1.61.1
 - Aba Chat sem barra de rolagem lateral (continua a rolar com a roda do rato / dedo).
+
+
+NOVIDADES DA v1.61.2
+- Aba Chat ocupa o ecrã todo e a página já não rola (só as mensagens e a lista rolam por dentro).

@@ -3403,9 +3403,9 @@ function listen(){
 function live(){return window.ST&&ST.tab==='chat'&&CH.box&&document.body.contains(CH.box)}
 function unread(c){if(hid(c)&&tm(c.lt)<=hid(c))return false;if(c.st==='req')return c.by!==CH.uid;return !!c.lu&&c.lu!==CH.uid&&tm(c.lt)>tm((c.rd||{})[CH.uid])}
 function badge(){var n=CH.chats.filter(unread).length,b=document.getElementById('chbadge');if(b){b.textContent=n||'';b.style.display=n?'':'none'}}
-var _rt=window.renderTabs;if(typeof _rt==='function')window.renderTabs=function(){var r=_rt.apply(this,arguments);badge();if(window.ST&&ST.tab!=='chat')document.documentElement.classList.remove('chtab');return r};
+var _rt=window.renderTabs;if(typeof _rt==='function')window.renderTabs=function(){var r=_rt.apply(this,arguments);badge();if(window.ST&&ST.tab!=='chat'){document.documentElement.classList.remove('chtab');var lb=document.getElementById('list');if(lb){lb.style.height='';lb.style.overflowY=''}}return r};
 /* ---------- ecrãs ---------- */
-window.renderChat=function(list){document.documentElement.classList.add('chtab');
+window.renderChat=function(list){document.documentElement.classList.add('chtab');CH.box=list;fit();
   CH.box=list;CH.view=CH.view==='chat'&&CH.cur?'chat':'inbox';
   list.innerHTML='<div class="chw"><div class="chcard"><p>'+M('A abrir as mensagens…','Opening messages…')+'</p></div></div>';
   boot().then(function(){if(live())paint()}).catch(function(e){CH.err=errT(e);if(live())paint()});
@@ -3514,7 +3514,7 @@ function openChat(id,keepView){
   return Promise.all(c.g?c.m.map(getProf):[getProf(u)]).then(function(){
     if(!live())return;
     var cbx=CB();cbx.removeAttribute('data-ph');cbx.innerHTML='<div class="chw"><div class="chcv"><div class="chtop" id="chhead"></div><div id="chnote"></div><div id="chpin"></div><div class="chms" id="chms"></div><div id="chbar"></div></div></div>';
-    paintChatHead();paintBar();if(wide()){paintInbox();if(!keepView){try{CH.box.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}}
+    paintChatHead();paintBar();if(wide()){paintInbox();}
     if(!c.g){CH.pres=null;CH.uP=FB.db.collection('presence').doc(u).onSnapshot(function(sn){CH.pres=sn.exists?sn.data({serverTimestamps:'estimate'}):null;paintPres()},function(){});CH.pt=setInterval(paintPres,30000)}
     {
       var mq=cref(c).collection('msgs');var sc=since(c);if(sc)mq=mq.where('ts','>=',firebase.firestore.Timestamp.fromMillis(sc))   /* uma conversa nova não mostra mensagens de uma anterior apagada */
@@ -3777,6 +3777,7 @@ function paintAdmin(){
 /* ---------- grupos, trocas e cartões ---------- */
 
 function wide(){return window.innerWidth>=900}
+function fit(){var b=CH.box;if(!b||!document.documentElement.classList.contains('chtab'))return;window.scrollTo(0,0);var t=b.getBoundingClientRect().top;b.style.height=Math.max(320,window.innerHeight-t-8)+'px';b.style.overflowY='auto'}
 function IB(){return wide()&&CH.ib&&document.body.contains(CH.ib)?CH.ib:CH.box}
 function CB(){return wide()&&CH.cb&&document.body.contains(CH.cb)?CH.cb:CH.box}
 function ensureSplit(){var b=CH.box;if(!b.querySelector(':scope>.chsplit'))b.innerHTML='<div class="chsplit"><div id="chl"></div><div id="chr"></div></div>';CH.ib=b.querySelector('#chl');CH.cb=b.querySelector('#chr')}
@@ -3786,13 +3787,16 @@ function favs(){try{return JSON.parse(ls('ch-fav')||'[]')}catch(e){return []}}
 function isFav(id){return favs().indexOf(id)>-1}
 function favT(id){return isFav(id)?'⭐ '+M('Tirar das favoritas','Remove from favorites'):'☆ '+M('Adicionar às favoritas','Add to favorites')}
 function toggleFav(id){var l=favs(),i=l.indexOf(id);if(i>-1)l.splice(i,1);else l.push(id);ls('ch-fav',JSON.stringify(l.slice(-200)));if(live())paintInbox();say(i>-1?M('Removida das favoritas.','Removed from favorites.'):M('Adicionada às favoritas.','Added to favorites.'))}
-(function(){var tmr;window.addEventListener('resize',function(){clearTimeout(tmr);tmr=setTimeout(function(){var w=wide();if(w!==CH.lw){CH.lw=w;if(live()&&CH.uid&&CH.me&&!CH.err)paint()}},200)});CH.lw=wide();
+(function(){var tmr;window.addEventListener('resize',function(){clearTimeout(tmr);tmr=setTimeout(function(){fit();var w=wide();if(w!==CH.lw){CH.lw=w;if(live()&&CH.uid&&CH.me&&!CH.err)paint()}},200)});CH.lw=wide();
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&live()&&wide()&&CH.cur&&![].slice.call(document.querySelectorAll('body>.xfer')).some(function(x){return x.getBoundingClientRect().height>0})){closeMsgs();CH.cur=null;CH.view='inbox';paintInbox()}})})();
 (function(){var st=document.createElement('style');st.textContent=`
-.chsplit{display:flex;height:calc(100vh - 110px);min-height:560px;background:rgba(10,6,34,.6);border:1px solid rgba(140,110,255,.35);border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.chsplit{display:flex;height:100%;min-height:0;background:rgba(10,6,34,.6);border:1px solid rgba(140,110,255,.35);border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .chsplit #chl{width:370px;flex:none;overflow-y:auto;border-right:1px solid rgba(255,255,255,.12);padding:4px 10px;background:rgba(14,9,44,.7)}
 .chsplit #chr{flex:1;min-width:0;display:flex;flex-direction:column;background-color:#0b0826;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='2'%3E%3Cpath d='M20 34c6-10 12-10 6-24 12 6 16 18 8 26-4 4-12 4-14-2z'/%3E%3Ccircle cx='88' cy='30' r='10'/%3E%3Cpath d='M74 98l9-15 9 15z'/%3E%3Cpath d='M30 96l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z'/%3E%3Cpath d='M100 70l6 6-6 6-6-6z'/%3E%3C/g%3E%3C/svg%3E")}
 .chsplit .chw{max-width:none}
+html.chtab,html.chtab body{overflow:hidden!important}
+html.chtab #list>.chw{height:100%}
+html.chtab .chcv{height:100%;min-height:0}
 html.chtab,html.chtab body,.chsplit *,.chms,.chgrid,.chw{scrollbar-width:none;-ms-overflow-style:none}
 html.chtab::-webkit-scrollbar,html.chtab body::-webkit-scrollbar,.chsplit *::-webkit-scrollbar,.chms::-webkit-scrollbar,.chgrid::-webkit-scrollbar{display:none;width:0;height:0}
 .chsplit #chr>.chw{flex:1;display:flex;flex-direction:column;min-height:0}
