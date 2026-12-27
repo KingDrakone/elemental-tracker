@@ -1,0 +1,65 @@
+# Cria o instalador completo para Windows (Elementais-Setup.exe): leva o Python e tudo o que o programa precisa,
+# por isso quem instala não tem de instalar mais nada. Corre quando crias uma tag v* ou à mão (Actions -> Instalador do Windows -> Run workflow).
+name: Instalador do Windows
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  instalador:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar o que o programa precisa neste Python
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r elementais-tracker/requirements.txt pywebview
+          python -c "import cv2, mss, numpy, webview, tkinter; print('dependencias ok')"
+      - name: Montar a pasta do programa com o Python lá dentro
+        shell: pwsh
+        run: |
+          $stage = Join-Path $PWD "stage"
+          New-Item -ItemType Directory $stage | Out-Null
+          robocopy elementais-tracker $stage /E /XD __pycache__ functions doacoes /XF firebase.json firestore.rules firestore.indexes.json config.json elementais.json perfis.json | Out-Null
+          if ($LASTEXITCODE -ge 8) { throw "robocopy (programa) falhou: $LASTEXITCODE" }
+          robocopy $env:pythonLocation (Join-Path $stage "runtime") /E /XD __pycache__ (Join-Path $env:pythonLocation "Lib\test") (Join-Path $env:pythonLocation "Doc") | Out-Null
+          if ($LASTEXITCODE -ge 8) { throw "robocopy (python) falhou: $LASTEXITCODE" }
+          $global:LASTEXITCODE = 0
+      - name: Verificar que o Python copiado funciona sozinho
+        shell: pwsh
+        run: |
+          $py = Join-Path $PWD "stage\runtime\python.exe"
+          Push-Location $env:TEMP
+          & $py -c "import sys, cv2, mss, numpy, webview, tkinter; print(sys.executable); print('copia ok')"
+          if ($LASTEXITCODE -ne 0) { throw "O Python copiado não arranca" }
+          Pop-Location
+          & $py -m py_compile (Join-Path $PWD "stage\iniciar.py") (Join-Path $PWD "stage\janela.py")
+          if ($LASTEXITCODE -ne 0) { throw "Erro de sintaxe no programa" }
+      - name: Criar o instalador
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $v = (Get-Content elementais-tracker/versao.txt -Raw).Trim()
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" "/DStage=$PWD\stage" installer\elementais.iss
+          if ($LASTEXITCODE -ne 0) { throw "O Inno Setup falhou" }
+          Get-ChildItem dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Elementais-Setup
+          path: dist/Elementais-Setup.exe
+      - name: Juntar à Release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          for i in 1 2 3 4 5 6; do gh release view "$TAG" >/dev/null 2>&1 && break; sleep 20; done
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Elementais Tracker $TAG" --generate-notes
+          gh release upload "$TAG" dist/Elementais-Setup.exe --clobber

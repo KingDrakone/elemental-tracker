@@ -184,3 +184,7 @@ The panel has a **Statistics** tab: elementals per day (last 14 days), today / l
 Several themes for the panel and the page, including the new **Infinity** theme (nebula background and glowing infinity symbol), plus Purple, Light, Christmas, New Year, Easter and more.
 
 <p align="center"><img src="docs/img/themes.jpg" alt="Themes" width="85%"></p>
+
+## Instalador completo (Windows)
+
+Na página **Releases** há o `Elementais-Setup.exe`: leva o Python e tudo o que o programa precisa, por isso não é preciso instalar mais nada. É construído automaticamente pelo GitHub (`.github/workflows/windows.yml`) sempre que se cria uma tag `v*`.

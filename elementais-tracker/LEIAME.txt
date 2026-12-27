@@ -922,3 +922,9 @@ NOVIDADES DA v1.56.2
   Correção: o programa já não fecha sozinho em portáteis lentos ou ocupados.
   - A janela espera até 2 minutos pelo arranque do programa e só fecha depois de ~12 s sem resposta (antes: ~5 s).
   - Se continuar a fechar, abre o ficheiro "elementais.log" na pasta do programa e envia-o.
+
+NOVIDADES DA v1.56.3
+  Instalador completo para Windows (Elementais-Setup.exe): leva o Python e tudo o que o programa precisa lá dentro.
+  - Já não é preciso instalar o Python nem mais nada: instalas, abres e pronto (sem administrador).
+  - Descarrega-o na página "Releases" do repositório (KingDrakone/elemental-tracker).
+  - O Windows pode avisar "Windows protegeu o PC" porque o instalador não tem assinatura paga: Mais informações > Executar mesmo assim.
