@@ -954,3 +954,15 @@ NOVIDADES DA v1.58.0
   - Reações com emojis (👍 ❤️ 😂 😮 😢 🙏 e mais), Responder (com citação), Copiar, Encaminhar para outra conversa,
     Fixar no topo, Favoritar, Editar (15 minutos), Selecionar várias, Dados da mensagem e Apagar (para mim / para todos).
   - IMPORTANTE (administrador): publica outra vez as regras (firestore.rules) no Firebase.
+
+
+NOVIDADES DA v1.59.0
+- GRUPOS DE TROCA no chat: carrega em ✏️ > "Novo grupo de troca" (nome, descrição, regras/avisos e imagem).
+  Cargos: dono, admin e moderador. Convida pelo nome (a pessoa aceita ou recusa) ou copia o link de convite.
+  Admins editam o grupo; moderadores/admins retiram membros e apagam mensagens; o dono promove/despromove.
+  Mensagens de grupo com nome de quem escreveu, ✓✓ quando todos leram, "visto por", respostas, reações, fixar (avisos).
+- CARTÃO DE ELEMENTAL no chat com botões "Ver" e "Solicitar troca".
+- PARTILHAR A MINHA COLEÇÃO (🥚 > Partilhar a minha coleção).
+- PROPOSTAS DE TROCA (botão 🔁 numa conversa 1 a 1): escolhes o que dás e o que queres, a outra pessoa aceita ou recusa.
+- Denunciar autor de uma mensagem de grupo.
+- IMPORTANTE: publica o ficheiro firestore.rules novo no Firebase (Firestore > Regras > Publicar).

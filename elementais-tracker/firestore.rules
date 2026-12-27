@@ -211,7 +211,26 @@ service cloud.firestore {
       return exists(p) && (y in get(p).data.l);
     }
     function blkPair(a, b) { return blk(a, b) || blk(b, a); }
+    function cidOf(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
     function hasProf(u) { return exists(/databases/$(db)/documents/prof/$(u)); }
+
+    // tipos de mensagem: t texto, i foto, e elemental, p proposta de troca (tp = id em trades), c coleção partilhada (cs = contagens)
+    function kindOk() {
+      return D().k == 't' ? (D().t.size() >= 1 && !('d' in D()) && !('e' in D()))
+        : D().k == 'i' ? (!('e' in D()) && D().d is string && D().d.size() < 220000
+                          && D().d.matches('data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+'))
+        : D().k == 'e' ? (!('d' in D()) && D().e is string && D().e.matches('[roit][0-9]{1,3}'))
+        : D().k == 'p' ? (!('d' in D()) && !('e' in D()) && D().tp is string && D().tp.size() >= 8 && D().tp.size() <= 40
+                          && existsAfter(/databases/$(db)/documents/trades/$(D().tp))
+                          && getAfter(/databases/$(db)/documents/trades/$(D().tp)).data.a == uid())
+        : D().k == 'c' ? (!('d' in D()) && !('e' in D()) && D().cs is map && D().cs.keys().hasOnly(['i', 'o', 'r', 't'])
+                          && D().cs.keys().hasAll(['i', 'o', 'r', 't'])
+                          && D().cs.i is int && D().cs.o is int && D().cs.r is int && D().cs.t is int
+                          && D().cs.i >= 0 && D().cs.o >= 0 && D().cs.r >= 0 && D().cs.t >= 0)
+        : false;
+    }
+    function gpath(g) { return /databases/$(db)/documents/groups/$(g); }
+    function codesOk(l) { return l is list && l.size() <= 10 && (l.size() == 0 || l.join(',').matches('([roit][0-9]{1,3})(,[roit][0-9]{1,3})*')); }
 
     match /chats/{c} {
       allow read: if gsign() && uid() in resource.data.m;
@@ -252,16 +271,12 @@ service cloud.firestore {
         allow read: if gsign() && uid() in cd().m;
         allow create: if gsign() && !banned() && uid() in cd().m && cd().st == 'ok'
           && !blkPair(cd().m[0], cd().m[1])
-          && D().keys().hasOnly(['a', 'k', 't', 'd', 'e', 'ts', 'rp', 'fw'])
+          && D().keys().hasOnly(['a', 'k', 't', 'd', 'e', 'ts', 'rp', 'fw', 'tp', 'cs'])
           && D().keys().hasAll(['a', 'k', 't', 'ts'])
           && D().a == uid() && D().ts == request.time && D().t is string && D().t.size() <= 1000
           && (!('rp' in D()) || (D().rp is map && D().rp.keys().hasOnly(['i', 'a', 't']) && D().rp.t is string && D().rp.t.size() <= 100))
           && (!('fw' in D()) || D().fw == true)
-          && (D().k == 't' ? (D().t.size() >= 1 && !('d' in D()) && !('e' in D()))
-              : D().k == 'i' ? (!('e' in D()) && D().d is string && D().d.size() < 220000
-                                && D().d.matches('data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+'))
-              : D().k == 'e' ? (!('d' in D()) && D().e is string && D().e.matches('[roit][0-9]{1,3}'))
-              : false)
+          && kindOk()
           && lim('m', 2);
         allow delete: if gsign() && resource.data.a == uid() && uid() in cd().m;
         // reagir (rx), favoritar (fv) e apagar so para mim (dl): cada pessoa so mexe na sua chave
@@ -287,6 +302,133 @@ service cloud.firestore {
       }
     }
 
+    // ---- GRUPOS DE TROCA ----
+    // groups/{g}: m = membros, ow = dono, ad = {uid: 'a' (admin) | 'm' (moderador)}, ic = codigo do link de convite
+    function gstaff(r) { return uid() in r.ad; }
+    function gadm(r) { return r.ad.get(uid(), '') == 'a'; }
+    function gtxt(r, n) { return r is string && r.size() <= n; }
+    match /groups/{g} {
+      allow read: if gsign() && uid() in resource.data.m;
+      allow create: if gsign() && !banned()
+        && D().keys().hasOnly(['n', 'ds', 'rl', 'img', 'ow', 'm', 'ad', 'ic', 'st', 'lt', 'lm', 'lu', 'ts0', 'rd', 'hd'])
+        && D().keys().hasAll(['n', 'ds', 'rl', 'ow', 'm', 'ad', 'ic', 'st', 'lt', 'lm', 'lu', 'ts0', 'rd', 'hd'])
+        && D().n is string && D().n.size() >= 2 && D().n.size() <= 40
+        && gtxt(D().ds, 200) && gtxt(D().rl, 500)
+        && (!('img' in D()) || (D().img is string && D().img.size() < 60000 && D().img.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')))
+        && D().ow == uid() && D().m.size() == 1 && D().m[0] == uid()
+        && D().ad.size() == 1 && D().ad[uid()] == 'a'
+        && D().ic is string && D().ic.size() >= 12 && D().ic.size() <= 24 && D().ic.matches('[A-Za-z0-9]+')
+        && D().st == 'ok' && D().lm == '' && D().lu == uid() && D().rd == {} && D().hd == {}
+        && D().lt == request.time && D().ts0 == request.time
+        && lim('q', 20);
+      allow update: if gsign() && !banned() && uid() in resource.data.m && (
+        // nova mensagem: so a pre-visualizacao
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lt', 'lm', 'lu'])
+          && D().lu == uid() && D().lt == request.time && D().lm is string && D().lm.size() <= 100 && lim('m', 2))
+        // fixar mensagem: moderadores e admins
+        || (gstaff(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pn'])
+          && (!('pn' in D()) || (D().pn is map && D().pn.keys().hasOnly(['i', 'a', 't']) && D().pn.i is string && D().pn.t is string && D().pn.t.size() <= 80)))
+        // marca de leitura propria
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rd'])
+          && D().rd.diff(resource.data.rd).affectedKeys().hasOnly([uid()]) && D().rd[uid()] == request.time)
+        // apagar a conversa so para mim
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hd'])
+          && D().hd.diff(resource.data.get('hd', {})).affectedKeys().hasOnly([uid()]) && D().hd[uid()] == request.time)
+        // editar informacao do grupo (admins)
+        || (gadm(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'ds', 'rl', 'img'])
+          && D().n is string && D().n.size() >= 2 && D().n.size() <= 40 && gtxt(D().ds, 200) && gtxt(D().rl, 500)
+          && (!('img' in D()) || (D().img is string && D().img.size() < 60000 && D().img.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'))))
+        // sair do grupo (o dono nao pode sair: apaga o grupo)
+        || (uid() != resource.data.ow && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m', 'ad'])
+          && D().m.size() == resource.data.m.size() - 1 && !(uid() in D().m) && D().m.hasAll(resource.data.m.removeAll([uid()]))
+          && !(uid() in D().ad) && D().ad.diff(resource.data.ad).affectedKeys().hasOnly([uid()]))
+        // retirar um membro normal (moderadores e admins); para retirar um moderador/admin o dono despromove primeiro
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m'])
+          && gstaff(resource.data) && D().m.size() == resource.data.m.size() - 1 && resource.data.m.hasAll(D().m)
+          && resource.data.ow in D().m && uid() in D().m
+          && !(resource.data.m.removeAll(D().m)[0] in resource.data.ad))
+        // promover / despromover (so o dono)
+        || (uid() == resource.data.ow && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ad'])
+          && D().ad.diff(resource.data.ad).affectedKeys().size() == 1
+          && D().ad.diff(resource.data.ad).affectedKeys().hasOnly(resource.data.m)
+          && !(resource.data.ow in D().ad.diff(resource.data.ad).affectedKeys())
+          && D().ad.values().hasOnly(['a', 'm'])));
+      // entrar: pelo link (groupJoins escrito no mesmo lote) ou por convite (gInv existente)
+      allow update: if gsign() && !banned() && !(uid() in resource.data.m)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m'])
+        && D().m.size() == resource.data.m.size() + 1 && D().m.size() <= 100 && uid() in D().m && D().m.hasAll(resource.data.m)
+        && (exists(/databases/$(db)/documents/gInv/$(g + '_' + uid()))
+            || getAfter(/databases/$(db)/documents/groupJoins/$(g + '_' + uid())).data.ts == request.time);
+      allow delete: if gsign() && uid() == resource.data.ow;
+
+      match /msgs/{id} {
+        function gd() { return get(gpath(g)).data; }
+        allow read: if gsign() && uid() in gd().m;
+        allow create: if gsign() && !banned() && uid() in gd().m
+          && D().keys().hasOnly(['a', 'k', 't', 'd', 'e', 'ts', 'rp', 'fw', 'tp', 'cs'])
+          && D().keys().hasAll(['a', 'k', 't', 'ts'])
+          && D().a == uid() && D().ts == request.time && D().t is string && D().t.size() <= 1000
+          && (!('rp' in D()) || (D().rp is map && D().rp.keys().hasOnly(['i', 'a', 't']) && D().rp.t is string && D().rp.t.size() <= 100))
+          && (!('fw' in D()) || D().fw == true)
+          && kindOk()
+          && lim('m', 2);
+        allow delete: if gsign() && resource.data.a == uid() && uid() in gd().m;
+        allow update: if gsign() && !banned() && uid() in gd().m && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx'])
+            && D().rx.diff(resource.data.get('rx', {})).affectedKeys().hasOnly([uid()])
+            && (!(uid() in D().rx) || (D().rx[uid()] is string && D().rx[uid()].size() <= 16)))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fv'])
+            && D().fv.diff(resource.data.get('fv', {})).affectedKeys().hasOnly([uid()])
+            && (!(uid() in D().fv) || D().fv[uid()] == true))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dl'])
+            && D().dl.diff(resource.data.get('dl', {})).affectedKeys().hasOnly([uid()])
+            && (!(uid() in D().dl) || D().dl[uid()] == true))
+          || (resource.data.a == uid() && resource.data.k == 't' && !resource.data.get('del', false)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'ed'])
+            && D().ed == true && D().t is string && D().t.size() >= 1 && D().t.size() <= 1000
+            && request.time < resource.data.ts + duration.value(15, 'm')));
+        // apagar para todos: o autor, ou um moderador/admin do grupo
+        allow update: if gsign() && uid() in gd().m && (resource.data.a == uid() || uid() in gd().ad)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['del', 't', 'd', 'e'])
+          && D().del == true && D().t == '' && !('d' in D()) && !('e' in D());
+      }
+    }
+
+    // entrar num grupo pelo link: prova que se conhece o codigo do convite (so vale no lote em que e escrito)
+    match /groupJoins/{j} {
+      allow create, update: if gsign() && !banned() && D().keys().hasOnly(['g', 'c', 'ts'])
+        && D().g is string && j == D().g + '_' + uid() && D().ts == request.time
+        && D().c == get(gpath(D().g)).data.ic && get(gpath(D().g)).data.m.size() < 100;
+      allow read, delete: if false;
+    }
+
+    // convites para grupos: g = grupo, t = convidado, by = quem convida, n = nome do grupo
+    match /gInv/{i} {
+      allow read: if gsign() && (uid() == resource.data.t || uid() == resource.data.by);
+      allow create: if gsign() && !banned() && D().keys().hasOnly(['g', 't', 'by', 'n', 'ts'])
+        && D().g is string && D().t is string && i == D().g + '_' + D().t && D().by == uid() && D().t != uid()
+        && gadm(get(gpath(D().g)).data) && !(D().t in get(gpath(D().g)).data.m) && get(gpath(D().g)).data.m.size() < 100
+        && D().n == get(gpath(D().g)).data.n && hasProf(D().t) && !blkPair(uid(), D().t)
+        && D().ts == request.time && lim('q', 20);
+      allow delete: if gsign() && (uid() == resource.data.t || uid() == resource.data.by);
+      allow update: if false;
+    }
+
+    // propostas de troca entre duas pessoas (criadas no mesmo lote que a mensagem k = 'p' da conversa)
+    match /trades/{t} {
+      allow read: if gsign() && (uid() == resource.data.a || uid() == resource.data.b);
+      allow create: if gsign() && !banned() && D().keys().hasOnly(['a', 'b', 'o', 'w', 'n', 'st', 'c', 'ts'])
+        && D().a == uid() && D().b is string && D().b != uid() && D().c == cidOf(uid(), D().b)
+        && get(cpath(D().c)).data.st == 'ok' && !blkPair(uid(), D().b)
+        && codesOk(D().o) && D().o.size() >= 1 && codesOk(D().w)
+        && D().n is string && D().n.size() <= 200 && D().st == 'open' && D().ts == request.time;
+      allow update: if gsign() && !banned() && resource.data.st == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st'])
+        && ((uid() == resource.data.b && D().st in ['accepted', 'declined'])
+            || (uid() == resource.data.a && D().st == 'cancelled'));
+      allow delete: if false;
+    }
+
     // quem cada pessoa bloqueou: l = { uid: true }. So o dono le e escreve.
     match /blockLists/{u} {
       allow read: if gsign() && uid() == u;
@@ -298,9 +440,11 @@ service cloud.firestore {
     // denuncias do chat: uma por denunciante e alvo; leva as ultimas mensagens para o administrador avaliar
     match /chatReports/{r} {
       allow create: if gsign() && !banned()
-        && D().keys().hasOnly(['by', 'tg', 'c', 'r', 'x', 'ctx', 'ts', 's'])
+        && D().keys().hasOnly(['by', 'tg', 'c', 'g', 'r', 'x', 'ctx', 'ts', 's'])
         && D().by == uid() && D().tg is string && D().tg != uid() && r == uid() + '_' + D().tg
-        && D().c is string && uid() in get(cpath(D().c)).data.m && D().tg in get(cpath(D().c)).data.m
+        && D().c is string
+        && ((!('g' in D()) && uid() in get(cpath(D().c)).data.m && D().tg in get(cpath(D().c)).data.m)
+            || (D().g == true && uid() in get(gpath(D().c)).data.m && D().tg in get(gpath(D().c)).data.m))
         && D().r in ['spam', 'abuso', 'ofensivo', 'imagem', 'burla']
         && D().x is string && D().x.size() <= 300
         && D().ctx is list && D().ctx.size() <= 6
