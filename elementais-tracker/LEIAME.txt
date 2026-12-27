@@ -966,3 +966,7 @@ NOVIDADES DA v1.59.0
 - PROPOSTAS DE TROCA (botão 🔁 numa conversa 1 a 1): escolhes o que dás e o que queres, a outra pessoa aceita ou recusa.
 - Denunciar autor de uma mensagem de grupo.
 - IMPORTANTE: publica o ficheiro firestore.rules novo no Firebase (Firestore > Regras > Publicar).
+
+
+NOVIDADES DA v1.59.1
+- Se o programa demorar ou falhar a arrancar (portatil), a janela mostra o erro em vez de ficar em branco e nao fecha sozinha.

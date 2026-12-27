@@ -90,6 +90,23 @@ def pasta_dados():
     return d
 
 
+def pagina_erro():
+    """Ecrã mostrado quando o programa não arranca: últimas linhas do elementais.log."""
+    import html
+    cauda = "(sem ficheiro elementais.log)"
+    try:
+        with open(os.path.join(AQUI, "elementais.log"), "r", encoding="utf-8", errors="replace") as f:
+            cauda = "".join(f.readlines()[-25:]) or "(o ficheiro está vazio)"
+    except Exception:
+        pass
+    return ("<body style='background:#0f1b24;color:#efe2c4;font-family:Segoe UI,sans-serif;padding:28px'>"
+            "<h2>O programa ainda não arrancou</h2>"
+            "<p>A janela está a espera do programa (pode demorar num portátil lento). Se isto não passar em 1 minuto, "
+            "envia a imagem deste ecrã, ou o ficheiro <b>elementais.log</b> da pasta do programa.</p>"
+            "<pre style='background:#0008;padding:12px;border-radius:10px;white-space:pre-wrap;font-size:12px'>"
+            + html.escape(cauda) + "</pre></body>")
+
+
 def main():
     url = next((a for a in sys.argv[1:] if a.startswith("http")), "http://localhost:8765/painel")
     base = url.split("/painel")[0]
@@ -113,8 +130,20 @@ def main():
         while True:
             time.sleep(1.5)
             pid = tracker_pid(base)
-            if pid0 is None and pid is None and time.time() - t0 < 120:
+            if pid0 is None and pid is None:
+                if time.time() - t0 > 20 and not estado.get("msg"):
+                    estado["msg"] = True          # em vez de um ecrã em branco, mostra o que correu mal
+                    try:
+                        janela.load_html(pagina_erro())
+                    except Exception:
+                        pass
                 continue                  # o programa ainda está a arrancar (portáteis lentos): espera, não fecha
+            if pid and estado.get("msg"):
+                estado["msg"] = False         # arrancou finalmente: carrega o painel
+                try:
+                    janela.load_url(url)
+                except Exception:
+                    pass
             trocou = False
             if pid:
                 if pid0 is None:
