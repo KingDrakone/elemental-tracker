@@ -3300,7 +3300,7 @@ setTimeout(wizCheck,3000);
 .che{display:flex;align-items:center;gap:8px;padding:4px 6px}
 .che img{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#150a3a}
 .cht2{align-self:center;font-size:.72rem;opacity:.6;margin:8px 0 2px}
-.chseen{align-self:flex-end;font-size:.7rem;opacity:.65;margin-right:6px}
+.tk{font-size:.68rem;opacity:.7;margin-left:6px;white-space:nowrap}.tk.rd{color:#7fd8ff;opacity:1}.chm.ph .tk{display:block;text-align:right;padding:0 8px 2px}
 .chbar{display:flex;align-items:center;gap:8px;padding:8px 0 2px}
 .chbar button{min-width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:1.1rem;cursor:pointer}
 .chbar #chsend{background:linear-gradient(135deg,#7a3cff,#c04bff)}
@@ -3330,6 +3330,8 @@ function rdy(){
 }
 function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%360}
 function other(c){return c.m[0]===CH.uid?c.m[1]:c.m[0]}
+function hid(c){return tm((c.hd||{})[CH.uid])}   /* quando apaguei a conversa só para mim */
+function since(c){return Math.max(tm(c.ts0),hid(c))}
 function cid(a,b){return a<b?a+'_'+b:b+'_'+a}
 function ago(ms){if(!ms)return '';var s=(Date.now()-ms)/1000;if(s<60)return M('agora','now');if(s<3600)return Math.floor(s/60)+' min';if(s<86400)return Math.floor(s/3600)+' h';if(s<604800)return Math.floor(s/86400)+' d';return new Date(ms).toLocaleDateString()}
 function hm(ms){var d=new Date(ms);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
@@ -3379,7 +3381,7 @@ function listen(){
   },function(e){CH.err=errT(e);if(live())paint()});
 }
 function live(){return window.ST&&ST.tab==='chat'&&CH.box&&document.body.contains(CH.box)}
-function unread(c){if(c.st==='req')return c.by!==CH.uid;return !!c.lu&&c.lu!==CH.uid&&tm(c.lt)>tm((c.rd||{})[CH.uid])}
+function unread(c){if(hid(c)&&tm(c.lt)<=hid(c))return false;if(c.st==='req')return c.by!==CH.uid;return !!c.lu&&c.lu!==CH.uid&&tm(c.lt)>tm((c.rd||{})[CH.uid])}
 function badge(){var n=CH.chats.filter(unread).length,b=document.getElementById('chbadge');if(b){b.textContent=n||'';b.style.display=n?'':'none'}}
 var _rt=window.renderTabs;if(typeof _rt==='function')window.renderTabs=function(){var r=_rt.apply(this,arguments);badge();return r};
 /* ---------- ecrãs ---------- */
@@ -3407,13 +3409,15 @@ function row(c){
   var u=other(c),un=unread(c),pv;
   if(c.st==='req')pv=c.by===CH.uid?M('Pedido enviado','Request sent'):M('Quer falar contigo','Wants to chat');
   else pv=(c.lu===CH.uid?M('Tu: ','You: '):'')+(c.lm||'');
+  if(hid(c)&&tm(c.lt)<=hid(c))pv='';
   return '<button class="chr'+(un?' un':'')+'" data-c="'+esc(c.id)+'">'+av(u)+'<span class="cht"><b>'+esc(name(u))+'</b><small>'+esc(pv)+(tm(c.lt)?' · '+ago(tm(c.lt)):'')+'</small></span>'+(un?'<span class="dot"></span>':'')+'</button>';
 }
 function paintInbox(){
   var b=CH.box;if(!b)return;var q=CH.q.toLowerCase();
   var keep=function(c){return !q||name(other(c)).toLowerCase().indexOf(q)>-1};
-  var req=CH.chats.filter(function(c){return c.st==='req'&&c.by!==CH.uid&&keep(c)}),
-      ok=CH.chats.filter(function(c){return !(c.st==='req'&&c.by!==CH.uid)&&keep(c)});
+  var vis=CH.chats.filter(function(c){return !hid(c)||tm(c.lt)>hid(c)});
+  var req=vis.filter(function(c){return c.st==='req'&&c.by!==CH.uid&&keep(c)}),
+      ok=vis.filter(function(c){return !(c.st==='req'&&c.by!==CH.uid)&&keep(c)});
   var h='<div class="chw"><div class="chh"><b>'+esc(CH.me)+'</b><span class="chb"><button id="chnew" title="'+M('Nova conversa','New chat')+'">✏️</button><button id="chmore" title="'+M('Mais','More')+'">⋯</button></span></div>';
   h+='<input class="chs" id="chq" placeholder="'+M('Pesquisar','Search')+'" value="'+esc(CH.q)+'">';
   if(req.length)h+='<div class="chsec">'+M('Pedidos de mensagem','Message requests')+' <span class="chbd">'+req.length+'</span></div>'+req.map(row).join('');
@@ -3476,7 +3480,7 @@ function openChat(id,keepView){
     CH.box.innerHTML='<div class="chw"><div class="chcv"><div class="chtop" id="chhead"></div><div id="chnote"></div><div class="chms" id="chms"></div><div id="chbar"></div></div></div>';
     paintChatHead();paintBar();
     {
-      var mq=FB.db.collection('chats').doc(id).collection('msgs');if(c.ts0)mq=mq.where('ts','>=',c.ts0);   /* uma conversa nova não mostra mensagens de uma anterior apagada */
+      var mq=FB.db.collection('chats').doc(id).collection('msgs');var sc=since(c);if(sc)mq=mq.where('ts','>=',firebase.firestore.Timestamp.fromMillis(sc))   /* uma conversa nova não mostra mensagens de uma anterior apagada */
       CH.uM=mq.orderBy('ts','desc').limit(60).onSnapshot(function(s){
         CH.msgs=s.docs.map(function(d){var o=d.data({serverTimestamps:'estimate'});o.id=d.id;return o}).reverse();
         if(live()&&CH.view==='chat'){paintMsgs();markRead()}
@@ -3491,7 +3495,7 @@ function paintChatHead(){
   h.querySelector('#chdots').onclick=function(){sheet([
     {t:M('Denunciar','Report'),f:function(){report(u)}},
     {t:M('Bloquear','Block'),cls:'red',f:function(){blockUser(u)}},
-    {t:M('Apagar conversa','Delete chat'),cls:'red',f:function(){delChat()}}])};
+    {t:M('Apagar conversa (só para mim)','Delete chat (just for me)'),cls:'red',f:function(){delChat()}}])};
   var n=document.getElementById('chnote');if(!n)return;
   if(c.st==='req'){
     if(c.by===CH.uid)n.innerHTML='<div class="chnote">'+M('À espera de que ','Waiting for ')+esc(name(u))+M(' aceite o teu pedido.',' to accept your request.')+(c.x?'<i>“'+esc(c.x)+'”</i>':'')+'</div>';
@@ -3504,8 +3508,12 @@ function paintChatHead(){
 }
 function paintBar(){
   var c=CH.cur,bar=document.getElementById('chbar');if(!bar)return;
+  var ou=c&&other(c);
+  if(c&&c.st==='ok'&&CH.blocks[ou]){bar.innerHTML='<div class="chnote">'+M('Bloqueaste esta pessoa.','You blocked this person.')+'<div class="rw"><button class="chbtn" id="chub">'+M('Desbloquear','Unblock')+'</button></div></div>';bar.setAttribute('data-bl','1');
+    bar.querySelector('#chub').onclick=function(){FB.db.collection('blockLists').doc(CH.uid).update({['l.'+ou]:fv().delete(),ts:fv().serverTimestamp()}).then(function(){delete CH.blocks[ou];bar.innerHTML='';bar.removeAttribute('data-bl');paintBar();say(M('Desbloqueado.','Unblocked.'))}).catch(function(e){say(errT(e))})};return}
   if(!c||c.st!=='ok'){bar.innerHTML='';return}
-  if(bar.firstChild)return;
+  if(bar.firstChild&&!bar.getAttribute('data-bl'))return;
+  bar.removeAttribute('data-bl');
   bar.innerHTML='<div class="chbar"><button id="chpho" title="'+M('Foto','Photo')+'">📷</button><button id="chel" title="Elemental">🥚</button><input class="chin" id="chtx" maxlength="1000" placeholder="'+M('Mensagem…','Message…')+'" autocomplete="off"><button id="chsend" title="'+M('Enviar','Send')+'">➤</button></div><input type="file" id="chfile" accept="image/*" hidden>';
   var tx=bar.querySelector('#chtx');
   function go(){var t=tx.value.trim();if(!t)return;tx.value='';send({k:'t',t:t})}
@@ -3520,18 +3528,22 @@ function paintMsgs(){
   CH.msgs.forEach(function(m){
     var t=tm(m.ts),mine=m.a===CH.uid;
     if(t-last>1800000)h+='<div class="cht2">'+new Date(t).toLocaleDateString()+' '+hm(t)+'</div>';last=t;
-    var body;
-    if(m.k==='i'&&m.d)body='<div class="chm ph'+(mine?' me':'')+'"><img class="chi" alt="" src="'+m.d+'">'+(m.t?'<div style="padding:4px 8px">'+nl(m.t)+'</div>':'')+'</div>';
-    else if(m.k==='e'&&m.e)body='<div class="chm'+(mine?' me':'')+'"><div class="che"><img alt="" src="'+elSrc(m.e)+'"><b>'+esc(elName(m.e)||'Elemental')+'</b></div></div>';
-    else body='<div class="chm'+(mine?' me':'')+'">'+nl(m.t||'')+'</div>';
+    var body,tk=mine&&!m.del?'<span class="tk'+(tm((c.rd||{})[u])>=t&&t?' rd':'')+'">'+(tm((c.rd||{})[u])>=t&&t?'✓✓':'✓')+'</span>':'';
+    if(m.del)body='<div class="chm'+(mine?' me':'')+'" style="font-style:italic;opacity:.7">🚫 '+M('Mensagem apagada','Message deleted')+'</div>';
+    else if(m.k==='i'&&m.d)body='<div class="chm ph'+(mine?' me':'')+'"><img class="chi" alt="" src="'+m.d+'">'+(m.t?'<div style="padding:4px 8px">'+nl(m.t)+'</div>':'')+tk+'</div>';
+    else if(m.k==='e'&&m.e)body='<div class="chm'+(mine?' me':'')+'"><div class="che"><img alt="" src="'+elSrc(m.e)+'"><b>'+esc(elName(m.e)||'Elemental')+'</b></div>'+tk+'</div>';
+    else body='<div class="chm'+(mine?' me':'')+'">'+nl(m.t||'')+tk+'</div>';
+    if(mine&&!m.del)body=body.replace('<div class="chm','<div data-m="'+m.id+'" class="chm');
     h+=body;
   });
-  var lm=CH.msgs[CH.msgs.length-1];
-  if(lm&&lm.a===CH.uid&&tm((c.rd||{})[u])>=tm(lm.ts))h+='<div class="chseen">'+M('Visto','Seen')+'</div>';
   if(!CH.msgs.length&&c.st==='ok')h='<div class="cht2">'+M('Diz olá 👋','Say hi 👋')+'</div>';
   box.innerHTML=h;
   box.querySelectorAll('img.chi').forEach(function(i){i.onclick=function(){var d=document.createElement('div');d.className='xfer';d.style.alignItems='center';d.innerHTML='<img alt="" src="'+i.src+'" style="max-width:100%;max-height:90vh;border-radius:12px">';d.onclick=function(){d.remove()};document.body.appendChild(d)}});
+  box.querySelectorAll('[data-m]').forEach(function(x){x.onclick=function(e){if(e.target.tagName==='IMG')return;var id=x.getAttribute('data-m');sheet([{t:M('Apagar para todos','Delete for everyone'),cls:'red',f:function(){delMsg(id)}}])}});
   if(first||near)box.scrollTop=box.scrollHeight;
+}
+function delMsg(id){
+  FB.db.collection('chats').doc(CH.cur.id).collection('msgs').doc(id).update({del:true,t:'',d:fv().delete(),e:fv().delete()}).catch(function(e){say(errT(e))});
 }
 function markRead(){
   var c=CH.cur;if(!c||c.st!=='ok'||!c.lu||c.lu===CH.uid)return;
@@ -3568,15 +3580,14 @@ function pickEl(){
   d.onclick=function(e){if(e.target===d)d.remove()};document.body.appendChild(d);draw();
 }
 function blockUser(u){
-  if(!confirm(M('Bloquear ','Block ')+name(u)+'? '+M('A conversa é apagada e deixam de poder escrever um ao outro.','The chat is deleted and you can no longer message each other.')))return;
+  if(!confirm(M('Bloquear ','Block ')+name(u)+'? '+M('A conversa fica guardada, mas deixam de poder escrever um ao outro.','The chat stays saved, but you can no longer message each other.')))return;
   var db=FB.db,b=db.batch(),id=cid(CH.uid,u);
   b.set(db.collection('blockLists').doc(CH.uid),{l:Object.assign({},CH.blocks,{[u]:true}),ts:fv().serverTimestamp()});
-  b.delete(db.collection('chats').doc(id));
-  b.commit().then(function(){CH.blocks[u]=true;closeMsgs();CH.view='inbox';CH.cur=null;say(M('Bloqueado.','Blocked.'));if(live())paintInbox()}).catch(function(e){say(errT(e))});
+  b.commit().then(function(){CH.blocks[u]=true;say(M('Bloqueado.','Blocked.'));if(live()){if(CH.view==='chat'){var bar=document.getElementById('chbar');if(bar)bar.innerHTML='';paintBar()}else paintInbox()}}).catch(function(e){say(errT(e))});
 }
 function delChat(){
-  if(!confirm(M('Apagar esta conversa para os dois?','Delete this chat for both of you?')))return;
-  FB.db.collection('chats').doc(CH.cur.id).delete().then(function(){closeMsgs();CH.view='inbox';CH.cur=null;if(live())paintInbox()}).catch(function(e){say(errT(e))});
+  if(!confirm(M('Apagar esta conversa só para ti? A outra pessoa continua a ver tudo, e a conversa volta quando chegar uma mensagem nova.','Delete this chat just for you? The other person still sees everything, and the chat comes back when a new message arrives.')))return;
+  FB.db.collection('chats').doc(CH.cur.id).update({['hd.'+CH.uid]:fv().serverTimestamp()}).then(function(){closeMsgs();CH.view='inbox';CH.cur=null;if(live())paintInbox()}).catch(function(e){say(errT(e))});
 }
 function report(u){
   var R=[['spam','Spam','Spam'],['abuso',M('Abuso ou assédio','Abuse or harassment'),''],['ofensivo',M('Conteúdo ofensivo','Offensive content'),''],['imagem',M('Imagem inadequada','Inappropriate image'),''],['burla',M('Burla','Scam'),'']];

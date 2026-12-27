@@ -940,3 +940,11 @@ NOVIDADES DA v1.57.0
   - Envia texto, fotos e elementais; vês "Visto" e o aviso de mensagens novas no separador.
   - Bloquear, denunciar e apagar conversa no menu ⋮. O administrador vê as denúncias no ⋯ do chat.
   - IMPORTANTE (administrador): publica as regras novas (firestore.rules) no Firebase para o chat funcionar.
+
+NOVIDADES DA v1.57.1
+  Chat ao estilo do WhatsApp:
+  - As conversas ficam sempre guardadas. "Apagar conversa" apaga só do teu lado (a outra pessoa continua a ver tudo) e a conversa volta quando chegar uma mensagem nova.
+  - Bloquear já não apaga a conversa: o histórico fica e deixam apenas de poder escrever. Podes desbloquear dentro da própria conversa.
+  - Toca numa mensagem tua para "Apagar para todos" (fica "Mensagem apagada").
+  - Visto dos dois lados: ✓ enviada, ✓✓ azul quando a outra pessoa leu.
+  - IMPORTANTE (administrador): publica outra vez as regras (firestore.rules) no Firebase.

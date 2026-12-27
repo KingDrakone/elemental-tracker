@@ -216,7 +216,7 @@ service cloud.firestore {
     match /chats/{c} {
       allow read: if gsign() && uid() in resource.data.m;
       allow create: if gsign() && !banned()
-        && D().keys().hasOnly(['m', 'by', 'st', 'x', 'lt', 'ts0', 'lm', 'lu', 'rd'])
+        && D().keys().hasOnly(['m', 'by', 'st', 'x', 'lt', 'ts0', 'lm', 'lu', 'rd', 'hd'])
         && D().m is list && D().m.size() == 2 && D().m[0] < D().m[1] && c == D().m[0] + '_' + D().m[1]
         && uid() in D().m && D().by == uid() && D().st == 'req'
         && D().x is string && D().x.size() <= 200 && D().lm == '' && D().lu == uid() && D().rd == {}
@@ -236,8 +236,12 @@ service cloud.firestore {
           && !blkPair(resource.data.m[0], resource.data.m[1]) && lim('m', 2))
         // marcar como lida (so a propria marca)
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rd'])
-          && D().rd.diff(resource.data.rd).affectedKeys().hasOnly([uid()]) && D().rd[uid()] == request.time));
-      allow delete: if gsign() && uid() in resource.data.m;
+          && D().rd.diff(resource.data.rd).affectedKeys().hasOnly([uid()]) && D().rd[uid()] == request.time)
+        // apagar a conversa so para mim (hd = quando; as mensagens ficam guardadas para a outra pessoa)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hd'])
+          && D().hd.diff(resource.data.get('hd', {})).affectedKeys().hasOnly([uid()]) && D().hd[uid()] == request.time));
+      // so se apaga mesmo (para os dois) um pedido que ainda nao foi aceite
+      allow delete: if gsign() && uid() in resource.data.m && resource.data.st == 'req';
 
       match /msgs/{id} {
         function cd() { return get(cpath(c)).data; }
@@ -255,7 +259,10 @@ service cloud.firestore {
               : false)
           && lim('m', 2);
         allow delete: if gsign() && resource.data.a == uid() && uid() in cd().m;
-        allow update: if false;
+        // apagar para todos: so o autor, fica o marcador 'apagada' (sem texto, imagem ou elemental)
+        allow update: if gsign() && resource.data.a == uid() && uid() in cd().m
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['del', 't', 'd', 'e'])
+          && D().del == true && D().t == '' && !('d' in D()) && !('e' in D());
       }
     }
 
