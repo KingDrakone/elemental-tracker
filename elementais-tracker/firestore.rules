@@ -220,6 +220,9 @@ service cloud.firestore {
         : D().k == 'i' ? (!('e' in D()) && D().d is string && D().d.size() < 220000
                           && D().d.matches('data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+'))
         : D().k == 'e' ? (!('d' in D()) && D().e is string && D().e.matches('[roit][0-9]{1,3}'))
+        : D().k == 'a' ? (!('e' in D()) && D().d is string && D().d.size() < 220000
+                          && D().d.matches('data:audio/(webm|ogg|mp4|mpeg)(;codecs=[A-Za-z0-9.]+)?;base64,[A-Za-z0-9+/=]+')
+                          && D().du is int && D().du >= 1 && D().du <= 60)
         : D().k == 'p' ? (!('d' in D()) && !('e' in D()) && D().tp is string && D().tp.size() >= 8 && D().tp.size() <= 40
                           && existsAfter(/databases/$(db)/documents/trades/$(D().tp))
                           && getAfter(/databases/$(db)/documents/trades/$(D().tp)).data.a == uid())
@@ -256,6 +259,9 @@ service cloud.firestore {
         // fixar / desafixar uma mensagem (pn = {i: id, a: autor, t: texto curto})
         || (resource.data.st == 'ok' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pn'])
           && (!('pn' in D()) || (D().pn is map && D().pn.keys().hasOnly(['i', 'a', 't']) && D().pn.i is string && D().pn.t is string && D().pn.t.size() <= 80)))
+        // marcar como entregue (so a propria marca)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dv'])
+          && D().dv.diff(resource.data.get('dv', {})).affectedKeys().hasOnly([uid()]) && D().dv[uid()] == request.time)
         // marcar como lida (so a propria marca)
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rd'])
           && D().rd.diff(resource.data.rd).affectedKeys().hasOnly([uid()]) && D().rd[uid()] == request.time)
@@ -271,7 +277,7 @@ service cloud.firestore {
         allow read: if gsign() && uid() in cd().m;
         allow create: if gsign() && !banned() && uid() in cd().m && cd().st == 'ok'
           && !blkPair(cd().m[0], cd().m[1])
-          && D().keys().hasOnly(['a', 'k', 't', 'd', 'e', 'ts', 'rp', 'fw', 'tp', 'cs'])
+          && D().keys().hasOnly(['a', 'k', 't', 'd', 'e', 'ts', 'rp', 'fw', 'tp', 'cs', 'du'])
           && D().keys().hasAll(['a', 'k', 't', 'ts'])
           && D().a == uid() && D().ts == request.time && D().t is string && D().t.size() <= 1000
           && (!('rp' in D()) || (D().rp is map && D().rp.keys().hasOnly(['i', 'a', 't']) && D().rp.t is string && D().rp.t.size() <= 100))
@@ -365,7 +371,7 @@ service cloud.firestore {
         function gd() { return get(gpath(g)).data; }
         allow read: if gsign() && uid() in gd().m;
         allow create: if gsign() && !banned() && uid() in gd().m
-          && D().keys().hasOnly(['a', 'k', 't', 'd', 'e', 'ts', 'rp', 'fw', 'tp', 'cs'])
+          && D().keys().hasOnly(['a', 'k', 't', 'd', 'e', 'ts', 'rp', 'fw', 'tp', 'cs', 'du'])
           && D().keys().hasAll(['a', 'k', 't', 'ts'])
           && D().a == uid() && D().ts == request.time && D().t is string && D().t.size() <= 1000
           && (!('rp' in D()) || (D().rp is map && D().rp.keys().hasOnly(['i', 'a', 't']) && D().rp.t is string && D().rp.t.size() <= 100))
@@ -426,6 +432,15 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st'])
         && ((uid() == resource.data.b && D().st in ['accepted', 'declined'])
             || (uid() == resource.data.a && D().st == 'cancelled'));
+      allow delete: if false;
+    }
+
+    // presenca (online / visto por ultimo): so o dono escreve; h = true esconde-a
+    match /presence/{u} {
+      allow read: if gsign();
+      allow create, update: if gsign() && uid() == u && D().keys().hasOnly(['ts', 'h']) && D().keys().hasAll(['ts'])
+        && D().ts == request.time && (!('h' in D()) || D().h is bool)
+        && (resource == null || request.time > resource.data.ts + duration.value(20, 's'));
       allow delete: if false;
     }
 

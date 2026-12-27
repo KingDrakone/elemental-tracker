@@ -978,3 +978,11 @@ NOVIDADES DA v1.59.2
 
 NOVIDADES DA v1.59.3
 - Corrigido o painel em branco que fechava sozinho: um valor invalido (Infinity) nas sugestoes pendentes estragava os dados do painel.
+
+
+NOVIDADES DA v1.60.0
+- ÁUDIOS CURTOS no chat (🎤, até 40 segundos), em conversas 1 a 1 e em grupos. Guardados no plano grátis do Firebase.
+- INDICADOR "online" / "visto às HH:MM" no topo da conversa. Em ⋯ podes esconder o teu estado.
+- TIQUES: ✓ enviada, ✓✓ entregue (a outra pessoa recebeu), ✓✓ azul lida.
+- Vídeos não estão incluídos (precisam do plano pago do Firebase).
+- IMPORTANTE: publica o firestore.rules novo no Firebase.
