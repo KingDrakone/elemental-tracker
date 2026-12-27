@@ -948,3 +948,9 @@ NOVIDADES DA v1.57.1
   - Toca numa mensagem tua para "Apagar para todos" (fica "Mensagem apagada").
   - Visto dos dois lados: ✓ enviada, ✓✓ azul quando a outra pessoa leu.
   - IMPORTANTE (administrador): publica outra vez as regras (firestore.rules) no Firebase.
+
+NOVIDADES DA v1.58.0
+  Chat: menu de mensagem como no WhatsApp (toca numa mensagem):
+  - Reações com emojis (👍 ❤️ 😂 😮 😢 🙏 e mais), Responder (com citação), Copiar, Encaminhar para outra conversa,
+    Fixar no topo, Favoritar, Editar (15 minutos), Selecionar várias, Dados da mensagem e Apagar (para mim / para todos).
+  - IMPORTANTE (administrador): publica outra vez as regras (firestore.rules) no Firebase.

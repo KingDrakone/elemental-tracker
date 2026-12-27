@@ -234,6 +234,9 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lt', 'lm', 'lu'])
           && D().lu == uid() && D().lt == request.time && D().lm is string && D().lm.size() <= 80
           && !blkPair(resource.data.m[0], resource.data.m[1]) && lim('m', 2))
+        // fixar / desafixar uma mensagem (pn = {i: id, a: autor, t: texto curto})
+        || (resource.data.st == 'ok' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pn'])
+          && (!('pn' in D()) || (D().pn is map && D().pn.keys().hasOnly(['i', 'a', 't']) && D().pn.i is string && D().pn.t is string && D().pn.t.size() <= 80)))
         // marcar como lida (so a propria marca)
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rd'])
           && D().rd.diff(resource.data.rd).affectedKeys().hasOnly([uid()]) && D().rd[uid()] == request.time)
@@ -249,9 +252,11 @@ service cloud.firestore {
         allow read: if gsign() && uid() in cd().m;
         allow create: if gsign() && !banned() && uid() in cd().m && cd().st == 'ok'
           && !blkPair(cd().m[0], cd().m[1])
-          && D().keys().hasOnly(['a', 'k', 't', 'd', 'e', 'ts'])
+          && D().keys().hasOnly(['a', 'k', 't', 'd', 'e', 'ts', 'rp', 'fw'])
           && D().keys().hasAll(['a', 'k', 't', 'ts'])
           && D().a == uid() && D().ts == request.time && D().t is string && D().t.size() <= 1000
+          && (!('rp' in D()) || (D().rp is map && D().rp.keys().hasOnly(['i', 'a', 't']) && D().rp.t is string && D().rp.t.size() <= 100))
+          && (!('fw' in D()) || D().fw == true)
           && (D().k == 't' ? (D().t.size() >= 1 && !('d' in D()) && !('e' in D()))
               : D().k == 'i' ? (!('e' in D()) && D().d is string && D().d.size() < 220000
                                 && D().d.matches('data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+'))
@@ -259,6 +264,22 @@ service cloud.firestore {
               : false)
           && lim('m', 2);
         allow delete: if gsign() && resource.data.a == uid() && uid() in cd().m;
+        // reagir (rx), favoritar (fv) e apagar so para mim (dl): cada pessoa so mexe na sua chave
+        allow update: if gsign() && !banned() && uid() in cd().m && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx'])
+            && D().rx.diff(resource.data.get('rx', {})).affectedKeys().hasOnly([uid()])
+            && (!(uid() in D().rx) || (D().rx[uid()] is string && D().rx[uid()].size() <= 16)))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fv'])
+            && D().fv.diff(resource.data.get('fv', {})).affectedKeys().hasOnly([uid()])
+            && (!(uid() in D().fv) || D().fv[uid()] == true))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dl'])
+            && D().dl.diff(resource.data.get('dl', {})).affectedKeys().hasOnly([uid()])
+            && (!(uid() in D().dl) || D().dl[uid()] == true))
+          // editar o proprio texto durante 15 minutos
+          || (resource.data.a == uid() && resource.data.k == 't' && !resource.data.get('del', false)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'ed'])
+            && D().ed == true && D().t is string && D().t.size() >= 1 && D().t.size() <= 1000
+            && request.time < resource.data.ts + duration.value(15, 'm')));
         // apagar para todos: so o autor, fica o marcador 'apagada' (sem texto, imagem ou elemental)
         allow update: if gsign() && resource.data.a == uid() && uid() in cd().m
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['del', 't', 'd', 'e'])
