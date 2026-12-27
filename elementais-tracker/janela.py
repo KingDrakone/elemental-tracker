@@ -15,7 +15,7 @@ TITULO = "Elementais do Fortnite"
 def tracker_pid(base):
     """None se o tracker não responde; senão o número do processo (muda quando o programa reinicia)."""
     try:
-        with urllib.request.urlopen(base + "/painel/estado", timeout=2) as r:
+        with urllib.request.urlopen(base + "/painel/estado", timeout=6) as r:
             try:
                 return json.loads(r.read().decode("utf8")).get("pid") or 0
             except Exception:
@@ -109,9 +109,12 @@ def main():
     def vigiar():                       # se o tracker fechar, esta janela fecha-se também
         falhas = 0
         pid0 = None
+        t0 = time.time()
         while True:
             time.sleep(1.5)
             pid = tracker_pid(base)
+            if pid0 is None and pid is None and time.time() - t0 < 120:
+                continue                  # o programa ainda está a arrancar (portáteis lentos): espera, não fecha
             trocou = False
             if pid:
                 if pid0 is None:
@@ -120,7 +123,7 @@ def main():
                 trocou = pid != pid0          # outro programa tomou o lugar (reinício): esta janela velha fecha
             falhas = 0 if pid is not None else falhas + 1
             estado["trocou"] = trocou
-            if falhas >= 3 or trocou:
+            if falhas >= 8 or trocou:           # só fecha depois de ~12 s sem resposta (um PC lento ou ocupado não conta)
                 try:
                     janela.destroy()
                 except Exception:

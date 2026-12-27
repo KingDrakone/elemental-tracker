@@ -322,7 +322,7 @@ function tick(){
   if(sel.dataset.k!==k){sel.dataset.k=k;sel.innerHTML=d.perfis.map(function(p){return '<option value="'+esc(p.id)+'"'+(p.id===d.perfil.id?' selected':'')+'>'+esc(p.nome)+'</option>'}).join('')}
   $('sync').classList.toggle('on',d.rastreio);$('synct').textContent=d.rastreio?x.wait:x.off;
   draw();
- }).catch(function(){falhas++;if(falhas>=4){$('off').classList.add('on');try{window.close()}catch(e){}}});
+ }).catch(function(){falhas++;if(falhas>=(S?8:60)){$('off').classList.add('on');try{window.close()}catch(e){}}});
 }
 tabsRender();tick();(function lp(){setTimeout(function(){tick();lp()},document.hidden?5000:1500)})();
 
