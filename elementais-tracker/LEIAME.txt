@@ -974,3 +974,7 @@ NOVIDADES DA v1.59.1
 
 NOVIDADES DA v1.59.2
 - O painel mostra no ecra qualquer erro interno (em vez de ficar em branco) e ja nao se fecha sozinho se nunca chegou a ligar.
+
+
+NOVIDADES DA v1.59.3
+- Corrigido o painel em branco que fechava sozinho: um valor invalido (Infinity) nas sugestoes pendentes estragava os dados do painel.

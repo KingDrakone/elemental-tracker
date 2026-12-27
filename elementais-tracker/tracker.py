@@ -510,6 +510,19 @@ import config
 import dados
 import perfis
 CONFIG = config.CAMINHO
+def json_seguro(obj):
+    """JSON válido para o navegador: Infinity/NaN (que o Python escreveria) passam a null."""
+    def limpa(x):
+        if isinstance(x, float) and (x != x or x in (float("inf"), float("-inf"))):
+            return None
+        if isinstance(x, dict):
+            return {k: limpa(v) for k, v in x.items()}
+        if isinstance(x, (list, tuple)):
+            return [limpa(v) for v in x]
+        return x
+    return json.dumps(limpa(obj), ensure_ascii=False)
+
+
 ThreadingHTTPServer.request_queue_size = 128      # o padrão (5) faz o Windows atrasar pedidos quando há muitos seguidos
 ThreadingHTTPServER_daemon = True
 PORTA = 8765
@@ -640,7 +653,7 @@ class Servidor(BaseHTTPRequestHandler):
         return not org or org.lower() in ("http://localhost:%d" % PORTA, "http://127.0.0.1:%d" % PORTA)
 
     def _json(self, obj, codigo=200):
-        dados = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        dados = json_seguro(obj).encode("utf-8")
         self.send_response(codigo)
         self.send_header("Content-Type", TIPOS[".json"])
         self.send_header("Cache-Control", "no-store")
@@ -837,7 +850,7 @@ class Servidor(BaseHTTPRequestHandler):
                 d = {"found": [], "last": None}
             pf = perfis.ativo()
             d["perfil"], d["perfil_nome"] = pf["id"], pf["nome"]
-            dados = json.dumps(d, ensure_ascii=False).encode("utf-8")
+            dados = json_seguro(d).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", TIPOS[".json"])
             self.send_header("Cache-Control", "no-store")
