@@ -310,6 +310,11 @@ function rstUi(d){
   if(prog&&rstAdiado){$('updt').textContent=en?'Update installed: restart to finish':'Atualização instalada: reinicie para concluir';$('updb').textContent=en?'Restart now':'Reiniciar agora';$('updb').style.display='';u.classList.add('on')}
   return true}
 $('rstg').onclick=rstGo;$('rstl').onclick=$('rstx').onclick=function(){rstAdiado=true;$('rst').classList.remove('on')};
+function erroVis(e){   /* mostra o erro no ecrã (em vez de ficar em branco) para se poder enviar uma captura */
+ try{var b=document.getElementById('errvis');if(!b){b=document.createElement('pre');b.id='errvis';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#400c;color:#fff;padding:10px;border-radius:10px;font:12px/1.35 Consolas,monospace;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(b)}
+ b.textContent='Erro: '+(e&&(e.stack||e.message)||e)+'\n'+navigator.userAgent}catch(x){}}
+window.addEventListener('error',function(ev){erroVis(ev.message+' ('+(ev.filename||'').split('/').pop()+':'+ev.lineno+')')});
+window.addEventListener('unhandledrejection',function(ev){erroVis(ev.reason)});
 var ultTxt='';
 function tick(){
  fetch('/painel/estado',{cache:'no-store'}).then(function(r){return r.text()}).then(function(tx){
@@ -322,7 +327,7 @@ function tick(){
   if(sel.dataset.k!==k){sel.dataset.k=k;sel.innerHTML=d.perfis.map(function(p){return '<option value="'+esc(p.id)+'"'+(p.id===d.perfil.id?' selected':'')+'>'+esc(p.nome)+'</option>'}).join('')}
   $('sync').classList.toggle('on',d.rastreio);$('synct').textContent=d.rastreio?x.wait:x.off;
   draw();
- }).catch(function(){falhas++;if(falhas>=(S?8:60)){$('off').classList.add('on');try{window.close()}catch(e){}}});
+ }).catch(function(e){falhas++;if(!S||falhas>=3)erroVis(e);if(S&&falhas>=8){$('off').classList.add('on');try{window.close()}catch(e2){}}});
 }
 tabsRender();tick();(function lp(){setTimeout(function(){tick();lp()},document.hidden?5000:1500)})();
 
