@@ -993,3 +993,7 @@ NOVIDADES DA v1.61.0
 - Filtros: Tudo, Não lidas, Favoritas, Grupos. Favoritas: menu ⋮ da conversa.
 - Visual novo: fundo com símbolos de elementais, balões verdes para as tuas mensagens, barra de escrever arredondada com 🎤/➤.
 - Esc fecha a conversa aberta (no PC).
+
+
+NOVIDADES DA v1.61.1
+- Aba Chat sem barra de rolagem lateral (continua a rolar com a roda do rato / dedo).

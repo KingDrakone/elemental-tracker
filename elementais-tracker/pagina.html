@@ -3403,9 +3403,9 @@ function listen(){
 function live(){return window.ST&&ST.tab==='chat'&&CH.box&&document.body.contains(CH.box)}
 function unread(c){if(hid(c)&&tm(c.lt)<=hid(c))return false;if(c.st==='req')return c.by!==CH.uid;return !!c.lu&&c.lu!==CH.uid&&tm(c.lt)>tm((c.rd||{})[CH.uid])}
 function badge(){var n=CH.chats.filter(unread).length,b=document.getElementById('chbadge');if(b){b.textContent=n||'';b.style.display=n?'':'none'}}
-var _rt=window.renderTabs;if(typeof _rt==='function')window.renderTabs=function(){var r=_rt.apply(this,arguments);badge();return r};
+var _rt=window.renderTabs;if(typeof _rt==='function')window.renderTabs=function(){var r=_rt.apply(this,arguments);badge();if(window.ST&&ST.tab!=='chat')document.documentElement.classList.remove('chtab');return r};
 /* ---------- ecrãs ---------- */
-window.renderChat=function(list){
+window.renderChat=function(list){document.documentElement.classList.add('chtab');
   CH.box=list;CH.view=CH.view==='chat'&&CH.cur?'chat':'inbox';
   list.innerHTML='<div class="chw"><div class="chcard"><p>'+M('A abrir as mensagens…','Opening messages…')+'</p></div></div>';
   boot().then(function(){if(live())paint()}).catch(function(e){CH.err=errT(e);if(live())paint()});
@@ -3793,6 +3793,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&live()&&wid
 .chsplit #chl{width:370px;flex:none;overflow-y:auto;border-right:1px solid rgba(255,255,255,.12);padding:4px 10px;background:rgba(14,9,44,.7)}
 .chsplit #chr{flex:1;min-width:0;display:flex;flex-direction:column;background-color:#0b0826;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='2'%3E%3Cpath d='M20 34c6-10 12-10 6-24 12 6 16 18 8 26-4 4-12 4-14-2z'/%3E%3Ccircle cx='88' cy='30' r='10'/%3E%3Cpath d='M74 98l9-15 9 15z'/%3E%3Cpath d='M30 96l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z'/%3E%3Cpath d='M100 70l6 6-6 6-6-6z'/%3E%3C/g%3E%3C/svg%3E")}
 .chsplit .chw{max-width:none}
+html.chtab,html.chtab body,.chsplit *,.chms,.chgrid,.chw{scrollbar-width:none;-ms-overflow-style:none}
+html.chtab::-webkit-scrollbar,html.chtab body::-webkit-scrollbar,.chsplit *::-webkit-scrollbar,.chms::-webkit-scrollbar,.chgrid::-webkit-scrollbar{display:none;width:0;height:0}
 .chsplit #chr>.chw{flex:1;display:flex;flex-direction:column;min-height:0}
 .chsplit #chr .chcv{flex:1;height:auto;min-height:0;padding:0 18px 10px}
 .chsplit #chr #chback{display:none}
