@@ -441,7 +441,7 @@ service cloud.firestore {
 
     // perfil publico do chat: ID, estado, privacidade e colecao. pv = quem o ve: all | chats (so quem conversa comigo) | none
     match /chatSettings/{u} {
-      allow read: if gsign() && (uid() == u || resource.data.get('pv', 'all') == 'all'
+      allow read: if gsign() && (uid() == u || resource == null || resource.data.get('pv', 'all') == 'all'
         || (resource.data.get('pv', 'all') == 'chats' && exists(cpath(cidOf(uid(), u))) && get(cpath(cidOf(uid(), u))).data.st == 'ok'));
       allow create, update: if gsign() && !banned() && uid() == u
         && D().keys().hasOnly(['id', 'st', 'dm', 'gr', 'pv', 'col', 'ts']) && D().keys().hasAll(['id', 'st', 'dm', 'gr', 'pv', 'col', 'ts'])
