@@ -3399,6 +3399,8 @@ function listen(){
   if(CH.uC)return;ls('ch-on','1');CH.dmL=[];CH.grL=[];CH.inv=[];CH.tr={};CH.trK={};CH.trU=[];CH.dvS={};beat();CH.bt=setInterval(beat,60000);
   function merge(){
     CH.chats=CH.dmL.concat(CH.grL);
+    if(CH.nl)CH.chats.forEach(function(c){var t=tm(c.lt);if(CH.nl[c.id]!==undefined&&t>CH.nl[c.id]&&c.lu!==CH.uid&&c.st==='ok')ping(c.g?c.n:name(other(c)),c.lm||'');if(CH.nl[c.id]===undefined||t>CH.nl[c.id])CH.nl[c.id]=t});
+    else{CH.nl={};CH.chats.forEach(function(c){CH.nl[c.id]=tm(c.lt)})}
     CH.dmL.forEach(function(c){if(c.st==='ok'&&c.lu&&c.lu!==CH.uid&&tm(c.lt)>tm((c.dv||{})[CH.uid])&&CH.dvS[c.id]!==tm(c.lt)){CH.dvS[c.id]=tm(c.lt);var x={};x['dv.'+CH.uid]=fv().serverTimestamp();cref(c).update(x).catch(function(){})}});
     CH.byId={};CH.chats.forEach(function(c){CH.byId[c.id]=c});
     CH.chats.sort(function(a,b){return tm(b.lt)-tm(a.lt)});
@@ -3412,8 +3414,10 @@ function listen(){
   var rd=function(s,g){return s.docs.map(function(d){var o=d.data({serverTimestamps:'estimate'});o.id=d.id;if(g)o.g=true;return o})};
   var u1=FB.db.collection('chats').where('m','array-contains',CH.uid).onSnapshot(function(s){CH.dmL=rd(s);merge()},function(e){CH.err=errT(e);if(live())paint()});
   var u2=FB.db.collection('groups').where('m','array-contains',CH.uid).onSnapshot(function(s){CH.gerr=null;CH.grL=rd(s,true);merge()},function(e){CH.gerr=errT(e);merge()});
-  var u3=FB.db.collection('gInv').where('t','==',CH.uid).onSnapshot(function(s){CH.inv=rd(s);merge()},function(){});
-  CH.uC=function(){u1();u2();u3()};
+  CH.niS={};CH.ntS={};CH.niR=0;CH.ntR=0;CH.tp=[];CH.nl=null;
+  var u3=FB.db.collection('gInv').where('t','==',CH.uid).onSnapshot(function(s){var o=rd(s);if(CH.niR)o.forEach(function(i){if(!CH.niS[i.id])ping(M('Convite para grupo','Group invite'),i.n)});CH.niS={};o.forEach(function(i){CH.niS[i.id]=1});CH.niR=1;CH.inv=o;merge()},function(){});
+  var u4=FB.db.collection('trades').where('b','==',CH.uid).where('st','==','open').onSnapshot(function(s){var o=rd(s);if(CH.ntR)o.forEach(function(t){if(!CH.ntS[t.id])ping(M('Proposta de troca','Trade proposal'),name(t.a))});CH.ntS={};o.forEach(function(t){CH.ntS[t.id]=1});CH.ntR=1;CH.tp=o;Promise.all(o.map(function(t){return getProf(t.a)})).then(function(){if(live())bellUp()})},function(){});
+  CH.uC=function(){u1();u2();u3();u4()};
 }
 function live(){return window.ST&&ST.tab==='chat'&&CH.box&&document.body.contains(CH.box)}
 function unread(c){if(hid(c)&&tm(c.lt)<=hid(c))return false;if(c.st==='req')return c.by!==CH.uid;return !!c.lu&&c.lu!==CH.uid&&tm(c.lt)>tm((c.rd||{})[CH.uid])}
@@ -3436,7 +3440,7 @@ function paint(){
   if(CH.err){b.innerHTML='<div class="chw"><div class="chcard"><p>'+esc(CH.err)+'</p><p style="opacity:.7;font-size:.85rem">'+M('Se acabaste de atualizar a app, o administrador tem de publicar as regras novas do Firestore (firestore.rules).','If the app was just updated, the admin must publish the new Firestore rules (firestore.rules).')+'</p></div></div>';return}
   if(wide()){
     ensureSplit();
-    if(CH.view==='new')paintNew();else if(CH.view==='blocked')paintBlocked();else if(CH.view==='admin')paintAdmin();else paintInbox();
+    if(CH.view==='new')paintNew();else if(CH.view==='blocked')paintBlocked();else if(CH.view==='admin')paintAdmin();else if(CH.view==='notif')paintNotif();else paintInbox();
     if(CH.cur&&CH.byId[CH.cur.id])openChat(CH.cur.id,true);else{CH.cur=null;paintPlaceholder()}
     return}
   unsplit();
@@ -3444,6 +3448,7 @@ function paint(){
   if(CH.view==='new')return paintNew();
   if(CH.view==='blocked')return paintBlocked();
   if(CH.view==='admin')return paintAdmin();
+  if(CH.view==='notif')return paintNotif();
   paintInbox();
 }
 function row(c){
@@ -3461,7 +3466,7 @@ function paintInbox(){
   var vis=CH.chats.filter(function(c){return !hid(c)||tm(c.lt)>hid(c)});
   var req=vis.filter(function(c){return c.st==='req'&&c.by!==CH.uid&&keep(c)}),
       ok=vis.filter(function(c){return !(c.st==='req'&&c.by!==CH.uid)&&keep(c)});
-  var h='<div class="chw"><div class="chh"><b>'+esc(CH.me)+'</b><span class="chb"><button id="chnew" title="'+M('Nova conversa','New chat')+'">✏️</button><button id="chmore" title="'+M('Mais','More')+'">⋯</button></span></div>';
+  var h='<div class="chw"><div class="chh"><b>'+esc(CH.me)+'</b><span class="chb"><button id="chbell" title="'+M('Notificações','Notifications')+'">🔔<span id="chbn" class="chbd" style="margin-left:2px"></span></button><button id="chnew" title="'+M('Nova conversa','New chat')+'">✏️</button><button id="chmore" title="'+M('Mais','More')+'">⋯</button></span></div>';
   h+='<input class="chs" id="chq" placeholder="'+M('Pesquisar ou começar nova conversa','Search or start a new chat')+'" value="'+esc(CH.q)+'">';
   h+='<div class="chchips">'+[['all',M('Tudo','All')],['un',M('Não lidas','Unread')+(CH.chats.filter(unread).length?' '+CH.chats.filter(unread).length:'')],['fav',M('Favoritas','Favorites')],['gr',M('Grupos','Groups')]].map(function(x){return '<button data-f="'+x[0]+'" class="'+((CH.f||'all')===x[0]?'on':'')+'">'+esc(x[1])+'</button>'}).join('')+'</div>';
   if(req.length)h+='<div class="chsec">'+M('Pedidos de mensagem','Message requests')+' <span class="chbd">'+req.length+'</span></div>'+req.map(row).join('');
@@ -3471,6 +3476,7 @@ function paintInbox(){
   h+=ok.length?ok.map(row).join(''):'<div class="chcard"><p>'+M('Ainda não tens conversas. Carrega em ✏️ para falar com alguém da Troca ou criar um grupo.','No chats yet. Tap ✏️ to talk to someone from Trade or create a group.')+'</p></div>';
   h+='</div>';b.innerHTML=h;
   var qi=b.querySelector('#chq');qi.oninput=function(){CH.q=qi.value;var p=qi.selectionStart;paintInbox();var n=CH.box.querySelector('#chq');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
+  b.querySelector('#chbell').onclick=function(){CH.view='notif';paintNotif()};bellUp();
   b.querySelector('#chnew').onclick=function(){sheet([{t:M('Nova conversa','New chat'),cls:'',f:function(){CH.view='new';paintNew()}},{t:M('Novo grupo de troca','New trade group'),cls:'',f:function(){groupForm(null)}},{t:M('Entrar num grupo (link ou código)','Join a group (link or code)'),cls:'alt',f:function(){var t=prompt(M('Cola aqui o link de convite do grupo:','Paste the group invite link here:'));if(t)joinLink(t)}}])};
   b.querySelectorAll('[data-ia]').forEach(function(x){x.onclick=function(){acceptInv(x.getAttribute('data-ia'))}});
   b.querySelectorAll('[data-id]').forEach(function(x){x.onclick=function(){FB.db.collection('gInv').doc(x.getAttribute('data-id')).delete().catch(function(e){say(errT(e))})}});
@@ -3793,6 +3799,49 @@ function paintAdmin(){
 }
 /* ---------- grupos, trocas e cartões ---------- */
 
+function nset(k){return ls('nt-'+k)!=='0'}
+function notifs(){
+  var a=[];
+  CH.chats.forEach(function(c){
+    if(c.st==='req'&&c.by!==CH.uid){if(nset('rq'))a.push({i:'🙋',t:name(c.by)+M(' quer falar contigo',' wants to chat'),id:c.id,ts:tm(c.lt)})}
+    else if(unread(c)&&nset('ms'))a.push({i:c.g?'👥':'💬',t:(c.g?c.n+' · ':name(other(c))+': ')+(c.lm||''),id:c.id,ts:tm(c.lt)})});
+  if(nset('iv'))CH.inv.forEach(function(i){a.push({i:'📨',t:M('Convite para o grupo ','Invite to group ')+i.n+M(' (de ',' (from ')+name(i.by)+')',inv:1,ts:tm(i.ts)})});
+  if(nset('tp'))(CH.tp||[]).forEach(function(t){a.push({i:'🔁',t:name(t.a)+M(' propôs-te uma troca',' proposed a trade'),id:t.c,ts:tm(t.ts)})});
+  return a.sort(function(x,y){return y.ts-x.ts})
+}
+function bellUp(){var e=document.getElementById('chbn');if(!e)return;var n=notifs().length;e.textContent=n||'';e.style.display=n?'':'none'}
+function ping(t,b){try{if(document.hidden&&window.Notification&&Notification.permission==='granted'&&ls('nt-web')==='1')new Notification(t,{body:String(b||'').slice(0,120),tag:'elementais-chat'})}catch(e){}}
+function paintNotif(){
+  var b=IB();if(!b)return;var l=notifs();
+  b.innerHTML='<div class="chw"><div class="chh" style="justify-content:flex-start;gap:12px"><button class="chbk" id="nbk">←</button><b>'+M('Notificações','Notifications')+'</b></div>'+
+   (l.length?l.map(function(n,i){return '<button class="chr" data-n="'+i+'"><span class="chav" style="background:#2b2658">'+n.i+'</span><span class="cht"><b>'+esc(n.t)+'</b><small>'+(n.ts?ago(n.ts):'')+'</small></span></button>'}).join(''):'<div class="chcard"><p style="opacity:.8">'+M('Sem novidades. 🎉','Nothing new. 🎉')+'</p></div>')+
+   '<div class="chsec">'+M('Definições de avisos','Notification settings')+'</div>'+
+   [['ms',M('Novas mensagens','New messages')],['rq',M('Pedidos de conversa e de troca','Chat and trade requests')],['iv',M('Convites para grupos','Group invites')],['tp',M('Novas propostas de troca','New trade proposals')]].map(function(x){return '<label class="chr" style="cursor:pointer"><span class="cht"><b>'+x[1]+'</b></span><input type="checkbox" data-k="'+x[0]+'"'+(nset(x[0])?' checked':'')+' style="width:20px;height:20px"></label>'}).join('')+
+   '<label class="chr" style="cursor:pointer"><span class="cht"><b>'+M('Avisos do navegador (quando a página está em segundo plano)','Browser alerts (when the page is in the background)')+'</b></span><input type="checkbox" id="nweb"'+(ls('nt-web')==='1'&&window.Notification&&Notification.permission==='granted'?' checked':'')+' style="width:20px;height:20px"></label>'+
+   '<p style="font-size:.78rem;opacity:.65;margin:6px 4px">'+M('Os avisos funcionam enquanto a página estiver aberta. Para receber com a página fechada seria preciso o plano pago do Firebase.','Alerts work while the page is open. Alerts with the page closed would need the paid Firebase plan.')+'</p></div>';
+  b.querySelector('#nbk').onclick=function(){CH.view='inbox';paintInbox()};
+  b.querySelectorAll('[data-n]').forEach(function(x){x.onclick=function(){var n=l[+x.getAttribute('data-n')];CH.view='inbox';if(n.id){paintInbox();openChat(n.id)}else paintInbox()}});
+  b.querySelectorAll('[data-k]').forEach(function(x){x.onchange=function(){ls('nt-'+x.getAttribute('data-k'),x.checked?'1':'0');bellUp()}});
+  b.querySelector('#nweb').onchange=function(){var x=this;
+    if(!x.checked){ls('nt-web','0');return}
+    if(!window.Notification){x.checked=false;return say(M('Este navegador não suporta avisos.','This browser does not support alerts.'))}
+    Notification.requestPermission().then(function(p){if(p==='granted'){ls('nt-web','1');say(M('Avisos ativados.','Alerts enabled.'))}else{x.checked=false;ls('nt-web','0');say(M('O navegador não deu permissão.','The browser did not allow it.'))}})};
+}
+(function(){
+  var st=document.createElement('style');st.textContent='#bnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;height:58px;background:linear-gradient(180deg,rgba(26,12,78,.96),rgba(10,5,36,.98));border-top:1px solid rgba(140,110,255,.5);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));box-sizing:content-box;justify-content:space-around;backdrop-filter:blur(8px)}#bnav button{flex:1;border:0;background:none;color:#cfc8ff;font:700 .68rem system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;border-radius:12px;position:relative}#bnav button b{font-size:1.25rem;line-height:1}#bnav button.on{color:#5cff9d;background:rgba(92,255,157,.12)}#bnav .nb{position:absolute;top:2px;right:22%;background:#ff3d71;color:#fff;border-radius:9px;padding:0 5px;font-size:.62rem}@media(max-width:699px){#bnav{display:flex}body{padding-bottom:70px}}';
+  document.head.appendChild(st);
+  var n=document.createElement('nav');n.id='bnav';
+  var items=[['todos','🏠',M('Início','Home')],['livro','📖',M('Elementais','Elementals')],['mercado','🔁',M('Trocas','Trades')],['chat','💬',M('Mensagens','Messages')],['perfil','👤',M('Perfil','Profile')]];
+  n.innerHTML=items.map(function(x){return '<button type="button" data-b="'+x[0]+'"><b>'+x[1]+'</b>'+x[2]+(x[0]==='chat'?'<span class="nb" id="bnb" style="display:none"></span>':'')+'</button>'}).join('');
+  document.body.appendChild(n);
+  n.onclick=function(e){var b=e.target.closest('[data-b]');if(!b)return;var k=b.getAttribute('data-b');
+    if(k==='perfil'){var c=document.getElementById('cloudbtn');if(c)c.click();return}
+    var t=document.querySelector('.tab[data-t="'+k+'"]');if(t)t.click()};
+  window.bnavUp=function(){var t=window.ST&&ST.tab;[].forEach.call(n.querySelectorAll('[data-b]'),function(b){b.classList.toggle('on',b.getAttribute('data-b')===t)});var e=document.getElementById('bnb'),c=(CH.chats?CH.chats.filter(unread).length:0);if(e){e.textContent=c||'';e.style.display=c?'':'none'}}
+  var _r2=window.renderTabs;if(typeof _r2==='function')window.renderTabs=function(){var r=_r2.apply(this,arguments);bnavUp();return r};
+  setInterval(bnavUp,2500);bnavUp();
+})();
+
 function myId(){return 'EL-'+String(CH.uid).slice(0,8).toUpperCase()}
 function ownCodes(){var l=[];LISTS().forEach(function(x){OWN(x[0]).forEach(function(i){l.push(x[0]+i)})});return l.slice(0,500)}
 function saveSet(p){
@@ -3845,7 +3894,8 @@ function profileView(u){
 }
 
 function wide(){return window.innerWidth>=900}
-function fit(){var b=CH.box;if(!b||!document.documentElement.classList.contains('chtab'))return;window.scrollTo(0,0);var t=b.getBoundingClientRect().top;b.style.height=Math.max(320,window.innerHeight-t-8)+'px';b.style.overflowY='auto'}
+setInterval(function(){if(document.documentElement.classList.contains('chtab')&&!document.hidden)fit()},1200);
+function fit(){var b=CH.box;if(!b||!document.documentElement.classList.contains('chtab'))return;window.scrollTo(0,0);var t=b.getBoundingClientRect().top;var nb=document.getElementById('bnav'),nh=nb&&getComputedStyle(nb).display!=='none'?nb.offsetHeight:0;b.style.height=Math.max(320,window.innerHeight-t-8-nh)+'px';b.style.overflowY='auto'}
 function IB(){return wide()&&CH.ib&&document.body.contains(CH.ib)?CH.ib:CH.box}
 function CB(){return wide()&&CH.cb&&document.body.contains(CH.cb)?CH.cb:CH.box}
 function ensureSplit(){var b=CH.box;if(!b.querySelector(':scope>.chsplit'))b.innerHTML='<div class="chsplit"><div id="chl"></div><div id="chr"></div></div>';CH.ib=b.querySelector('#chl');CH.cb=b.querySelector('#chr')}

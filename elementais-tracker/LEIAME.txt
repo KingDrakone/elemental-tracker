@@ -1014,3 +1014,9 @@ NOVIDADES DA v1.63.0
 - LOGIN COM A EPIC GAMES (botão "Epic Games" no Perfil). Precisa de configuração: ver doacoes/EPIC-LEIA-ME.txt
   (app no Epic Developer Portal + Client ID no wrangler.toml + segredo no Worker + publicar firestore.rules).
 - A conta Epic é separada da conta Google.
+
+
+NOVIDADES DA v1.64.0
+- NOTIFICAÇÕES no chat (🔔): novas mensagens, pedidos de conversa, convites para grupos e propostas de troca, com definições para ligar/desligar cada tipo.
+- Avisos do navegador quando a página está aberta em segundo plano (ativa na janela das notificações).
+- BARRA DE NAVEGAÇÃO em baixo (telemóvel): Início, Elementais, Trocas, Mensagens, Perfil.
