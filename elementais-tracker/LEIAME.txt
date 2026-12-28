@@ -1001,3 +1001,10 @@ NOVIDADES DA v1.61.1
 
 NOVIDADES DA v1.61.2
 - Aba Chat ocupa o ecrã todo e a página já não rola (só as mensagens e a lista rolam por dentro).
+
+
+NOVIDADES DA v1.62.0
+- PERFIS DOS JOGADORES: toca no nome/foto na conversa (ou "Ver perfil" nos membros de um grupo). Mostra ID exclusivo (EL-xxxxxxxx), estado personalizado, quantidade de elementais, coleção, histórico de trocas contigo e botões de conversa/troca.
+- O MEU PERFIL E PRIVACIDADE (menu ⋯ do chat): estado, quem me pode escrever (qualquer jogador / ninguém novo), quem me pode convidar para grupos, quem vê o meu perfil e coleção (todos / só quem conversa comigo / ninguém) e mostrar quando estou online.
+- Link de convite de grupo mais fiável (fica guardado até entrares).
+- IMPORTANTE: publica o firestore.rules novo no Firebase.

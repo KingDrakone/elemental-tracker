@@ -3373,7 +3373,8 @@ function boot(){
   return rdy().then(function(){
     var u=who();if(!u){CH.uid=null;return}
     CH.uid=u.uid;CH.admin=u.email===ADM&&u.emailVerified===true;
-    return Promise.all([FB.db.collection('prof').doc(u.uid).get().catch(function(){return null}),FB.db.collection('blockLists').doc(u.uid).get().catch(function(){return null})]).then(function(r){
+    return Promise.all([FB.db.collection('prof').doc(u.uid).get().catch(function(){return null}),FB.db.collection('blockLists').doc(u.uid).get().catch(function(){return null}),FB.db.collection('chatSettings').doc(u.uid).get().catch(function(){return null})]).then(function(r){
+      CH.set=(r[2]&&r[2].exists&&r[2].data())||{};
       CH.me=r[0]&&r[0].exists&&r[0].data().n||null;
       CH.blocks=(r[1]&&r[1].exists&&r[1].data().l)||{};
       if(CH.me){CH.prof[u.uid]={n:CH.me};listen()}
@@ -3465,7 +3466,7 @@ function paintInbox(){
   if(wide()&&!CH.cur)paintPlaceholder();
 }
 function moreMenu(){
-  var o=[{t:M('Pessoas bloqueadas','Blocked people'),f:function(){CH.view='blocked';paintBlocked()}}];
+  var o=[{t:M('O meu perfil e privacidade','My profile and privacy'),cls:'',f:function(){myProfile()}},{t:M('Pessoas bloqueadas','Blocked people'),f:function(){CH.view='blocked';paintBlocked()}}];
   o.push({t:(ls('ch-hide')==='1'?M('Mostrar quando estou online: NÃO','Show when I am online: NO'):M('Mostrar quando estou online: SIM','Show when I am online: YES')),cls:'alt',f:function(){ls('ch-hide',ls('ch-hide')==='1'?'0':'1');beat(true);say(ls('ch-hide')==='1'?M('Ninguém vê quando estás online.','Nobody sees when you are online.'):M('Os teus contactos veem quando estás online.','Your contacts see when you are online.'))}});
   if(CH.admin)o.push({t:M('Denúncias do chat (admin)','Chat reports (admin)'),f:function(){CH.view='admin';paintAdmin()}});
   sheet(o);
@@ -3543,7 +3544,9 @@ function paintChatHead(){
     paintBar();return}
   h.innerHTML='<button class="chbk" id="chback">←</button>'+av(u,'s')+'<span class="nm">'+esc(name(u))+'<small id="chst" style="display:block;font-size:.7rem;font-weight:500;opacity:.85"></small></span><button class="chbk" id="chdots">⋮</button>';paintPres();
   h.querySelector('#chback').onclick=function(){closeMsgs();CH.view='inbox';CH.cur=null;paintInbox()};
+  var hn=h.querySelector('.nm'),ha=h.querySelector('.chav');[hn,ha].forEach(function(e){if(e){e.style.cursor='pointer';e.onclick=function(){profileView(u)}}});
   h.querySelector('#chdots').onclick=function(){sheet([
+    {t:M('Ver perfil','View profile'),cls:'alt',f:function(){profileView(u)}},
     {t:favT(c.id),cls:'alt',f:function(){toggleFav(c.id)}},
     {t:M('Mensagens favoritas','Starred messages'),cls:'alt',f:function(){starred()}},{t:M('Denunciar','Report'),f:function(){report(u)}},
     {t:M('Bloquear','Block'),cls:'red',f:function(){blockUser(u)}},
@@ -3776,6 +3779,57 @@ function paintAdmin(){
 }
 /* ---------- grupos, trocas e cartões ---------- */
 
+function myId(){return 'EL-'+String(CH.uid).slice(0,8).toUpperCase()}
+function ownCodes(){var l=[];LISTS().forEach(function(x){OWN(x[0]).forEach(function(i){l.push(x[0]+i)})});return l.slice(0,500)}
+function saveSet(p){
+  var o=Object.assign({st:'',dm:'all',gr:'all',pv:'all'},CH.set||{},p||{});
+  var d={id:myId(),st:String(o.st||'').slice(0,60),dm:o.dm,gr:o.gr,pv:o.pv,col:ownCodes(),ts:fv().serverTimestamp()};
+  return FB.db.collection('chatSettings').doc(CH.uid).set(d).then(function(){CH.set={st:d.st,dm:d.dm,gr:d.gr,pv:d.pv,id:d.id,col:d.col}})
+}
+function sel(id,v,opts){return '<select class="chin" id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>'}
+function myProfile(){
+  var S=CH.set||{},d=document.createElement('div');d.className='xfer';
+  var cnt=LISTS().map(function(l){return esc(l[1])+' '+OWN(l[0]).length}).join(' · ');
+  d.innerHTML='<div class="xbox" style="max-height:90vh;overflow:auto"><div style="display:flex;align-items:center;gap:10px">'+av(CH.uid)+'<div style="flex:1"><b style="font-size:1.1rem">'+esc(CH.me)+'</b><small style="display:block;opacity:.8">ID: <b>'+myId()+'</b></small></div><button class="chbk" id="mx">✖</button></div>'+
+   '<small style="opacity:.75">'+M('Os teus elementais: ','Your elementals: ')+cnt+'</small>'+
+   '<label><small>'+M('Estado personalizado','Custom status')+'</small><input class="chin" id="mst" maxlength="60" style="width:100%;box-sizing:border-box" value="'+esc(S.st||'')+'" placeholder="'+M('Ex.: A trocar Override 🔥','E.g. Trading Override 🔥')+'"></label>'+
+   '<label><small>'+M('Quem me pode enviar mensagens','Who can message me')+'</small>'+sel('mdm',S.dm||'all',[['all',M('Qualquer jogador (com pedido)','Any player (by request)')],['none',M('Ninguém novo','Nobody new')]])+'</label>'+
+   '<label><small>'+M('Quem me pode convidar para grupos','Who can invite me to groups')+'</small>'+sel('mgr',S.gr||'all',[['all',M('Qualquer administrador de grupo','Any group admin')],['none',M('Ninguém','Nobody')]])+'</label>'+
+   '<label><small>'+M('Quem vê o meu perfil e coleção','Who sees my profile and collection')+'</small>'+sel('mpv',S.pv||'all',[['all',M('Todos','Everyone')],['chats',M('Só quem conversa comigo','Only people I chat with')],['none',M('Ninguém','Nobody')]])+'</label>'+
+   '<label><small>'+M('Mostrar quando estou online','Show when I am online')+'</small>'+sel('mon',ls('ch-hide')==='1'?'0':'1',[['1',M('Sim','Yes')],['0',M('Não','No')]])+'</label>'+
+   '<p style="margin:0;font-size:.78rem;opacity:.7">'+M('A tua coleção no perfil é atualizada de cada vez que guardas.','Your profile collection is refreshed each time you save.')+'</p>'+
+   '<div style="display:flex;gap:8px"><button class="chbtn" id="msv">'+M('Guardar','Save')+'</button><button class="chbtn alt" id="mvw">'+M('Ver como os outros veem','Preview')+'</button></div></div>';
+  document.body.appendChild(d);d.onclick=function(e){if(e.target===d||e.target.id==='mx')d.remove()};
+  d.querySelector('#msv').onclick=function(){
+    ls('ch-hide',d.querySelector('#mon').value==='1'?'0':'1');
+    saveSet({st:d.querySelector('#mst').value.trim(),dm:d.querySelector('#mdm').value,gr:d.querySelector('#mgr').value,pv:d.querySelector('#mpv').value}).then(function(){beat(true);d.remove();say(M('Perfil e privacidade guardados.','Profile and privacy saved.'))}).catch(function(e){say(errT(e))});
+  };
+  d.querySelector('#mvw').onclick=function(){d.remove();profileView(CH.uid)};
+}
+function profileView(u){
+  var db=FB.db,me=u===CH.uid;
+  Promise.all([getProf(u),db.collection('chatSettings').doc(u).get().then(function(x){return x.exists?x.data():{}}).catch(function(){return null}),
+    me?Promise.resolve([]):Promise.all([db.collection('trades').where('a','==',CH.uid).where('b','==',u).get(),db.collection('trades').where('a','==',u).where('b','==',CH.uid).get()]).then(function(r){return r[0].docs.concat(r[1].docs).map(function(x){return x.data()})}).catch(function(){return []})
+  ]).then(function(r){
+    var S=r[1],T=r[2],priv=S===null,d=document.createElement('div');d.className='xfer';
+    var col=(S&&S.col)||(me?ownCodes():[]);
+    var cnt={};col.forEach(function(c){cnt[c.charAt(0)]=(cnt[c.charAt(0)]||0)+1});
+    var c1=CH.byId[cid(CH.uid,u)],ok=c1&&c1.st==='ok';
+    T.sort(function(a,b){return tm(b.ts)-tm(a.ts)});
+    var done=T.filter(function(t){return t.st==='accepted'}).length;
+    d.innerHTML='<div class="xbox" style="max-height:90vh;overflow:auto"><div style="display:flex;align-items:center;gap:12px">'+av(u)+'<div style="flex:1;min-width:0"><b style="font-size:1.1rem">'+esc(name(u))+'</b><small style="display:block;opacity:.8">ID: <b>'+esc((S&&S.id)||('EL-'+String(u).slice(0,8).toUpperCase()))+'</b></small></div><button class="chbk" id="px">✖</button></div>'+
+     (priv?'<div class="chnote">🔒 '+M('Este perfil é privado.','This profile is private.')+'</div>':
+      (S.st?'<div class="chnote">💬 '+esc(S.st)+'</div>':'')+
+      '<div class="chcs">'+LISTS().map(function(l){return '<span>'+esc(l[1])+' <b>'+(cnt[l[0]]||0)+'</b></span>'}).join('')+'</div>'+
+      (col.length?'<b style="font-size:.85rem">'+M('Coleção','Collection')+' ('+col.length+')</b><div class="chth" style="max-height:180px;overflow:auto">'+col.map(function(c){var s2=elSrc(c);return s2?'<img loading="lazy" alt="" title="'+esc(elName(c))+'" src="'+s2+'">':''}).join('')+'</div>':'<small style="opacity:.7">'+M('Sem coleção partilhada.','No shared collection.')+'</small>'))+
+     (me?'':'<b style="font-size:.85rem">'+M('Histórico de trocas contigo','Trade history with you')+' ('+done+' '+M('concluídas','completed')+')</b>'+(T.length?T.slice(0,8).map(function(t){return '<div class="chnote" style="margin:2px 0;padding:6px 10px"><small>'+new Date(tm(t.ts)).toLocaleDateString()+' · '+(t.st==='accepted'?'✅':t.st==='declined'?'❌':t.st==='cancelled'?'🚫':'⏳')+' '+esc(name(t.a))+' → '+esc(name(t.b))+'</small><div class="chth">'+thumbs(t.o)+' ⇄ '+thumbs(t.w)+'</div></div>'}).join(''):'<small style="opacity:.7">'+M('Ainda sem trocas.','No trades yet.')+'</small>'))+
+     '<div style="display:flex;gap:8px;flex-wrap:wrap">'+(me?'<button class="chbtn" id="pe">'+M('Editar perfil','Edit profile')+'</button>':(ok?'<button class="chbtn" id="pc">💬 '+M('Abrir conversa','Open chat')+'</button><button class="chbtn alt" id="pt">🔁 '+M('Propor troca','Propose trade')+'</button>':'<button class="chbtn" id="pc">💬 '+M('Iniciar conversa','Start chat')+'</button>'))+'</div></div>';
+    document.body.appendChild(d);d.onclick=function(e){if(e.target===d||e.target.id==='px')d.remove()};
+    var g=function(i,f){var b=d.querySelector(i);if(b)b.onclick=function(){d.remove();f()}};
+    g('#pe',myProfile);g('#pc',function(){if(ok)openChat(c1.id);else reqTrade(u,null)});g('#pt',function(){reqTrade(u,null)});
+  });
+}
+
 function wide(){return window.innerWidth>=900}
 function fit(){var b=CH.box;if(!b||!document.documentElement.classList.contains('chtab'))return;window.scrollTo(0,0);var t=b.getBoundingClientRect().top;b.style.height=Math.max(320,window.innerHeight-t-8)+'px';b.style.overflowY='auto'}
 function IB(){return wide()&&CH.ib&&document.body.contains(CH.ib)?CH.ib:CH.box}
@@ -3982,6 +4036,7 @@ function groupInfo(c){
 }
 function memberActs(c,u,d){
   if(u===CH.uid)return;var o=[],reopen=function(){d.remove();setTimeout(function(){var n=CH.byId[c.id];if(n&&CH.cur&&CH.cur.id===n.id)groupInfo(n)},900)};
+  o.push({t:M('Ver perfil','View profile'),cls:'alt',f:function(){profileView(u)}});
   o.push({t:M('Mandar mensagem','Send message'),cls:'alt',f:function(){d.remove();reqTrade(u,null)}});
   if(c.ow===CH.uid&&u!==c.ow){
     if(role(c,u)!=='a')o.push({t:M('Tornar admin','Make admin'),cls:'alt',f:function(){var x={};x['ad.'+u]='a';cref(c).update(x).then(reopen).catch(function(e){say(errT(e))})}});
@@ -4002,7 +4057,7 @@ function inviteByName(c){
     b.set(db.collection('gInv').doc(c.id+'_'+u),{g:c.id,t:u,by:CH.uid,n:c.n,ts:ts});
     b.set(db.collection('limits').doc(CH.uid),{q:ts},{merge:true});
     return b.commit().then(function(){say(M('Convite enviado.','Invitation sent.'))});
-  }).catch(function(e){say(e&&e.code?errT(e):e.message)});
+  }).catch(function(e){say(e&&e.code==='permission-denied'?M('Não foi possível convidar: a pessoa não aceita convites para grupos, ou já foi convidada.','Could not invite: the person does not accept group invites, or was already invited.'):(e&&e.code?errT(e):e.message))});
 }
 function leaveGroup(c){
   if(c.ow===CH.uid)return say(M('O dono não pode sair: apaga o grupo.','The owner cannot leave: delete the group.'));
@@ -4025,10 +4080,10 @@ function joinLink(txt){
   b.update(db.collection('groups').doc(m[1]),{m:fv().arrayUnion(CH.uid)});
   b.commit().then(function(){say(M('Entraste no grupo!','You joined the group!'))}).catch(function(e){say(e&&e.code==='permission-denied'?M('Link inválido, expirado ou o grupo está cheio.','Invalid or expired link, or the group is full.'):errT(e))});
 }
-setTimeout(function(){var h=location.hash;if(!/^#chat\/join\//.test(h))return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  var tries=0;(function go(){rdy().then(function(){if(!who()){if(tries++<12)return setTimeout(go,500);return say(M('Entra com a conta Google (aba Níveis) e abre o link outra vez.','Sign in with Google (Levels tab) and open the link again.'))}
+setTimeout(function(){var h=location.hash;if(/^#chat\/join\//.test(h))ls('ch-join',h);h=ls('ch-join');if(!h)return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  var tries=0;(function go(){rdy().then(function(){if(!who()){if(tries++<12)return setTimeout(go,500);ls('ch-join','');return say(M('Entra com a conta Google (aba Níveis) e abre o link outra vez.','Sign in with Google (Levels tab) and open the link again.'))}
     if(window.ST){ST.tab='chat';if(window.renderTabs)renderTabs();render()}
-    return boot().then(function(){setTimeout(function(){joinLink(h)},800)})})})()},1800);
+    return boot().then(function(){setTimeout(function(){ls('ch-join','');joinLink(h)},800)})})})()},1800);
 
 /* o contador de mensagens novas aparece no separador mesmo sem abrir o chat (depois da primeira vez) */
 setTimeout(function(){if(ls('ch-on')==='1')boot().catch(function(){})},4000);

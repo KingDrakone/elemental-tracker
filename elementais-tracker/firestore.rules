@@ -211,6 +211,9 @@ service cloud.firestore {
       return exists(p) && (y in get(p).data.l);
     }
     function blkPair(a, b) { return blk(a, b) || blk(b, a); }
+    // privacidade: chatSettings/{uid}. dm = quem me pode escrever, gr = quem me pode convidar para grupos (all | none)
+    function csOf(u) { return /databases/$(db)/documents/chatSettings/$(u); }
+    function allows(u, f) { return !exists(csOf(u)) || get(csOf(u)).data.get(f, 'all') == 'all'; }
     function cidOf(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
     function hasProf(u) { return exists(/databases/$(db)/documents/prof/$(u)); }
 
@@ -244,6 +247,7 @@ service cloud.firestore {
         && D().x is string && D().x.size() <= 200 && D().lm == '' && D().lu == uid() && D().rd == {}
         && D().lt == request.time && D().ts0 == request.time
         && hasProf(D().m[0]) && hasProf(D().m[1])
+        && allows(D().m[0] == uid() ? D().m[1] : D().m[0], 'dm')
         && !blkPair(D().m[0], D().m[1])
         && lim('q', 20);
       allow update: if gsign() && !banned() && uid() in resource.data.m && (
@@ -414,7 +418,7 @@ service cloud.firestore {
       allow create: if gsign() && !banned() && D().keys().hasOnly(['g', 't', 'by', 'n', 'ts'])
         && D().g is string && D().t is string && i == D().g + '_' + D().t && D().by == uid() && D().t != uid()
         && gadm(get(gpath(D().g)).data) && !(D().t in get(gpath(D().g)).data.m) && get(gpath(D().g)).data.m.size() < 100
-        && D().n == get(gpath(D().g)).data.n && hasProf(D().t) && !blkPair(uid(), D().t)
+        && D().n == get(gpath(D().g)).data.n && hasProf(D().t) && !blkPair(uid(), D().t) && allows(D().t, 'gr')
         && D().ts == request.time && lim('q', 20);
       allow delete: if gsign() && (uid() == resource.data.t || uid() == resource.data.by);
       allow update: if false;
@@ -432,6 +436,21 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st'])
         && ((uid() == resource.data.b && D().st in ['accepted', 'declined'])
             || (uid() == resource.data.a && D().st == 'cancelled'));
+      allow delete: if false;
+    }
+
+    // perfil publico do chat: ID, estado, privacidade e colecao. pv = quem o ve: all | chats (so quem conversa comigo) | none
+    match /chatSettings/{u} {
+      allow read: if gsign() && (uid() == u || resource.data.get('pv', 'all') == 'all'
+        || (resource.data.get('pv', 'all') == 'chats' && exists(cpath(cidOf(uid(), u))) && get(cpath(cidOf(uid(), u))).data.st == 'ok'));
+      allow create, update: if gsign() && !banned() && uid() == u
+        && D().keys().hasOnly(['id', 'st', 'dm', 'gr', 'pv', 'col', 'ts']) && D().keys().hasAll(['id', 'st', 'dm', 'gr', 'pv', 'col', 'ts'])
+        && D().id == 'EL-' + uid()[0:8].upper()
+        && D().st is string && D().st.size() <= 60
+        && D().dm in ['all', 'none'] && D().gr in ['all', 'none'] && D().pv in ['all', 'chats', 'none']
+        && D().col is list && D().col.size() <= 500
+        && (D().col.size() == 0 || D().col.join(',').matches('([roit][0-9]{1,3})(,[roit][0-9]{1,3})*'))
+        && D().ts == request.time;
       allow delete: if false;
     }
 
