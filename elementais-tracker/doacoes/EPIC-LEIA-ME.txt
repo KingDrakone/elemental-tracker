@@ -1,0 +1,28 @@
+LOGIN COM A EPIC GAMES - PASSO A PASSO
+======================================
+Como funciona: a pessoa carrega em "Epic Games", entra na Epic, e o teu servidor (o mesmo Worker das doações)
+confirma a conta com a Epic e entrega-a ao Firebase. O SEGREDO da Epic fica só no Worker. Nunca o coles em chats.
+
+1) EPIC DEVELOPER PORTAL (https://dev.epicgames.com/portal)
+   - Cria (ou usa) uma Organização e um Produto. Em "Product Settings > Clients" cria um Client do tipo
+     CONFIDENCIAL (tem Client ID + Client Secret). Em "Epic Account Services" ativa a app, com o acesso "basic_profile".
+   - Em "Redirect URLs" mete EXATAMENTE:  https://O-TEU-WORKER.workers.dev/api/epic/callback
+     (o mesmo endereço do Worker das doações + /api/epic/callback)
+   - A Epic pode pedir aprovação da app (nome, política de privacidade). Sem aprovação só tu consegues entrar.
+
+2) WORKER (cloudflare). No ficheiro doacoes/servidor/wrangler.toml põe o teu Client ID em EPIC_CLIENT_ID.
+   Depois, na pasta doacoes/servidor, no cmd:
+       npx wrangler secret put EPIC_CLIENT_SECRET      (cola o Client Secret SÓ aqui)
+       npx wrangler deploy
+   (O FIREBASE_SA já existe se as doações estão a funcionar.)
+   O endereço do Worker tem de estar no painel de doações do administrador ("Endereço do servidor das doações").
+
+3) FIREBASE: publica o firestore.rules novo (Firestore > Regras > Publicar). Passa a aceitar contas Epic como membros.
+
+4) TESTA: na página (GitHub Pages ou app do PC) abre "Perfil" > "Epic Games".
+
+NOTAS
+- Uma conta Epic é uma conta SEPARADA da conta Google (não se juntam sozinhas). Quem já tem dados na conta Google
+  continua a entrar com o Google.
+- Depois de entrar, a pessoa escolhe o nome da Troca como sempre.
+- Se a Epic pedir mudanças no scope/URL, diz-me a mensagem de erro que aparece.

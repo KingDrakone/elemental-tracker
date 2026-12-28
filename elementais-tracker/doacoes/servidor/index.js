@@ -252,6 +252,55 @@ async function publicInfo(env) {
   return { env: env.PAYPAL_ENV === 'live' ? 'live' : 'sandbox', currencies: currencies(env), month: mk, goal, monthTotals: fix(month), allTotals: fix(all), recent };
 }
 
+
+/* ---------- Login com a Epic Games ----------
+   /api/epic/start?r=<endereço da página>  -> manda a pessoa para a Epic
+   /api/epic/callback                      -> troca o código pela conta Epic (com o segredo guardado aqui),
+                                              cria um token do Firebase para essa conta e devolve-o à página. */
+const EPIC_AUTH = 'https://www.epicgames.com/id/authorize';
+const EPIC_TOKEN = 'https://api.epicgames.dev/epic/oauth/v2/token';
+const EPIC_ACC = 'https://api.epicgames.dev/epic/id/v2/accounts';
+function returnOk(env, r) {
+  const list = String(env.EPIC_RETURN || 'https://kingdrakone.github.io/elemental-tracker/,http://127.0.0.1:8765/,http://localhost:8765/').split(',').map((x) => x.trim()).filter(Boolean);
+  return /^https?:\/\//.test(r) && !/[#\s]/.test(r) && list.some((a) => r === a || r === a.replace(/\/$/, '') || r.startsWith(a));
+}
+async function customToken(env, uid, claims) {
+  const sa = JSON.parse(env.FIREBASE_SA), now = Math.floor(Date.now() / 1000);
+  const head = b64uStr(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const body = b64uStr(JSON.stringify({ iss: sa.client_email, sub: sa.client_email, aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit', iat: now, exp: now + 3000, uid, claims: claims || {} }));
+  const pem = sa.private_key.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const key = await crypto.subtle.importKey('pkcs8', Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, enc.encode(head + '.' + body));
+  return head + '.' + body + '.' + b64u(new Uint8Array(sig));
+}
+async function epicStart(env, url) {
+  if (!env.EPIC_CLIENT_ID || !env.EPIC_CLIENT_SECRET) return page('Epic ainda não configurada', 'O administrador ainda não ligou o login da Epic Games.', false);
+  const r = String(url.searchParams.get('r') || '');
+  if (!returnOk(env, r)) return page('Endereço não permitido', 'Este endereço não está autorizado a usar o login da Epic.', false);
+  const nonce = crypto.randomUUID().replace(/-/g, ''), state = nonce + '.' + b64uStr(r);
+  const cb = url.origin + '/api/epic/callback';
+  const loc = EPIC_AUTH + '?client_id=' + encodeURIComponent(env.EPIC_CLIENT_ID) + '&response_type=code&scope=basic_profile&redirect_uri=' + encodeURIComponent(cb) + '&state=' + encodeURIComponent(state);
+  return new Response(null, { status: 302, headers: { location: loc, 'set-cookie': 'epst=' + nonce + '; HttpOnly; Secure; SameSite=Lax; Max-Age=600; Path=/api/epic', 'cache-control': 'no-store' } });
+}
+async function epicCallback(env, req, url) {
+  const state = String(url.searchParams.get('state') || ''), code = String(url.searchParams.get('code') || '');
+  const [nonce, r64] = state.split('.');
+  const ck = /(?:^|;\s*)epst=([a-f0-9]{32})/.exec(req.headers.get('cookie') || '');
+  let r = '';
+  try { r = new TextDecoder().decode(Uint8Array.from(atob((r64 || '').replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))); } catch (e) { r = ''; }
+  if (!code || !ck || ck[1] !== nonce || !returnOk(env, r)) return page('Login não concluído', 'O pedido expirou ou não é válido. Volta ao Elementais e tenta outra vez.', false);
+  const tr = await fetch(EPIC_TOKEN, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: 'Basic ' + btoa(env.EPIC_CLIENT_ID + ':' + env.EPIC_CLIENT_SECRET) }, body: 'grant_type=authorization_code&code=' + encodeURIComponent(code) + '&scope=basic_profile' });
+  if (!tr.ok) { console.log('epic token', tr.status); return page('A Epic recusou o login', 'Não foi possível confirmar a tua conta Epic. Tenta outra vez.', false); }
+  const tj = await tr.json();
+  let id = String(tj.account_id || '');
+  if (!id && tj.id_token) { try { id = JSON.parse(atob(String(tj.id_token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { id = ''; } }
+  if (!/^[a-f0-9]{32}$/i.test(id)) return page('Conta Epic inválida', 'A Epic não devolveu uma conta válida.', false);
+  let name = '';
+  try { const ar = await fetch(EPIC_ACC + '?accountId=' + id, { headers: { authorization: 'Bearer ' + tj.access_token } }); if (ar.ok) { const a = await ar.json(); name = cleanName(a && a[0] && a[0].displayName); } } catch (e) { name = ''; }
+  const token = await customToken(env, 'epic_' + id.toLowerCase(), { epic: true });
+  return new Response(null, { status: 302, headers: { location: r + '#epic=' + token + '&en=' + encodeURIComponent(name), 'set-cookie': 'epst=; Max-Age=0; Path=/api/epic', 'cache-control': 'no-store' } });
+}
+
 const page = (title, msg, ok) => new Response('<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0524;color:#fff;font:16px system-ui,sans-serif}div{max-width:420px;margin:20px;padding:28px;border-radius:18px;background:linear-gradient(160deg,#1b0c52,#2c1478);border:1px solid #ffd34d;text-align:center}h1{margin:0 0 10px;color:#ffd34d;font-size:24px}p{opacity:.9;line-height:1.5}</style></head><body><div><h1>' + (ok ? '💜 ' : '') + esc(title) + '</h1><p>' + esc(msg) + '</p></div></body></html>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
 
 export default {
@@ -269,6 +318,8 @@ export default {
       }
       if (p === '/api/cancel' && req.method === 'GET') return page('Doação cancelada', 'Não foi cobrado nada. Podes fechar esta janela e tentar de novo quando quiseres.', false);
       if (p === '/api/webhook' && req.method === 'POST') return J(await webhook(env, req));
+      if (p === '/api/epic/start' && req.method === 'GET') return epicStart(env, url);
+      if (p === '/api/epic/callback' && req.method === 'GET') return epicCallback(env, req, url);
       if (p === '/' || p === '/api') return J({ app: 'elementais-doacoes', env: env.PAYPAL_ENV === 'live' ? 'live' : 'sandbox' });
       return J({ error: 'nao_encontrado' }, 404);
     } catch (e) {

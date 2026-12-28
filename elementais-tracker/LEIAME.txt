@@ -1008,3 +1008,9 @@ NOVIDADES DA v1.62.0
 - O MEU PERFIL E PRIVACIDADE (menu ⋯ do chat): estado, quem me pode escrever (qualquer jogador / ninguém novo), quem me pode convidar para grupos, quem vê o meu perfil e coleção (todos / só quem conversa comigo / ninguém) e mostrar quando estou online.
 - Link de convite de grupo mais fiável (fica guardado até entrares).
 - IMPORTANTE: publica o firestore.rules novo no Firebase.
+
+
+NOVIDADES DA v1.63.0
+- LOGIN COM A EPIC GAMES (botão "Epic Games" no Perfil). Precisa de configuração: ver doacoes/EPIC-LEIA-ME.txt
+  (app no Epic Developer Portal + Client ID no wrangler.toml + segredo no Worker + publicar firestore.rules).
+- A conta Epic é separada da conta Google.

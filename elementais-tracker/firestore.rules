@@ -6,7 +6,7 @@ service cloud.firestore {
 
     function signed() { return request.auth != null; }
     // quem escreve no Mercado: conta anónima ou conta Google (esta mantém o nome e as publicações em todos os aparelhos)
-    function member() { return signed() && request.auth.token.firebase.sign_in_provider in ['anonymous', 'google.com']; }
+    function member() { return signed() && request.auth.token.firebase.sign_in_provider in ['anonymous', 'google.com', 'custom']; }
     function uid()    { return request.auth.uid; }
     function D()      { return request.resource.data; }
     function admin() {
@@ -204,7 +204,8 @@ service cloud.firestore {
 
     // ================= CHAT (mensagens privadas 1 a 1, so com conta Google) =================
     // chats/{a_b}: a e b sao os dois uids por ordem alfabetica. O pedido (st = 'req') so passa a 'ok' quando o outro aceita.
-    function gsign() { return signed() && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    // google.com = login Google; custom = login com a Epic Games (token criado so pelo nosso servidor depois de a Epic confirmar a conta)
+    function gsign() { return signed() && request.auth.token.firebase.sign_in_provider in ['google.com', 'custom']; }
     function cpath(c) { return /databases/$(db)/documents/chats/$(c); }
     function blk(x, y) {
       let p = /databases/$(db)/documents/blockLists/$(x);
