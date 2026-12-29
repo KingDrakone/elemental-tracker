@@ -1020,3 +1020,7 @@ NOVIDADES DA v1.64.0
 - NOTIFICAÇÕES no chat (🔔): novas mensagens, pedidos de conversa, convites para grupos e propostas de troca, com definições para ligar/desligar cada tipo.
 - Avisos do navegador quando a página está aberta em segundo plano (ativa na janela das notificações).
 - BARRA DE NAVEGAÇÃO em baixo (telemóvel): Início, Elementais, Trocas, Mensagens, Perfil.
+
+NOVIDADES DA v1.65.0
+- Aba Chat no telemóvel com o aspeto do WhatsApp: ecrã inteiro, título "Conversas", pesquisa arredondada, filtros com contagens (Não lidas, Favoritas, Grupos), botão flutuante de nova conversa e barra inferior com ícone em pílula.
+- Conversa no telemóvel com fundo com desenhos, bolhas arredondadas, barra de escrever em pílula (🥚 mensagem 🔁 📷) e botão redondo de microfone/enviar.

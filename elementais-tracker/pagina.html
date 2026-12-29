@@ -3466,17 +3466,18 @@ function paintInbox(){
   var vis=CH.chats.filter(function(c){return !hid(c)||tm(c.lt)>hid(c)});
   var req=vis.filter(function(c){return c.st==='req'&&c.by!==CH.uid&&keep(c)}),
       ok=vis.filter(function(c){return !(c.st==='req'&&c.by!==CH.uid)&&keep(c)});
-  var h='<div class="chw"><div class="chh"><b>'+esc(CH.me)+'</b><span class="chb"><button id="chbell" title="'+M('Notificações','Notifications')+'">🔔<span id="chbn" class="chbd" style="margin-left:2px"></span></button><button id="chnew" title="'+M('Nova conversa','New chat')+'">✏️</button><button id="chmore" title="'+M('Mais','More')+'">⋯</button></span></div>';
-  h+='<input class="chs" id="chq" placeholder="'+M('Pesquisar ou começar nova conversa','Search or start a new chat')+'" value="'+esc(CH.q)+'">';
-  h+='<div class="chchips">'+[['all',M('Tudo','All')],['un',M('Não lidas','Unread')+(CH.chats.filter(unread).length?' '+CH.chats.filter(unread).length:'')],['fav',M('Favoritas','Favorites')],['gr',M('Grupos','Groups')]].map(function(x){return '<button data-f="'+x[0]+'" class="'+((CH.f||'all')===x[0]?'on':'')+'">'+esc(x[1])+'</button>'}).join('')+'</div>';
+  var h='<div class="chw"><div class="chh"><b>'+(wide()?esc(CH.me):M('Conversas','Chats'))+'</b><span class="chb"><button id="chbell" title="'+M('Notificações','Notifications')+'">🔔<span id="chbn" class="chbd" style="margin-left:2px"></span></button><button id="chnew" title="'+M('Nova conversa','New chat')+'">✏️</button><button id="chmore" title="'+M('Mais','More')+'">⋯</button></span></div>';
+  h+='<input class="chs" id="chq" type="search" placeholder="'+M('Pesquisar ou começar nova conversa','Search or start a new chat')+'" value="'+esc(CH.q)+'">';
+  h+='<div class="chchips">'+[['all',M('Tudo','All')],['un',M('Não lidas','Unread')+(CH.chats.filter(unread).length?' '+CH.chats.filter(unread).length:'')],['fav',M('Favoritas','Favorites')+(CH.chats.filter(function(c){return isFav(c.id)}).length?' '+CH.chats.filter(function(c){return isFav(c.id)}).length:'')],['gr',M('Grupos','Groups')+(CH.chats.filter(function(c){return c.g}).length?' '+CH.chats.filter(function(c){return c.g}).length:'')]].map(function(x){return '<button data-f="'+x[0]+'" class="'+((CH.f||'all')===x[0]?'on':'')+'">'+esc(x[1])+'</button>'}).join('')+'</div>';
   if(req.length)h+='<div class="chsec">'+M('Pedidos de mensagem','Message requests')+' <span class="chbd">'+req.length+'</span></div>'+req.map(row).join('');
   if(CH.inv.length)h+='<div class="chsec">'+M('Convites para grupos','Group invitations')+' <span class="chbd">'+CH.inv.length+'</span></div>'+CH.inv.map(function(i){return '<div class="chr" style="cursor:default"><span class="chav" style="background:hsl('+hue(i.g)+',48%,42%)">👥</span><span class="cht"><b>'+esc(i.n)+'</b><small>'+M('Convidado por ','Invited by ')+esc(name(i.by))+'</small></span><button class="chbtn" data-ia="'+esc(i.id)+'">✓</button><button class="chbtn alt" data-id="'+esc(i.id)+'">✕</button></div>'}).join('');
   if(CH.gerr)h+='<div class="chcard"><p style="font-size:.85rem;opacity:.8">'+M('Os grupos precisam das regras novas do Firestore (o administrador tem de as publicar).','Groups need the new Firestore rules (the admin must publish them).')+'</p></div>';
   h+='<div class="chsec">'+M('Mensagens','Messages')+'</div>';
   h+=ok.length?ok.map(row).join(''):'<div class="chcard"><p>'+M('Ainda não tens conversas. Carrega em ✏️ para falar com alguém da Troca ou criar um grupo.','No chats yet. Tap ✏️ to talk to someone from Trade or create a group.')+'</p></div>';
-  h+='</div>';b.innerHTML=h;
+  h+='<button class="chfab" id="chfab" title="'+M('Nova conversa','New chat')+'">💬</button></div>';b.innerHTML=h;
   var qi=b.querySelector('#chq');qi.oninput=function(){CH.q=qi.value;var p=qi.selectionStart;paintInbox();var n=CH.box.querySelector('#chq');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
   b.querySelector('#chbell').onclick=function(){CH.view='notif';paintNotif()};bellUp();
+  b.querySelector('#chfab').onclick=function(){b.querySelector('#chnew').click()};
   b.querySelector('#chnew').onclick=function(){sheet([{t:M('Nova conversa','New chat'),cls:'',f:function(){CH.view='new';paintNew()}},{t:M('Novo grupo de troca','New trade group'),cls:'',f:function(){groupForm(null)}},{t:M('Entrar num grupo (link ou código)','Join a group (link or code)'),cls:'alt',f:function(){var t=prompt(M('Cola aqui o link de convite do grupo:','Paste the group invite link here:'));if(t)joinLink(t)}}])};
   b.querySelectorAll('[data-ia]').forEach(function(x){x.onclick=function(){acceptInv(x.getAttribute('data-ia'))}});
   b.querySelectorAll('[data-id]').forEach(function(x){x.onclick=function(){FB.db.collection('gInv').doc(x.getAttribute('data-id')).delete().catch(function(e){say(errT(e))})}});
@@ -3603,7 +3604,7 @@ function paintBar(){
   if(!c||c.st!=='ok'){bar.innerHTML='';return}
   if(bar.firstChild&&!bar.getAttribute('data-bl')){paintCtx();return}
   bar.removeAttribute('data-bl');
-  bar.innerHTML='<div id="chctx"></div><div class="chbar"><button id="chpho" title="'+M('Foto','Photo')+'">📷</button><button id="chel" title="Elemental">🥚</button>'+(c.g?'':'<button id="chtr" title="'+M('Propor troca','Propose trade')+'">🔁</button>')+'<input class="chin" id="chtx" maxlength="1000" placeholder="'+M('Mensagem…','Message…')+'" autocomplete="off"><button id="chsend" title="'+M('Enviar','Send')+'">➤</button><button id="chmic" title="'+M('Gravar áudio','Record audio')+'">🎤</button></div><input type="file" id="chfile" accept="image/*" hidden>';
+  bar.innerHTML='<div id="chctx"></div><div class="chbar"><div class="chpill"><button id="chel" title="Elemental">🥚</button><input class="chin" id="chtx" maxlength="1000" placeholder="'+M('Mensagem','Message')+'" autocomplete="off">'+(c.g?'':'<button id="chtr" title="'+M('Propor troca','Propose trade')+'">🔁</button>')+'<button id="chpho" title="'+M('Foto','Photo')+'">📷</button></div><button id="chsend" title="'+M('Enviar','Send')+'">➤</button><button id="chmic" title="'+M('Gravar áudio','Record audio')+'">🎤</button></div><input type="file" id="chfile" accept="image/*" hidden>';
   var tx=bar.querySelector('#chtx');
   function go(){var t=tx.value.trim();if(!t)return;
     if(CH.ed){var id=CH.ed;CH.ed=null;tx.value='';paintCtx();editMsg(id,t);return}
@@ -3937,6 +3938,47 @@ html.chtab::-webkit-scrollbar,html.chtab body::-webkit-scrollbar,.chsplit *::-we
 .chbar{background:rgba(14,9,44,.85);border-radius:28px;padding:6px 8px;margin-top:6px}
 .chbar .chin{background:rgba(255,255,255,.1)}
 .chbar #chsend,.chbar #chmic{background:linear-gradient(135deg,#0fb87a,#0a8a5f)}
+.chpill{flex:1;min-width:0;display:flex;align-items:center;gap:0;background:rgba(255,255,255,.12);border-radius:26px;padding:0 4px}
+.chpill .chin{flex:1;background:none!important;padding:10px 6px;border-radius:0}
+.chpill button{min-width:36px!important;height:40px!important;background:none!important}
+.chfab{display:none}
+@media(max-width:699px){
+html.chtab .chw{max-width:none;min-width:0;width:100%}
+html.chtab #list{display:block!important}
+html.chtab #list{position:fixed!important;left:0;right:0;top:0;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:30;background:#0b0826;padding:0 14px;height:auto!important;width:auto!important;margin:0!important;max-width:none!important;box-sizing:border-box}
+.chh{padding:14px 2px 10px}
+.chh b{font:800 1.75rem var(--body,system-ui);letter-spacing:.2px}
+.chh .chb button{background:none;font-size:1.3rem}
+.chh #chnew{display:none}
+.chs{border-radius:28px;padding:14px 20px 14px 46px;font-size:1rem;margin:2px 0 12px;background:rgba(255,255,255,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23b9b3e6' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M16 16l5 5'/%3E%3C/svg%3E") no-repeat 16px 50%}
+.chchips{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:0 -2px 6px;padding:0 2px 6px}
+.chchips button{flex:none;white-space:nowrap;padding:8px 16px;font-size:.95rem;border-radius:20px;border-color:rgba(255,255,255,.22)}
+.chchips button.on{background:rgba(92,255,157,.18);border-color:#5cff9d;color:#d6ffe6}
+.chchips::-webkit-scrollbar{display:none}
+.chr{padding:10px 2px;gap:14px}
+.chr .chav{width:56px;height:56px;font-size:1.4rem}
+.chr .chl1 b{font-size:1.08rem}
+.chr .chl1 i{font-size:.8rem}
+.chr .chl2 small{font-size:.95rem}
+.chr .dot{display:block;width:16px;height:16px;border-radius:50%;background:#25d48a!important;flex:none}
+html.chtab #snowcv,html.chtab #xmasl{display:none!important}
+html.chtab #list{padding-top:env(safe-area-inset-top,0px)}
+.chfab{display:flex;align-items:center;justify-content:center;position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:39;width:62px;height:62px;border-radius:20px;border:0;background:#25d48a;color:#04210f;font-size:1.6rem;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer}
+#bnav{background:#0a0726;border-top:0;height:62px}
+#bnav button{font-size:.72rem;gap:4px}
+#bnav button b{padding:3px 20px;border-radius:16px;font-size:1.3rem}
+#bnav button.on{background:none;color:#fff}
+#bnav button.on b{background:rgba(92,255,157,.22)}
+html.chtab .chcv{background-color:#0b0826;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='2'%3E%3Cpath d='M20 34c6-10 12-10 6-24 12 6 16 18 8 26-4 4-12 4-14-2z'/%3E%3Ccircle cx='88' cy='30' r='10'/%3E%3Cpath d='M74 98l9-15 9 15z'/%3E%3Cpath d='M30 96l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z'/%3E%3Cpath d='M100 70l6 6-6 6-6-6z'/%3E%3C/g%3E%3C/svg%3E");margin:0 -14px;padding:0 12px 6px}
+.chtop{background:rgba(10,7,38,.92);margin:0 -12px;padding:8px 12px;border-bottom:0}
+.chtop .nm{font-size:1.1rem}
+.chbk{background:none!important;font-size:1.4rem;min-width:36px}
+.chm{border-radius:18px;padding:8px 12px;font-size:1rem;max-width:84%;background:#262230}
+.chm.me{background:linear-gradient(135deg,#0b8a5e,#0a6b55)}
+.cht2{align-self:center;background:rgba(38,34,48,.92);opacity:1;color:#cfc8ff;border-radius:12px;padding:4px 12px;font-size:.78rem;margin:10px 0 4px}
+.chbar{background:none;padding:6px 0 8px;gap:8px;margin-top:0}
+.chbar #chsend,.chbar #chmic{width:50px;height:50px;min-width:50px;font-size:1.3rem}
+}
 `;document.head.appendChild(st)})();
 
 function beat(force){if(!CH.uid||(document.hidden&&!force))return;var o={ts:fv().serverTimestamp()};if(ls('ch-hide')==='1')o.h=true;FB.db.collection('presence').doc(CH.uid).set(o).catch(function(){})}
