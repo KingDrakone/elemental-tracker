@@ -1024,3 +1024,6 @@ NOVIDADES DA v1.64.0
 NOVIDADES DA v1.65.0
 - Aba Chat no telemóvel com o aspeto do WhatsApp: ecrã inteiro, título "Conversas", pesquisa arredondada, filtros com contagens (Não lidas, Favoritas, Grupos), botão flutuante de nova conversa e barra inferior com ícone em pílula.
 - Conversa no telemóvel com fundo com desenhos, bolhas arredondadas, barra de escrever em pílula (🥚 mensagem 🔁 📷) e botão redondo de microfone/enviar.
+
+NOVIDADES DA v1.65.1
+- Imagem do Pompom Infinito trocada por uma versão mais nítida (mesmo desenho e mesma variante), na página e no reconhecimento do rastreador.
