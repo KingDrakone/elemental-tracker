@@ -689,7 +689,7 @@ function idomLocal(a){INFDOWN=a.slice();try{localStorage.setItem(infdKey(),JSON.
 function iname(i){var x=INF[i];return x?cname(x.c)+' ('+TX[L].sb.it[x.t]+')':tr('elem')}
 function renderInfinite(list,fresh){renderColl(list,fresh,collCfg('inf'))}
 var INFSN=['Specks','Stitchup','Fixem','Burdie','Durrry','Maddival','Nox','Cammo','Dirk','Fin'],INFSN2=['Pepp','Chiri','Snowbud','Glitch'],INFST=0;
-function infSeas(i){var x=INF[i];if(!x)return false;return INFSN.indexOf(x.c)>-1||(INFSN2.indexOf(x.c)>-1&&(x.t===0||x.t===10))||(x.c==='Glitch'&&x.t===1)}
+function infSeas(i){var x=INF[i];if(!x)return false;return INFSN.indexOf(x.c)>-1||(INFSN2.indexOf(x.c)>-1&&(x.t===0||x.t===10))||(x.c==='Glitch'&&x.t===1)||(x.c==='Chiri'&&x.t===1)}
 INFST=INF.filter(function(x,i){return infSeas(i)}).length;
 function collCfg(k,full){full=full===true;
   var X=TX[L].sb;

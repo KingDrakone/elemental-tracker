@@ -1027,3 +1027,6 @@ NOVIDADES DA v1.65.0
 
 NOVIDADES DA v1.65.1
 - Imagem do Pompom Infinito trocada por uma versão mais nítida (mesmo desenho e mesma variante), na página e no reconhecimento do rastreador.
+
+NOVIDADES DA v1.65.2
+- Pompom Infinito adicionado ao Elementário (Temporada 1 Infinito: secção Infinito agora 0/12, total 41).
